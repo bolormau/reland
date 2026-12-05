@@ -1,0 +1,46 @@
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+.vercel/
+*.log
+
+# --- Data (kept in Google Drive, not git) ---
+*.csv
+*.tif
+*.tiff
+*.gpkg
+*.tab
+*.shp
+*.dbf
+*.shx
+*.prj
+*.parquet
+*.zip
+
+# --- Models (to check: how the backend gets model.joblib at deploy) ---
+*.joblib
+*.pkl
+
+# --- OS / editor ---
+.DS_Store
+~$*
+.vscode/
+.idea/
