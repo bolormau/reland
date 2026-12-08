@@ -44,6 +44,13 @@ class CheckFailed(Exception):
     pass
 
 
+def save(path: Path, data: dict) -> None:
+    try:
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError:
+        pass  # a server may not allow writing; the answer is still shown
+
+
 def ready() -> bool:
     return bool(os.getenv("GEMINI_API_KEY"))
 
@@ -102,6 +109,6 @@ def explain(area: dict) -> dict:
         bad = check(reply, f)
         if reply.strip() and not bad:
             cache[area["id"]] = {"key": key, "text": reply.strip(), "model": model}
-            CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+            save(CACHE, cache)
             return {"text": reply.strip(), "model": model, "cached": False}
     raise CheckFailed(f"The reply used numbers that are not in the data: {sorted(bad)}")

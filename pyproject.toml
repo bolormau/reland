@@ -1,0 +1,11 @@
+# Used only to deploy the API on Vercel. XGBoost is needed for training, not for the app's Random Forest.
+[project]
+name = "reland-api"
+version = "1.2.0"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1", "joblib>=1.4", "pandas>=2.2", "scikit-learn==1.9.1", "pydantic>=2.10", "python-dotenv>=1.0", "google-genai>=1.0",
+]
+
+[tool.vercel]
+entrypoint = "server:app"

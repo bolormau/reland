@@ -4,6 +4,8 @@ Satellite- and AI-based monitoring of mining land disturbance and rehabilitation
 
 > Status: work in progress (AI Changemakers 100×100 Capstone, team 20).
 
+**Live app:** https://reland-smoky.vercel.app
+
 ## Problem
 Ömnögovi covers about 165,000 km², and its mines are spread across the desert. Visiting every site on the ground takes a lot of time and travel. ReLand uses free satellite images to suggest where to inspect first.
 
@@ -55,6 +57,8 @@ docs/       project documentation
    python -m uvicorn main:app --app-dir backend --port 8000
    ```
 4. **Web app** (in a second terminal): `cd web && npm install && npm run dev`, then open http://localhost:3000
+
+5. **Deploy on Vercel:** the API is deployed from the repo folder (`server.py`, `pyproject.toml`) and needs `GEMINI_API_KEY`. The web app is deployed from `web/` and needs `API_URL`, the address of the API. In each folder: `vercel deploy --prod`.
 
 ## Data
 - Sentinel-2 surface reflectance (Copernicus, via Google Earth Engine)

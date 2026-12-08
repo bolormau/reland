@@ -42,3 +42,9 @@ def test_answer_check():
     assert ask.problem({**ok, "sources": []}, src, "Хэр тэлсэн бэ?")
     assert ask.problem({**ok, "sources": ["c"]}, src, "Хэр тэлсэн бэ?")
     assert len(ask.sources(main.MINES)) == 23 + 1 + len(ask.KB)
+
+
+def test_same_questions():
+    """The web app and the API each need their own copy of the suggested questions."""
+    web = explain.ROOT / "web/public/data/questions.json"
+    assert web.read_text(encoding="utf-8") == (explain.ROOT / "data/questions.json").read_text(encoding="utf-8")

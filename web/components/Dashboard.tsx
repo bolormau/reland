@@ -27,6 +27,8 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
 
   const most = Math.max(...areas.map((a) => (a.change_status === "growth" ? a.change_km2! : 0)));
 
+  // The API sleeps when nobody uses it. This wakes it, so the first real request is fast.
+  useEffect(() => { fetch("/api/health").catch(() => {}); }, []);
   // Each area has its own link, e.g. /#omn-02, so an inspector can share it.
   useEffect(() => {
     const id = window.location.hash.slice(1);

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Reply = { answer: string; answered: boolean; sources: { id: string; title: string }[] };
 type Item = { id: number; q: string; reply: Reply | "error" | "unchecked" | null };
@@ -11,6 +11,9 @@ export default function Ask({ prepared }: { prepared: string[] }) {
   const [items, setItems] = useState<Item[]>([]);
   const next = useRef(0);
   const busy = items.some((i) => i.reply === null);
+
+  // The API sleeps when nobody uses it. This wakes it, so the first real request is fast.
+  useEffect(() => { fetch("/api/health").catch(() => {}); }, []);
 
   async function send(q: string) {
     q = q.trim();

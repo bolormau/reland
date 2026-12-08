@@ -9,10 +9,10 @@ import hashlib
 import json
 import os
 
-from explain import MODELS, ROOT, STATUS, CheckFailed, NotReady, numbers, ready
+from explain import MODELS, ROOT, STATUS, CheckFailed, NotReady, numbers, ready, save
 
 KB = json.loads((ROOT / "genai/knowledge.json").read_text(encoding="utf-8"))
-PREPARED = json.loads((ROOT / "web/public/data/questions.json").read_text(encoding="utf-8"))
+PREPARED = json.loads((ROOT / "data/questions.json").read_text(encoding="utf-8"))
 CACHE = ROOT / "data/answers.json"  # only the prepared questions are saved, never what a user types
 
 PROMPT = """Чи ReLand системийн туслах. Байгаль орчны байцаагчийн асуултад зөвхөн доорх ЭХ СУРВАЛЖ дээр үндэслэн хариул.
@@ -110,7 +110,7 @@ def ask(question: str, areas: list[dict], use_cache: bool = True) -> dict:
                       "sources": [{"id": u, "title": src[u]["title"]} for u in dict.fromkeys(reply["sources"])]}
             if use_cache and question in PREPARED:
                 cache[key] = {"question": question, **result}
-                CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+                save(CACHE, cache)
             return {**result, "cached": False}
         contents = f"{question}\n\n(Өмнөх хариулт шалгалтад тэнцээгүй: {why}. Дүрмийг баримтлан дахин хариул.)"
     raise CheckFailed(f"The answer did not pass the check: {why}")
