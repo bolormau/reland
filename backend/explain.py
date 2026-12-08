@@ -51,6 +51,16 @@ def save(path: Path, data: dict) -> None:
         pass  # a server may not allow writing; the answer is still shown
 
 
+def network_errors() -> tuple:
+    """Connection errors from Gemini. Newer google-genai versions send requests with httpx2, not httpx."""
+    import httpx
+    try:
+        import httpx2
+        return httpx.HTTPError, httpx2.HTTPError
+    except ImportError:
+        return (httpx.HTTPError,)
+
+
 def ready() -> bool:
     return bool(os.getenv("GEMINI_API_KEY"))
 
@@ -90,7 +100,6 @@ def explain(area: dict) -> dict:
         return {"text": cache[area["id"]]["text"], "model": cache[area["id"]]["model"], "cached": True}
     if not ready():
         raise NotReady("GEMINI_API_KEY is not set")
-    import httpx
     from google import genai
     from google.genai.errors import APIError
 
@@ -102,7 +111,7 @@ def explain(area: dict) -> dict:
             try:
                 reply = client.models.generate_content(model=model, contents=PROMPT + json.dumps(f, ensure_ascii=False, indent=1)).text or ""
                 break
-            except (APIError, httpx.HTTPError) as e:
+            except (APIError, *network_errors()) as e:
                 error = e
         else:
             raise NotReady(f"Gemini is not available: {getattr(error, 'code', type(error).__name__)}")

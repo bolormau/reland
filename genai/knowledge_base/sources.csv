@@ -1,0 +1,22 @@
+file,title,url,publisher,year,type,status,note
+law_minerals.txt,Ашигт малтмалын тухай хууль (шинэчилсэн найруулга),https://legalinfo.mn/mn/detail?lawId=63,Улсын Их Хурал,2006,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_environmental_protection.txt,Байгаль орчныг хамгаалах тухай хууль,https://legalinfo.mn/mn/detail?lawId=8935,Улсын Их Хурал,1995,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_eia.txt,Байгаль орчинд нөлөөлөх байдлын үнэлгээний тухай хууль,https://legalinfo.mn/mn/detail?lawId=8665,Улсын Их Хурал,2012,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_land.txt,Газрын тухай хууль (шинэчилсэн найруулга),https://legalinfo.mn/mn/detail?lawId=216,Улсын Их Хурал,2002,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_water.txt,Усны тухай хууль,https://legalinfo.mn/mn/detail?lawId=8683,Улсын Их Хурал,2012,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_subsoil.txt,Газрын хэвлийн тухай хууль,https://legalinfo.mn/mn/detail?lawId=218,Улсын Их Хурал,1988,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_violations_ch7_environment.txt,Зөрчлийн тухай хууль: 7-р бүлэг (байгаль орчны эсрэг зөрчил),https://legalinfo.mn/mn/detail?lawId=12695,Улсын Их Хурал,2017,law,added,Зөвхөн 7-р бүлэг
+order_rehab_guarantee_account.txt,Байгаль орчныг хамгаалах нөхөн сэргээлтийн баталгааны тусгай дансны гүйлгээнд хяналт тавих журам батлах тушаал,https://legalinfo.mn/mn/detail?lawId=11025,БОНХС / БОУАӨС,2014; 2025,order,added,2014 оны А-04-ийг 2025 оны А/38 тушаал хүчингүй болгосон. Хавсралт (журмын текст) хуудсанд байхгүй
+order_rehab_cost_method.txt,Уул уурхайн эвдэрсэн газрыг нөхөн сэргээх ажлын зардлын үнэлгээ тооцох аргачлал (А-132/112),https://faolex.fao.org/docs/pdf/mon186323.pdf,БОАЖС ба ЭБЭХС; FAOLEX,2010,order,added,Хавсралт (аргачлалын текст) FAOLEX PDF-ээс
+order_rehab_closure.txt,Уурхай уулын болон баяжуулах үйлдвэрийн нөхөн сэргээлт хаалтын журам батлах тушаал (А/181 А/458),https://legalinfo.mn/mn/detail?lawId=14752,УУХҮС ба БОАЖС,2019,order,added,2024 оны А/30 А/58-аар өөрчлөгдсөн; хавсралт хуудсанд байхгүй
+order_rehab_method_2015.txt,Техникийн болон биологийн нөхөн сэргээлт хийх аргачлал (2015 оны А-138),https://faolex.fao.org/docs/pdf/mon186318.pdf,БОНХАЖС; FAOLEX,2015,order,added,Хавсралттай бүтэн текст. Хүчинтэй эсэхийг legalinfo.mn дээр шалгана
+summary_grom_guideline.txt,GROM: нүүрсний ил уурхайн нөхөн сэргээлтийн гарын авлага,https://www.umweltbundesamt.de/system/files/medien/1411/beratungshilfe/grom_mon_final_0.pdf,Umweltbundesamt (AAP 90148),2019,guide,added,Багийн бичсэн хураангуй
+summary_frugal_rehabilitation.txt,Бичил уурхайн хямд өртөгтэй нөхөн сэргээлтийн аргачлал (FRM),https://asiafoundation.org/wp-content/uploads/2016/04/Frugal-rehabilitation-methodology-FRM-eng.pdf,The Asia Foundation,2016,guide,added,Багийн бичсэн хураангуй
+summary_eiti_2020.txt,ОҮИТБС Монгол 2020 оны тайлан: нөхөн сэргээлтийн бүлэг,https://eiti.org/sites/default/files/attachments/mongolia_eiti_2020_report_in_eng.pdf,EITI Mongolia; Grant Thornton,2020,report,added,Багийн бичсэн хураангуй
+summary_eiti_2022.txt,ОҮИТБС Монгол 2022 оны тайлан: нөхөн сэргээлтийн бүлэг,https://api.eiti.org/sites/default/files/2024-02/Mongolia%20EITI%202022%20Reconciliation%20Report%20in%20ENG.pdf,EITI Mongolia,2022,report,added,Багийн бичсэн хураангуй
+summary_adb_esg_2026.txt,АХБ: Монголын уул уурхайн салбарын ESG үнэлгээ,https://www.adb.org/publications/esg-assessment-mongolia-mining-sector,ADB (CC BY 3.0 IGO),2026,report,added,Багийн бичсэн хураангуй
+summary_adb_brief_397.txt,"АХБ: Товч мэдээлэл 397, уур амьсгалд ээлтэй чухал ашигт малтмалын олборлолт",https://www.adb.org/sites/default/files/publication/1154931/adb-brief-397-climate-smart-critical-minerals-mining-mongolia.pdf,ADB (CC BY 3.0 IGO),2026,report,added,Багийн бичсэн хураангуй
+summary_maus_2022.txt,"Maus et al. 2022: дэлхийн уурхайн талбайн полигон, v2",https://doi.org/10.1038/s41597-022-01547-4,Scientific Data (CC BY 4.0),2022,paper,added,Багийн бичсэн хураангуй
+README_data_mn.md,Манай өгөгдлийн тайлбар,../../docs/README_data_mn.md,ReLand баг,2026,internal,in repo,docs/ хавтаст байгаа
+,"Уурхайн нөхөн сэргээлтийн гарын авлага (LPSDP, монгол хэлээр)",https://www.industry.gov.au/sites/default/files/2019-04/lpsdp-mine-rehabilitation-handbook-mongolian.pdf,Australian Government,2016,guide,todo,Сайт автомат татахыг хориглосон; гараар татаж нэмнэ
+,Геологи уул уурхайн үйлдвэрлэлийн явцад мөнгөн хөрөнгө барьцаалах журам (1998),https://faolex.fao.org/docs/pdf/mon186269.pdf,FAOLEX,1998,order,skipped,Хуучин (1998); хожмын баталгааны журмаар солигдсон тул оруулаагүй
