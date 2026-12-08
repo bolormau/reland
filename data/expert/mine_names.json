@@ -1,0 +1,145 @@
+{
+ "checked_by": "Otgonjargal (mining geotechnical engineering)",
+ "checked_on": "2026-12-08",
+ "method": "Sentinel-2 images (EOxCloudless) of 2019 and 2025; to be confirmed in QGIS on Esri World Imagery",
+ "areas": {
+  "omn-01": {
+   "name": "Tavan Tolgoi",
+   "mineral": "coal",
+   "sure": true,
+   "note": "Several companies' mines are in one area. The separate dark pits to the north-east (P09) may be another mine."
+  },
+  "omn-02": {
+   "name": "Oyu Tolgoi",
+   "mineral": "copper-gold",
+   "sure": true,
+   "note": "Open pit, concentrator and tailings facility are in one area."
+  },
+  "omn-03": {
+   "name": "Nariin Sukhait",
+   "mineral": "coal",
+   "sure": true,
+   "note": "Check in QGIS whether the area holds two mines (Nariin Sukhait and Ovoot Tolgoi)."
+  },
+  "omn-04": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": "Dark layered pit (possibly coal). Grew a lot from 2019 to 2025."
+  },
+  "omn-05": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": "Dark pit and dumps; almost no change from 2019 to 2025."
+  },
+  "omn-06": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": "No clear pit; only a faint grid pattern (possibly an exploration site)."
+  },
+  "omn-07": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": "No clear pit; only a faint grid pattern (possibly an exploration site)."
+  },
+  "omn-08": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": "A line of small pits running north-east; a new pit in the centre in 2025."
+  },
+  "omn-09": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-10": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-11": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-12": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-13": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-14": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-15": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-16": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-17": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-18": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-19": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-20": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-21": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-22": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": ""
+  },
+  "omn-23": {
+   "name": null,
+   "mineral": null,
+   "sure": false,
+   "note": "Small open patch next to a settlement."
+  }
+ }
+}
