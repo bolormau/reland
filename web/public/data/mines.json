@@ -20,7 +20,6 @@
   "ndvi_recovery": 0.16,
   "status": null,
   "flags": [],
-  "priority_score": 0.227,
   "rank_2019_area": 1,
   "sample": false,
   "model_area_km2": null,
@@ -37,13 +36,9 @@
    "2023": 0.08,
    "2026": 0.07
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.027,
-   "size": 0.2
-  },
   "priority_rank": 5,
-  "found_2019": 0.41
+  "found_2019": 0.41,
+  "point_change": null
  },
  {
   "id": "omn-02",
@@ -66,10 +61,8 @@
   "ndvi_recovery": -0.12,
   "status": null,
   "flags": [
-   "growth",
-   "low_vegetation"
+   "growth"
   ],
-  "priority_score": 0.793,
   "rank_2019_area": 2,
   "sample": false,
   "model_area_km2": {
@@ -93,13 +86,16 @@
    "2023": 0.14,
    "2026": 0.14
   },
-  "priority_parts": {
-   "growth": 0.462,
-   "vegetation": 0.213,
-   "size": 0.118
-  },
-  "priority_rank": 1,
-  "found_2019": 0.89
+  "priority_rank": 2,
+  "found_2019": 0.89,
+  "point_change": {
+   "in_points": 150,
+   "out_points": 200,
+   "in_stay_pct": 80.0,
+   "in_back_pct": 0.7,
+   "out_new_pct": 11.0,
+   "ref_new_pct": 3.0
+  }
  },
  {
   "id": "omn-03",
@@ -124,7 +120,6 @@
   "flags": [
    "growth"
   ],
-  "priority_score": 0.636,
   "rank_2019_area": 3,
   "sample": false,
   "model_area_km2": {
@@ -148,13 +143,16 @@
    "2023": 0.08,
    "2026": 0.09
   },
-  "priority_parts": {
-   "growth": 0.5,
-   "vegetation": 0.036,
-   "size": 0.1
-  },
-  "priority_rank": 2,
-  "found_2019": 0.81
+  "priority_rank": 1,
+  "found_2019": 0.81,
+  "point_change": {
+   "in_points": 150,
+   "out_points": 200,
+   "in_stay_pct": 63.3,
+   "in_back_pct": 1.3,
+   "out_new_pct": 6.0,
+   "ref_new_pct": 2.0
+  }
  },
  {
   "id": "omn-04",
@@ -179,7 +177,6 @@
   "flags": [
    "growth"
   ],
-  "priority_score": 0.438,
   "rank_2019_area": 4,
   "sample": false,
   "model_area_km2": {
@@ -203,13 +200,16 @@
    "2023": 0.05,
    "2026": 0.02
   },
-  "priority_parts": {
-   "growth": 0.367,
-   "vegetation": 0.015,
-   "size": 0.056
-  },
   "priority_rank": 3,
-  "found_2019": 0.64
+  "found_2019": 0.64,
+  "point_change": {
+   "in_points": 150,
+   "out_points": 200,
+   "in_stay_pct": 32.7,
+   "in_back_pct": 11.3,
+   "out_new_pct": 8.0,
+   "ref_new_pct": 1.0
+  }
  },
  {
   "id": "omn-05",
@@ -231,10 +231,7 @@
   "change_pct": null,
   "ndvi_recovery": 0.1,
   "status": null,
-  "flags": [
-   "low_vegetation"
-  ],
-  "priority_score": 0.121,
+  "flags": [],
   "rank_2019_area": 5,
   "sample": false,
   "model_area_km2": {
@@ -258,13 +255,16 @@
    "2023": 0.23,
    "2026": 0.26
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.078,
-   "size": 0.043
-  },
-  "priority_rank": 8,
-  "found_2019": 0.74
+  "priority_rank": 10,
+  "found_2019": 0.74,
+  "point_change": {
+   "in_points": 150,
+   "out_points": 200,
+   "in_stay_pct": 64.7,
+   "in_back_pct": 1.3,
+   "out_new_pct": 5.0,
+   "ref_new_pct": 6.0
+  }
  },
  {
   "id": "omn-06",
@@ -287,7 +287,6 @@
   "ndvi_recovery": 0.08,
   "status": null,
   "flags": [],
-  "priority_score": 0.03,
   "rank_2019_area": 6,
   "sample": false,
   "model_area_km2": null,
@@ -304,13 +303,9 @@
    "2023": 0.09,
    "2026": 0.08
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.0,
-   "size": 0.03
-  },
-  "priority_rank": 17,
-  "found_2019": 0.07
+  "priority_rank": 6,
+  "found_2019": 0.07,
+  "point_change": null
  },
  {
   "id": "omn-07",
@@ -333,7 +328,6 @@
   "ndvi_recovery": 0.08,
   "status": null,
   "flags": [],
-  "priority_score": 0.023,
   "rank_2019_area": 7,
   "sample": false,
   "model_area_km2": null,
@@ -350,13 +344,9 @@
    "2023": 0.02,
    "2026": 0.02
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.0,
-   "size": 0.023
-  },
-  "priority_rank": 19,
-  "found_2019": 0.03
+  "priority_rank": 7,
+  "found_2019": 0.03,
+  "point_change": null
  },
  {
   "id": "omn-08",
@@ -381,7 +371,6 @@
   "flags": [
    "growth"
   ],
-  "priority_score": 0.229,
   "rank_2019_area": 8,
   "sample": false,
   "model_area_km2": {
@@ -405,13 +394,16 @@
    "2023": 0.01,
    "2026": 0.01
   },
-  "priority_parts": {
-   "growth": 0.209,
-   "vegetation": 0.0,
-   "size": 0.02
-  },
   "priority_rank": 4,
-  "found_2019": 0.77
+  "found_2019": 0.77,
+  "point_change": {
+   "in_points": 150,
+   "out_points": 200,
+   "in_stay_pct": 49.3,
+   "in_back_pct": 10.7,
+   "out_new_pct": 0.0,
+   "ref_new_pct": 0.0
+  }
  },
  {
   "id": "omn-09",
@@ -434,7 +426,6 @@
   "ndvi_recovery": 0.12,
   "status": null,
   "flags": [],
-  "priority_score": 0.019,
   "rank_2019_area": 9,
   "sample": false,
   "model_area_km2": null,
@@ -451,13 +442,9 @@
    "2023": 0.13,
    "2026": 0.23
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.0,
-   "size": 0.019
-  },
-  "priority_rank": 21,
-  "found_2019": 0.36
+  "priority_rank": 8,
+  "found_2019": 0.36,
+  "point_change": null
  },
  {
   "id": "omn-10",
@@ -480,7 +467,6 @@
   "ndvi_recovery": -0.07,
   "status": null,
   "flags": [],
-  "priority_score": 0.054,
   "rank_2019_area": 10,
   "sample": false,
   "model_area_km2": {
@@ -504,13 +490,16 @@
    "2023": 0.18,
    "2026": 0.06
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.036,
-   "size": 0.018
-  },
-  "priority_rank": 13,
-  "found_2019": 0.51
+  "priority_rank": 11,
+  "found_2019": 0.51,
+  "point_change": {
+   "in_points": 150,
+   "out_points": 200,
+   "in_stay_pct": 37.3,
+   "in_back_pct": 6.0,
+   "out_new_pct": 2.0,
+   "ref_new_pct": 2.0
+  }
  },
  {
   "id": "omn-11",
@@ -533,7 +522,6 @@
   "ndvi_recovery": 0.03,
   "status": null,
   "flags": [],
-  "priority_score": 0.047,
   "rank_2019_area": 11,
   "sample": false,
   "model_area_km2": null,
@@ -550,13 +538,9 @@
    "2023": 0.13,
    "2026": 0.15
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.03,
-   "size": 0.017
-  },
-  "priority_rank": 15,
-  "found_2019": 0.36
+  "priority_rank": 9,
+  "found_2019": 0.36,
+  "point_change": null
  },
  {
   "id": "omn-12",
@@ -578,10 +562,7 @@
   "change_pct": null,
   "ndvi_recovery": 0.12,
   "status": null,
-  "flags": [
-   "low_vegetation"
-  ],
-  "priority_score": 0.094,
+  "flags": [],
   "rank_2019_area": 12,
   "sample": false,
   "model_area_km2": {
@@ -605,13 +586,16 @@
    "2023": 0.09,
    "2026": 0.15
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.078,
-   "size": 0.016
-  },
-  "priority_rank": 10,
-  "found_2019": 0.92
+  "priority_rank": 12,
+  "found_2019": 0.92,
+  "point_change": {
+   "in_points": 150,
+   "out_points": 200,
+   "in_stay_pct": 72.7,
+   "in_back_pct": 9.3,
+   "out_new_pct": 1.0,
+   "ref_new_pct": 1.0
+  }
  },
  {
   "id": "omn-13",
@@ -634,7 +618,6 @@
   "ndvi_recovery": 0.02,
   "status": null,
   "flags": [],
-  "priority_score": 0.037,
   "rank_2019_area": 13,
   "sample": false,
   "model_area_km2": null,
@@ -651,13 +634,9 @@
    "2023": 0.11,
    "2026": 0.04
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.024,
-   "size": 0.013
-  },
-  "priority_rank": 16,
-  "found_2019": 0.47
+  "priority_rank": 13,
+  "found_2019": 0.47,
+  "point_change": null
  },
  {
   "id": "omn-14",
@@ -680,7 +659,6 @@
   "ndvi_recovery": -0.07,
   "status": null,
   "flags": [],
-  "priority_score": 0.027,
   "rank_2019_area": 14,
   "sample": false,
   "model_area_km2": null,
@@ -697,13 +675,9 @@
    "2023": 0.02,
    "2026": 0.06
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.015,
-   "size": 0.012
-  },
-  "priority_rank": 18,
-  "found_2019": 0.53
+  "priority_rank": 14,
+  "found_2019": 0.53,
+  "point_change": null
  },
  {
   "id": "omn-15",
@@ -725,10 +699,7 @@
   "change_pct": null,
   "ndvi_recovery": 0.03,
   "status": null,
-  "flags": [
-   "low_vegetation"
-  ],
-  "priority_score": 0.136,
+  "flags": [],
   "rank_2019_area": 15,
   "sample": false,
   "model_area_km2": null,
@@ -745,13 +716,9 @@
    "2023": 0.04,
    "2026": 0.06
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.126,
-   "size": 0.01
-  },
-  "priority_rank": 6,
-  "found_2019": 0.9
+  "priority_rank": 15,
+  "found_2019": 0.9,
+  "point_change": null
  },
  {
   "id": "omn-16",
@@ -773,10 +740,7 @@
   "change_pct": null,
   "ndvi_recovery": 0.08,
   "status": null,
-  "flags": [
-   "low_vegetation"
-  ],
-  "priority_score": 0.127,
+  "flags": [],
   "rank_2019_area": 16,
   "sample": false,
   "model_area_km2": null,
@@ -793,13 +757,9 @@
    "2023": 0.21,
    "2026": 0.13
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.117,
-   "size": 0.01
-  },
-  "priority_rank": 7,
-  "found_2019": 0.99
+  "priority_rank": 16,
+  "found_2019": 0.99,
+  "point_change": null
  },
  {
   "id": "omn-17",
@@ -822,7 +782,6 @@
   "ndvi_recovery": 0.16,
   "status": null,
   "flags": [],
-  "priority_score": 0.007,
   "rank_2019_area": 17,
   "sample": false,
   "model_area_km2": null,
@@ -839,13 +798,9 @@
    "2023": 0.14,
    "2026": 0.06
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.0,
-   "size": 0.007
-  },
-  "priority_rank": 23,
-  "found_2019": 0.38
+  "priority_rank": 17,
+  "found_2019": 0.38,
+  "point_change": null
  },
  {
   "id": "omn-18",
@@ -868,7 +823,6 @@
   "ndvi_recovery": 0.01,
   "status": null,
   "flags": [],
-  "priority_score": 0.021,
   "rank_2019_area": 18,
   "sample": false,
   "model_area_km2": null,
@@ -885,13 +839,9 @@
    "2023": 0.02,
    "2026": 0.08
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.015,
-   "size": 0.006
-  },
-  "priority_rank": 20,
-  "found_2019": 0.5
+  "priority_rank": 18,
+  "found_2019": 0.5,
+  "point_change": null
  },
  {
   "id": "omn-19",
@@ -913,10 +863,7 @@
   "change_pct": null,
   "ndvi_recovery": 0.12,
   "status": null,
-  "flags": [
-   "low_vegetation"
-  ],
-  "priority_score": 0.092,
+  "flags": [],
   "rank_2019_area": 19,
   "sample": false,
   "model_area_km2": null,
@@ -933,13 +880,9 @@
    "2023": 0.12,
    "2026": 0.16
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.087,
-   "size": 0.005
-  },
-  "priority_rank": 11,
-  "found_2019": 0.75
+  "priority_rank": 19,
+  "found_2019": 0.75,
+  "point_change": null
  },
  {
   "id": "omn-20",
@@ -961,10 +904,7 @@
   "change_pct": null,
   "ndvi_recovery": -0.83,
   "status": null,
-  "flags": [
-   "low_vegetation"
-  ],
-  "priority_score": 0.119,
+  "flags": [],
   "rank_2019_area": 20,
   "sample": false,
   "model_area_km2": null,
@@ -981,13 +921,9 @@
    "2023": 0.13,
    "2026": 0.06
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.114,
-   "size": 0.005
-  },
-  "priority_rank": 9,
-  "found_2019": 0.77
+  "priority_rank": 20,
+  "found_2019": 0.77,
+  "point_change": null
  },
  {
   "id": "omn-21",
@@ -1010,7 +946,6 @@
   "ndvi_recovery": -0.28,
   "status": null,
   "flags": [],
-  "priority_score": 0.061,
   "rank_2019_area": 21,
   "sample": false,
   "model_area_km2": null,
@@ -1027,13 +962,9 @@
    "2023": 0.02,
    "2026": 0.05
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.057,
-   "size": 0.004
-  },
-  "priority_rank": 12,
-  "found_2019": 0.83
+  "priority_rank": 21,
+  "found_2019": 0.83,
+  "point_change": null
  },
  {
   "id": "omn-22",
@@ -1056,7 +987,6 @@
   "ndvi_recovery": -0.04,
   "status": null,
   "flags": [],
-  "priority_score": 0.01,
   "rank_2019_area": 22,
   "sample": false,
   "model_area_km2": null,
@@ -1073,13 +1003,9 @@
    "2023": 0.21,
    "2026": 0.17
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.006,
-   "size": 0.004
-  },
   "priority_rank": 22,
-  "found_2019": 0.47
+  "found_2019": 0.47,
+  "point_change": null
  },
  {
   "id": "omn-23",
@@ -1102,7 +1028,6 @@
   "ndvi_recovery": -0.16,
   "status": null,
   "flags": [],
-  "priority_score": 0.052,
   "rank_2019_area": 23,
   "sample": false,
   "model_area_km2": null,
@@ -1119,12 +1044,8 @@
    "2023": 0.05,
    "2026": 0.05
   },
-  "priority_parts": {
-   "growth": 0.0,
-   "vegetation": 0.048,
-   "size": 0.004
-  },
-  "priority_rank": 14,
-  "found_2019": 0.51
+  "priority_rank": 23,
+  "found_2019": 0.51,
+  "point_change": null
  }
 ]

@@ -15,13 +15,13 @@ export type Area = {
   change_range_km2?: [number, number] | null;
   change_status?: ChangeStatus;
   found_2019?: number;
-  veg_ratio?: Record<string, number>;
-  priority_score?: number | null;
-  priority_parts?: { growth: number; vegetation: number; size: number };
+  /** Share of points by what happened to them. A change counts only if 2023 and 2026 agree. */
+  point_change?: { in_points: number; out_points: number; in_stay_pct: number; in_back_pct: number; out_new_pct: number; ref_new_pct: number } | null;
   priority_rank?: number;
 };
 
 export const YEAR = "2019";
+export const LAST = "2026";
 export const PENDING = "Тооцоолж байна";
 export const km2 = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: v < 10 ? 2 : 1, maximumFractionDigits: v < 10 ? 2 : 1 });
 /** Unnamed areas get a neutral label. We never guess a name. */
@@ -29,8 +29,6 @@ export const title = (a: Area) => a.name ?? `Бүс ${a.id.slice(-2)}`;
 export const coords = (a: Area) => `${a.lat.toFixed(3)}° N, ${a.lon.toFixed(3)}° E`;
 export const rank = (a: Area) => a.priority_rank ?? a.rank_2019_area;
 export const byRank = (areas: Area[]) => [...areas].sort((a, b) => rank(a) - rank(b));
-export const hasPriority = (areas: Area[]) => areas.every((a) => a.priority_rank !== undefined);
-export const lastYear = (a: Area) => Object.keys(a.veg_ratio ?? {}).sort().at(-1);
 
 export function changeText(a: Area) {
   switch (a.change_status) {
@@ -43,14 +41,28 @@ export function changeText(a: Area) {
   }
 }
 
-/** The short value in the map list. A dash means we have no reliable measurement. */
-export function changeShort(a: Area) {
-  if (a.change_status === "growth") return `+${km2(a.change_km2!)}`;
-  if (a.change_status === "decline") return `−${km2(Math.abs(a.change_km2!))}`;
-  return "–";
-}
+/** The list, the table and the ranking all use these groups, in this order. */
+export const GROUPS: { status: ChangeStatus; name: string; why: string; column: string }[] = [
+  { status: "growth", name: "Тэлсэн", why: "Тэлэлт нь тодорхой хэмжигдсэн тул эхэлж шалгана.", column: "тэлэлт, км²" },
+  { status: "decline", name: "Багассан", why: "Талбай нь тодорхой багассан.", column: "өөрчлөлт, км²" },
+  { status: "unreliable", name: "Нүдээр шалгах", why: "AI энд уурхайг сайн таниагүй тул хүн зургаар болон газар дээр нь шалгана.", column: "2019 он, км²" },
+  { status: "unclear", name: "Тодорхой өөрчлөлтгүй", why: "Хэмжсэн, гэхдээ алдааны хязгаараас давсан өөрчлөлт илрээгүй.", column: "2019 он, км²" },
+  { status: "too_small", name: "Хэт жижиг", why: "0.5 км²-ээс жижиг тул өөрчлөлтийг найдвартай хэмжих боломжгүй.", column: "2019 он, км²" },
+];
+export const inGroups = (areas: Area[]) => GROUPS.map((g) => ({ ...g, areas: byRank(areas).filter((a) => a.change_status === g.status) })).filter((g) => g.areas.length);
+export const groupOf = (a: Area) => GROUPS.find((g) => g.status === a.change_status)!;
+const changed = (a: Area) => a.change_status === "growth" || a.change_status === "decline";
+export const mainValue = (a: Area) => (changed(a) ? `${a.change_km2! > 0 ? "+" : "−"}${km2(Math.abs(a.change_km2!))}` : km2(a.area_km2[YEAR]));
 export type Photo = { date: string; res_m: number };
 export type AiPoints = {
   years: number[]; inputs: string[]; cutoff: number;
   points: { lon: number; lat: number; part: "in" | "out" | "ref"; p: number[]; v: number[][] }[];
 };
+/** What happened to one point: "new" and "back" need the same answer in both later years. */
+export type Kind = "new" | "stay" | "back" | null;
+export function kindOf(ai: AiPoints, i: number): Kind {
+  const { p, part } = ai.points[i];
+  if (part === "ref") return null;
+  const [a, b, c] = p.map((v) => v >= ai.cutoff);
+  return a && b && c ? "stay" : !a && b && c && part === "out" ? "new" : a && !b && !c && part === "in" ? "back" : null;
+}

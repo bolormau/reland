@@ -1,11 +1,11 @@
 import type * as CesiumNS from "cesium";
-import { rank, type AiPoints, type Area } from "./types";
+import { kindOf, rank, type AiPoints, type Area, type Kind } from "./types";
 
 /** Borders, numbered markers and AI dots, drawn on a 2D canvas above the globe.
  *  Cesium does not smooth lines that lie on the ground, so they looked rough. A 2D canvas draws them at full screen resolution. */
 export type Overlay = {
   select: (id: string | null) => void;
-  showPoints: (ai: AiPoints | null, year: number) => void;
+  showPoints: (ai: AiPoints | null, year: number, change: boolean) => void;
   /** Keeps an HTML element above a dot while the map moves. */
   pin: (dot: number | null, el: HTMLElement | null) => void;
   hit: (x: number, y: number) => { area?: string; dot?: number } | null;
@@ -35,6 +35,7 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
   let selected: string | null = null;
   let ai: AiPoints | null = null;
   let dots: Place[] = [];
+  let kinds: Kind[] | null = null; // set only in the change view
   let fill: number[] = [], from: number[] = [], to: number[] = [];
   let changed = 0, appeared = 0;
   let dirty = true, dead = false;
@@ -108,7 +109,18 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
         project(d);
         if (!d.ok || d.x < -9 || d.y < -9 || d.x > W + 9 || d.y > H + 9) return;
         fill[i] = from[i] + (to[i] - from[i]) * turn;
-        const k = ease(grow * 2 - (i % 60) / 60), r = (2.6 + 1.6 * fill[i]) * k;
+        const k = ease(grow * 2 - (i % 60) / 60);
+        if (kinds) {
+          // Three shapes, so the groups stay clear without colour: filled = new, small grey = still mine, ring = maybe recovered.
+          const kind = kinds[i];
+          if (!kind || k <= 0) return;
+          g.beginPath(); g.arc(d.x, d.y, (kind === "stay" ? 2.4 : 5.5) * k, 0, 2 * Math.PI);
+          if (kind === "back") { g.lineWidth = 4.5; g.strokeStyle = "rgba(0,0,0,0.6)"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = "#fff"; g.stroke(); }
+          else { g.fillStyle = kind === "new" ? "#fff" : "rgba(205,205,210,0.75)"; g.fill(); g.lineWidth = kind === "new" ? 1.75 : 0.75; g.strokeStyle = "rgba(0,0,0,0.65)"; g.stroke(); }
+          if (pinned?.dot === i) { g.beginPath(); g.arc(d.x, d.y, 11, 0, 2 * Math.PI); g.lineWidth = 1.75; g.strokeStyle = "#fff"; g.stroke(); }
+          return;
+        }
+        const r = (2.6 + 1.6 * fill[i]) * k;
         if (r <= 0) return;
         g.beginPath(); g.arc(d.x, d.y, r, 0, 2 * Math.PI);
         g.fillStyle = `rgba(255,255,255,${(0.95 * fill[i]).toFixed(3)})`; g.fill();
@@ -139,7 +151,10 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
 
   return {
     select(id) { selected = id; dirty = true; later(); },
-    showPoints(next, year) {
+    showPoints(next, year, change) {
+      const before = kinds !== null;
+      kinds = next && change ? next.points.map((_, i) => kindOf(next, i)) : null;
+      if (before !== (kinds !== null)) appeared = performance.now();
       const k = next ? Math.max(0, next.years.indexOf(year)) : 0;
       const result = next ? next.points.map((p) => (p.p[k] >= next.cutoff ? 1 : 0)) : [];
       if (next !== ai) {
@@ -153,7 +168,7 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
     hit(x, y) {
       if (ai) {
         let best = -1, near = 11;
-        dots.forEach((d, i) => { const r = Math.hypot(d.x - x, d.y - y); if (d.ok && r < near) { near = r; best = i; } });
+        dots.forEach((d, i) => { const r = Math.hypot(d.x - x, d.y - y); if (d.ok && r < near && (!kinds || kinds[i])) { near = r; best = i; } });
         if (best >= 0) return { dot: best };
       }
       for (let i = shapes.length - 1; i >= 0; i--) {

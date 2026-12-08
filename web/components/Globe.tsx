@@ -38,12 +38,13 @@ type Props = {
   year: number | null; // null = the sharpest photo available
   ai: AiPoints | null; // the model result for each point, shown in the AI view
   aiYear: number;
+  change: boolean; // show what happened to each point instead of one year
   boxes: Record<string, [number, number, number, number]>; // where each yearly image sits
   onYearLoaded: (year: number | null) => void;
   onYearFailed: () => void;
 };
 
-export default function Globe({ areas, selectedId, onSelect, year, ai, aiYear, boxes, onYearLoaded, onYearFailed }: Props) {
+export default function Globe({ areas, selectedId, onSelect, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const viewer = useRef<CesiumNS.Viewer | null>(null);
   const overlay = useRef<Overlay | null>(null);
@@ -137,7 +138,7 @@ export default function Globe({ areas, selectedId, onSelect, year, ai, aiYear, b
   }, [selectedId, state, areas]);
 
   useEffect(() => { overlay.current?.select(selectedId); setPicked(null); }, [selectedId, state]);
-  useEffect(() => { overlay.current?.showPoints(ai, aiYear); if (!ai) setPicked(null); }, [ai, aiYear, state]);
+  useEffect(() => { overlay.current?.showPoints(ai, aiYear, change); if (!ai) setPicked(null); }, [ai, aiYear, change, state]);
   useEffect(() => { overlay.current?.pin(picked, card.current); }, [picked, state]);
 
   // Yearly Sentinel-2 images, saved in the app. The old year stays underneath until the new one is ready, so the map never flashes.

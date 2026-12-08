@@ -71,22 +71,29 @@ for mine in mines:
     mine["change_range_km2"] = [round(float(lo), 2), round(float(hi), 2)] if big else None
     mine["change_pct"] = round(100 * (est[last] - est[first]) / est[first], 1) if big and clear and est[first] > 0 else None
     mine["change_status"] = "too_small" if mine["area_km2"]["2019"] < MIN_KM2 else "unreliable" if found < MIN_FOUND else "unclear" if not clear else "growth" if lo > 0 else "decline"
-    mine["veg_ratio"] = veg
+    # What happened to each point. A change counts only if 2023 and 2026 agree, which removes most one-year mistakes.
+    # The same numbers for the reference ring show how many changes the model "sees" on land that nobody touched.
+    if big:
+        pct = lambda v: round(100 * float(v.mean()), 1)
+        new = {k: (t[k][years[0]] == 0) & (t[k][years[1]] == 1) & (t[k][years[2]] == 1) for k in t}
+        back = {k: (t[k][years[0]] == 1) & (t[k][years[1]] == 0) & (t[k][years[2]] == 0) for k in t}
+        mine["point_change"] = {"in_points": len(t["in"]), "out_points": len(t["out"]), "in_stay_pct": pct(t["in"].all(axis=1)),
+                                "in_back_pct": pct(back["in"]), "out_new_pct": pct(new["out"]), "ref_new_pct": pct(new["ref"])}
+    else:
+        mine["point_change"] = None
+    mine["veg_ratio"] = veg  # kept for research only: natural vegetation here is too sparse to judge rehabilitation
     mine["ndvi_recovery"] = round(veg[str(last)] - veg[str(first)], 2)
     mine["reference_false_alarm"] = {str(yr): round(float(t["ref"][yr].mean()), 3) for yr in years}
 
-# Priority: 50% clear growth (km2), 30% vegetation below the reference, 20% size. The weights are our judgement.
-growth = np.array([max(0, m["change_km2"]) if m["change_status"] == "growth" else 0 for m in mines])
-low_veg = np.array([float(np.clip(1 - m["veg_ratio"][str(last)], 0, 1)) for m in mines])
-size = np.array([m["area_km2"]["2019"] for m in mines])
-norm = lambda v: np.sqrt(v / v.max()) if v.max() > 0 else v
-score = 0.5 * norm(growth) + 0.3 * low_veg + 0.2 * norm(size)
-for m, s_, g, v, z in zip(mines, score, norm(growth), low_veg, norm(size)):
-    m["priority_score"] = round(float(s_), 3)
-    m["priority_parts"] = {"growth": round(float(0.5 * g), 3), "vegetation": round(float(0.3 * v), 3), "size": round(float(0.2 * z), 3)}
-    m["flags"] = (["growth"] if m["change_status"] == "growth" else []) + (["low_vegetation"] if v > 0.2 else [])
-for r, m in enumerate(sorted(mines, key=lambda m: -m["priority_score"]), 1):
+# Inspection order: by group, then by measured growth or by size. No weights, so anyone can check it.
+# Areas where the model failed come second: we know least about them, so a person should look.
+GROUPS = ["growth", "decline", "unreliable", "unclear", "too_small"]
+order = lambda m: (GROUPS.index(m["change_status"]), -m["change_km2"] if m["change_status"] == "growth" else -m["area_km2"]["2019"])
+for r, m in enumerate(sorted(mines, key=order), 1):
     m["priority_rank"] = r
+    m["flags"] = ["growth"] if m["change_status"] == "growth" else []
+    for old in ("priority_score", "priority_parts"):
+        m.pop(old, None)
 
 # One small file per area for the "AI" view on the map: each point, the result in each year, and the values the model needs.
 INPUTS = ["B2", "B3", "B4", "B8", "B11", "B12", "B4_tex", "B11_tex", "NDVI_tex"]
@@ -101,7 +108,7 @@ for aid, s in a.dropna(subset=INPUTS).groupby("aid"):
 text = json.dumps(mines, ensure_ascii=False, indent=1)
 path.write_text(text)
 (ROOT / "data/mines.json").write_text(text)
-cols = ["id", "name", "priority_rank", "priority_score", "change_km2", "change_range_km2", "change_status", "found_2019"]
+cols = ["id", "name", "priority_rank", "change_km2", "change_range_km2", "change_status", "found_2019"]
 t = pd.DataFrame(mines)
 t["maus"] = [m["area_km2"]["2019"] for m in mines]
 t["model"] = t["model_area_km2"]

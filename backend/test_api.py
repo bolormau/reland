@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import ask  # noqa: E402
 import explain  # noqa: E402
 import main  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -31,3 +32,13 @@ def test_number_check():
     f = {"талбай": 87.68, "он": {"2019": 90.1, "2026": 101.5}}
     assert explain.check("2019 онд 87,68 км² байсан.", f) == set()
     assert explain.check("Талбай 2026 онд 101.5 км², өсөлт 12.7%.", f) == {12.7}
+
+
+def test_answer_check():
+    src = {"a": {"title": "А", "text": "7.55 км² тэлсэн"}, "b": {"title": "Б", "text": "8.83 км² тэлсэн"}}
+    ok = {"answer": "7.55 км² тэлсэн.", "answered": True, "sources": ["a"]}
+    assert ask.problem(ok, src, "Хэр тэлсэн бэ?") is None
+    assert ask.problem({**ok, "sources": ["b"]}, src, "Хэр тэлсэн бэ?")  # right number, wrong source
+    assert ask.problem({**ok, "sources": []}, src, "Хэр тэлсэн бэ?")
+    assert ask.problem({**ok, "sources": ["c"]}, src, "Хэр тэлсэн бэ?")
+    assert len(ask.sources(main.MINES)) == 23 + 1 + len(ask.KB)

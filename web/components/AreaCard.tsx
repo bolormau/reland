@@ -2,13 +2,15 @@ import Link from "next/link";
 import CountUp from "./CountUp";
 import Explain from "./Explain";
 import { Icon } from "./Globe";
+import LandChange from "./LandChange";
 import Trend from "./Trend";
-import { changeText, km2, lastYear, rank, title, YEAR, type Area } from "./types";
+import { groupOf, km2, LAST, rank, title, YEAR, type Area } from "./types";
 
-export default function AreaCard({ area, onClose }: { area: Area; onClose: () => void }) {
-  const last = lastYear(area);
+type Props = { area: Area; onClose: () => void; comparing: boolean; onCompare: () => void; playing: boolean; onPlay: () => void };
+
+export default function AreaCard({ area, onClose, comparing, onCompare, playing, onPlay }: Props) {
   const measured = area.change_status === "growth" || area.change_status === "decline";
-  const parts = area.priority_parts;
+  const group = groupOf(area);
   return (
     <aside className="glass sidebar right" aria-label={title(area)}>
       <header className="side-head">
@@ -19,31 +21,26 @@ export default function AreaCard({ area, onClose }: { area: Area; onClose: () =>
         {measured ? (
           <>
             <p className="hero">{area.change_km2! > 0 ? "+" : "−"}<CountUp value={Math.abs(area.change_km2!)} digits={2} /><small> км²</small></p>
-            <p className="muted">{YEAR}–{last} оны өөрчлөлт <span className="tag">Урьдчилсан</span></p>
+            <p className="muted">{YEAR}–{LAST} онд {area.change_km2! > 0 ? "тэлсэн" : "багассан"} <span className="tag">Урьдчилсан</span></p>
           </>
         ) : (
           <>
             <p className="hero">{km2(area.area_km2[YEAR])}<small> км²</small></p>
-            <p className="muted">{YEAR} оны талбай <span className="tag">{changeText(area)}</span></p>
+            <p className="muted">{YEAR} оны талбай <span className="tag">{group.name}</span></p>
           </>
         )}
+        <p className="reason"><b>Дараалал: {rank(area)}.</b> {group.why}{area.change_status === "unreliable" && ` 2019 оны уурхайн ${Math.round(100 * area.found_2019!)}%-ийг л таньсан.`}</p>
 
         {area.model_area_km2 && (
-          <Trend key={`a-${area.id}`} title="Уурхайн талбай" note="км², 90%-ийн хязгаартай" data={area.model_area_km2} digits={1}
+          <Trend key={area.id} title="Уурхайн талбай" note="км², 90%-ийн хязгаартай" data={area.model_area_km2} digits={1}
             range={area.change_range_km2 ? [Math.max(0, area.model_area_km2[YEAR] + area.change_range_km2[0]), area.model_area_km2[YEAR] + area.change_range_km2[1]] : undefined} />
         )}
-        {area.veg_ratio && <Trend key={`v-${area.id}`} title="Ургамал" note="тасархай = хөндөөгүй газар" data={area.veg_ratio} line={1} digits={2} />}
-
-        {parts && (
-          <details className="why">
-            <summary>Яагаад {rank(area)}-р байрт байна вэ?</summary>
-            {([["Тэлэлт", parts.growth, 0.5], ["Ургамал бага", parts.vegetation, 0.3], ["Хэмжээ", parts.size, 0.2]] as const).map(([label, v, max]) => (
-              <div key={label} className="meter">
-                <span>{label}</span><span>{Math.round(v * 100)}<small> / {max * 100}</small></span>
-                <span className="bar" aria-hidden><i style={{ width: `${(v / max) * 100}%` }} /></span>
-              </div>
-            ))}
-          </details>
+        {!area.point_change && <button className="secondary" onClick={onPlay}>{playing ? "Зогсоох" : "2019–2025 оны зургийг харах"}</button>}
+        {area.point_change && (
+          <>
+            <LandChange key={`l-${area.id}`} change={area.point_change} />
+            {!comparing && <button className="secondary" onClick={onCompare}>Газрын зураг дээр харах</button>}
+          </>
         )}
       </div>
       <footer className="side-foot">

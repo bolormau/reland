@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
+import ask as qa
 import explain as ai
 
 ROOT = Path(__file__).resolve().parent
@@ -49,6 +50,10 @@ class Pixel(BaseModel):
     NDVI_tex: float | None = Field(None, ge=0, le=2)
     elev: float | None = Field(None, ge=-500, le=9000)
     slope: float | None = Field(None, ge=0, le=90)
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=3, max_length=300)
 
 
 def ratio(a: float, b: float) -> float:
@@ -98,6 +103,16 @@ def explain(area_id: str):
     area = get_area(area_id)
     try:
         return {"id": area_id, **ai.explain(area)}
+    except ai.NotReady as e:
+        raise HTTPException(503, str(e))
+    except ai.CheckFailed as e:
+        raise HTTPException(502, str(e))
+
+
+@app.post("/ask")
+def ask(q: Question):
+    try:
+        return qa.ask(q.question.strip(), MINES)
     except ai.NotReady as e:
         raise HTTPException(503, str(e))
     except ai.CheckFailed as e:

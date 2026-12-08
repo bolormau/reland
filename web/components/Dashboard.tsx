@@ -5,7 +5,7 @@ import AreaCard from "./AreaCard";
 import { Icon } from "./Globe";
 import Intro from "./Intro";
 import Timeline, { STOPS, type Mode } from "./Timeline";
-import { byRank, changeShort, changeText, rank, title, type AiPoints, type Area, type Photo } from "./types";
+import { byRank, inGroups, mainValue, rank, title, type AiPoints, type Area, type Photo } from "./types";
 
 const Globe = dynamic(() => import("./Globe"), { ssr: false });
 
@@ -20,10 +20,12 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   const [ai, setAi] = useState<{ id: string; data: AiPoints } | null>(null);
   const [loadedYear, setLoadedYear] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const listRef = useRef<HTMLOListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const wasSelected = useRef(false);
   const selected = areas.find((a) => a.id === selectedId) ?? null;
   const found = areas.filter((a) => title(a).toLowerCase().includes(query.trim().toLowerCase()));
+
+  const most = Math.max(...areas.map((a) => (a.change_status === "growth" ? a.change_km2! : 0)));
 
   // Each area has its own link, e.g. /#omn-02, so an inspector can share it.
   useEffect(() => {
@@ -40,9 +42,9 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   }, [selectedId]);
 
   // In the AI view the 2026 result is shown on the sharpest photo, because no yearly image exists for 2026.
-  const year = mode === "ai" && stop === 2026 ? null : stop;
+  const year = mode !== "photo" && stop === 2026 ? null : stop;
   useEffect(() => {
-    if (mode !== "ai" || !selectedId || ai?.id === selectedId) return;
+    if (mode === "photo" || !selectedId || ai?.id === selectedId) return;
     let off = false;
     fetch(`/data/points/${selectedId}.json`).then((r) => r.json()).then((data) => { if (!off) setAi({ id: selectedId, data }); }).catch(() => { if (!off) setMode("photo"); });
     return () => { off = true; };
@@ -57,7 +59,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   }, [playing, mode, stop, year, loadedYear]);
 
   const pick = useCallback((s: number | null) => { setPlaying(false); setStop(s); }, []);
-  const changeMode = useCallback((m: Mode) => { setPlaying(false); setMode(m); setStop(m === "ai" ? 2026 : null); }, []);
+  const changeMode = useCallback((m: Mode) => { setPlaying(false); setMode(m); setStop(m === "photo" ? null : 2026); }, []);
   const yearFailed = useCallback(() => changeMode("photo"), [changeMode]);
   const play = () => {
     if (playing) return setPlaying(false);
@@ -80,7 +82,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
 
   return (
     <main className={`app${intro ? " with-intro" : ""}${listOpen ? " list-open" : ""}${selected ? " card-open" : ""}`}>
-      <Globe areas={areas} selectedId={selectedId} onSelect={select} year={year} ai={mode === "ai" && ai?.id === selectedId ? ai!.data : null} aiYear={stop ?? 2026} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} />
+      <Globe areas={areas} selectedId={selectedId} onSelect={select} year={year} ai={mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={stop ?? 2026} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} />
 
       {listOpen ? (
         <section className="glass sidebar left" aria-label="Уурхайн бүсийн жагсаалт">
@@ -89,26 +91,34 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
             <button className="icon-button" onClick={() => setListOpen(false)} aria-label="Жагсаалтыг хаах" title="Жагсаалтыг хаах"><Icon d="M11 4L6 9l5 5" /></button>
           </header>
           <input className="search" type="search" placeholder="Бүс хайх" aria-label="Бүс хайх" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <p className="list-label"><span>{found.length} бүс</span><span>Тэлэлт, км²</span></p>
-          <ol className="list" ref={listRef}>
-            {found.map((a) => (
-              <li key={a.id}>
-                <button data-id={a.id} className="row" title={changeText(a)} aria-pressed={a.id === selectedId} onClick={() => select(a.id === selectedId ? null : a.id)}>
-                  <span className="rank">{rank(a)}</span>
-                  <span className="row-title">{title(a)}</span>
-                  <span className="row-value">{changeShort(a)}</span>
-                </button>
-              </li>
+          <div className="list" ref={listRef}>
+            {inGroups(found).map((g) => (
+              <section key={g.status} aria-label={g.name}>
+                <p className="list-label" title={g.why}><span><b>{g.name}</b> {g.areas.length}</span><span>{g.column}</span></p>
+                <ol>
+                  {g.areas.map((a) => (
+                    <li key={a.id}>
+                      <button data-id={a.id} className={`row ${g.status}`} title={g.why} aria-pressed={a.id === selectedId} onClick={() => select(a.id === selectedId ? null : a.id)}>
+                        <span className="rank">{rank(a)}</span>
+                        <span className="row-title">{title(a)}</span>
+                        <span className="row-value">{mainValue(a)}</span>
+                        {g.status === "growth" && <span className="bar" aria-hidden><i style={{ width: `${(100 * a.change_km2!) / most}%` }} /></span>}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             ))}
-          </ol>
+            {!found.length && <p className="empty">Ийм нэртэй бүс алга.</p>}
+          </div>
           <button className="about" onClick={() => setIntro(true)}>ReLand гэж юу вэ?</button>
         </section>
       ) : (
         <button className="glass open-list" onClick={() => setListOpen(true)}><Icon d="M3 5h12M3 9h12M3 13h8" />Жагсаалт</button>
       )}
 
-      {selected && <AreaCard area={selected} onClose={() => select(null)} />}
-      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} onMode={changeMode} onStop={pick} onPlay={play} />}
+      {selected && <AreaCard area={selected} onClose={() => select(null)} comparing={mode === "change"} onCompare={() => changeMode("change")} playing={playing} onPlay={play} />}
+      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} canCompare={!!selected.point_change} onMode={changeMode} onStop={pick} onPlay={play} />}
       {intro && <Intro areas={areas} onClose={closeIntro} />}
     </main>
   );
