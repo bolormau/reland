@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LINKS = [["/", "Газрын зураг"], ["/areas", "Бүсүүд"], ["/model", "Загвар турших"], ["/method", "Арга зүй"]] as const;
+const LINKS = [["/", "Газрын зураг"], ["/areas", "Бүсүүд"], ["/method", "Арга зүй"]] as const;
 
 export default function Nav() {
   const path = usePathname();

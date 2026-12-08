@@ -27,13 +27,14 @@ info = json.loads((ROOT / "backend/models/model_info.json").read_text())
 model = joblib.load(ROOT / "backend/models/model.joblib")
 a = pd.read_csv(sys.argv[1])
 v3 = pd.read_csv(sys.argv[2])
-a["mine"] = np.nan
+a["prob"] = np.nan
 for aid, pts in a.groupby("aid"):
     # Leave out every training site that has a point near this area.
     near = v3["lon"].between(pts["lon"].min() - 0.02, pts["lon"].max() + 0.02) & v3["lat"].between(pts["lat"].min() - 0.02, pts["lat"].max() + 0.02)
     tr = v3[~v3["group"].isin(v3.loc[near, "group"].unique())]
     m_ = clone(model).fit(tr[info["features"]], tr["label"])
-    a.loc[pts.index, "mine"] = (m_.predict_proba(pts[info["features"]])[:, 1] >= info["cutoff"]).astype(float)
+    a.loc[pts.index, "prob"] = m_.predict_proba(pts[info["features"]])[:, 1]
+a["mine"] = (a["prob"] >= info["cutoff"]).astype(float)
 years = sorted(a["year"].unique())
 first, last = years[0], years[-1]
 rng = np.random.default_rng(42)
@@ -86,6 +87,16 @@ for m, s_, g, v, z in zip(mines, score, norm(growth), low_veg, norm(size)):
     m["flags"] = (["growth"] if m["change_status"] == "growth" else []) + (["low_vegetation"] if v > 0.2 else [])
 for r, m in enumerate(sorted(mines, key=lambda m: -m["priority_score"]), 1):
     m["priority_rank"] = r
+
+# One small file per area for the "AI" view on the map: each point, the result in each year, and the values the model needs.
+INPUTS = ["B2", "B3", "B4", "B8", "B11", "B12", "B4_tex", "B11_tex", "NDVI_tex"]
+out = ROOT / "web/public/data/points"
+out.mkdir(exist_ok=True)
+for aid, s in a.dropna(subset=INPUTS).groupby("aid"):
+    pts = [{"lon": round(g["lon"].iloc[0], 5), "lat": round(g["lat"].iloc[0], 5), "part": part, "p": [round(v, 2) for v in g["prob"]],
+            "v": [[round(x, 4) for x in r] for r in g[INPUTS].values.tolist()]}
+           for (part, _), g in s.sort_values("year").groupby(["part", "pid"]) if len(g) == len(years)]
+    (out / f"{aid}.json").write_text(json.dumps({"years": [int(y) for y in years], "inputs": INPUTS, "cutoff": info["cutoff"], "points": pts}, separators=(",", ":")))
 
 text = json.dumps(mines, ensure_ascii=False, indent=1)
 path.write_text(text)

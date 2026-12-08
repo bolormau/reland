@@ -15,18 +15,21 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "explanations.json"
 load_dotenv(ROOT / ".env")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+# If the first model is busy, the next one is used.
+MODELS = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash").split(",")
 
 STATUS = {"growth": "талбай тэлсэн", "decline": "талбай багассан", "unclear": "тодорхой өөрчлөлт илрээгүй",
           "too_small": "талбай хэт жижиг тул өөрчлөлтийг хэмжих боломжгүй",
-          "unreliable": "загвар энэ бүсэд найдвартай ажиллаагүй тул өөрчлөлтийг нүдээр шалгах шаардлагатай"}
+          "unreliable": "загвар энэ бүсэд найдвартай ажиллаагүй тул өөрчлөлтийг автоматаар хэмжээгүй, зургаас болон газар дээр нь шалгах шаардлагатай"}
 
 PROMPT = """Чи байгаль орчны улсын байцаагчид туслах шинжээч. Доорх JSON бол нэг уурхайн бүсийн хиймэл дагуулын хэмжилт.
-3 өгүүлбэрээр, албан ёсны, ойлгомжтой монгол хэлээр бич:
-1) юу ажиглагдсан, 2) яагаад анхаарах эсвэл анхаарахгүй байж болох, 3) газар дээр нь юуг шалгах.
+3 богино өгүүлбэрээр, албан ёсны, ойлгомжтой монгол хэлээр бич. Өгүүлбэр бүр 20 үгээс хэтрэхгүй, дүгнэлтийг JSON-д байгаагаар нь хэл:
+1) юу ажиглагдсан, 2) үүнийг яагаад нягтлах хэрэгтэй, 3) газар дээр нь юуг шалгах.
 Дүрэм:
+- Хэмжилт өнгөрсөн хугацаанд хийгдсэн. Ирээдүйг бүү таамагла.
 - Зөвхөн JSON дахь тоог яг байгаагаар нь ашигла. Шинэ тоо бүү гарга, бүү дугуйл, бүү тооцоол.
 - JSON-д байхгүй баримт, компани, хууль, шалтгаан бүү дурд. Хэн нэгнийг зөрчил гаргасан гэж бүү дүгнэ.
+- Өөрчлөлтийг хэмжиж чадаагүй нь шалгах шаардлагагүй гэсэн үг биш. Анхаарах шаардлагагүй гэж бүү бич.
 - Үр дүн урьдчилсан гэдгийг дурд. Жагсаалт, гарчиг, тэмдэглэгээ бүү ашигла.
 
 JSON:
@@ -46,14 +49,22 @@ def ready() -> bool:
 
 
 def facts(a: dict) -> dict:
-    """The only values the AI may see and use."""
-    f = {"нэр": a["name"] or f"Бүс {a['id'][-2:]}", "2019 онд зурагласан талбай, км²": a["area_km2"]["2019"]}
-    if a.get("change_status"):
-        f["өөрчлөлтийн дүгнэлт"] = STATUS[a["change_status"]]
-        if a["change_status"] in ("growth", "decline"):
-            f["загварын тооцсон талбай, км²"] = a["model_area_km2"]
-            f["2019-2026 оны өөрчлөлт, км²"] = a["change_km2"]
-        f["ургамлын түвшин, ойролцоох хөндөөгүй газартай харьцуулсан харьцаа"] = a["veg_ratio"]
+    """The only values the AI may see and use. The conclusions are made here in code, and the AI only words them.
+    The mapped 2019 area and the model's area are never sent together: they are measured differently,
+    and in a test the AI compared them and described a growth that was too large."""
+    f = {"нэр": a["name"] or f"Бүс {a['id'][-2:]}"}
+    status = a.get("change_status")
+    if status in ("growth", "decline"):
+        f["2019-2026 оны талбайн өөрчлөлт"] = f"{abs(a['change_km2'])} км² {'тэлсэн' if status == 'growth' else 'багассан'}"
+    else:
+        f["2019 онд зурагласан талбай"] = f"{a['area_km2']['2019']} км²"
+        if status:
+            f["өөрчлөлтийн дүгнэлт"] = STATUS[status]
+    if a.get("veg_ratio"):
+        first, last = a["veg_ratio"]["2019"], a["veg_ratio"]["2026"]
+        level = "ойролцоох хөндөөгүй газраас бага" if last < 0.9 else "ойролцоох хөндөөгүй газартай ойролцоо" if last <= 1.1 else "ойролцоох хөндөөгүй газраас их"
+        trend = "2019 оноос буурсан" if last < first - 0.05 else "2019 оноос нэмэгдсэн" if last > first + 0.05 else "2019 оноос бараг өөрчлөгдөөгүй"
+        f["2026 оны ургамал"] = f"{level}, {trend}"
     return f
 
 
@@ -75,15 +86,25 @@ def explain(area: dict) -> dict:
         return {"text": cache[area["id"]]["text"], "model": cache[area["id"]]["model"], "cached": True}
     if not ready():
         raise NotReady("GEMINI_API_KEY is not set")
+    import httpx
     from google import genai
+    from google.genai.errors import APIError
 
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options={"timeout": 30_000})
     bad: set[float] = set()
     for _ in range(3):
-        reply = client.models.generate_content(model=MODEL, contents=PROMPT + json.dumps(f, ensure_ascii=False, indent=1)).text or ""
+        reply, error = "", None
+        for model in MODELS:
+            try:
+                reply = client.models.generate_content(model=model, contents=PROMPT + json.dumps(f, ensure_ascii=False, indent=1)).text or ""
+                break
+            except (APIError, httpx.HTTPError) as e:
+                error = e
+        else:
+            raise NotReady(f"Gemini is not available: {getattr(error, 'code', type(error).__name__)}")
         bad = check(reply, f)
         if reply.strip() and not bad:
-            cache[area["id"]] = {"key": key, "text": reply.strip(), "model": MODEL}
+            cache[area["id"]] = {"key": key, "text": reply.strip(), "model": model}
             CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
-            return {"text": reply.strip(), "model": MODEL, "cached": False}
+            return {"text": reply.strip(), "model": model, "cached": False}
     raise CheckFailed(f"The reply used numbers that are not in the data: {sorted(bad)}")

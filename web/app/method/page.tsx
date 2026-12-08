@@ -90,7 +90,8 @@ export default function Method() {
           <li>Sentinel-2 (Copernicus), Cloud Score+ — Google Earth Engine</li>
           <li>Уурхайн хил: Maus et al. (2022), PANGAEA, CC BY-SA 4.0</li>
           <li>Өндөр, налуу: Copernicus DEM GLO-30</li>
-          <li>Суурь зураг: Esri World Imagery</li>
+          <li>Жил бүрийн зураг: <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (modified Copernicus Sentinel data 2019–2025), CC BY-NC-SA 4.0</li>
+          <li>Тод зураг, газрын гадарга: Esri World Imagery, Esri World Elevation</li>
         </ul>
       </section>
     </main>

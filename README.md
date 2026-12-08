@@ -5,7 +5,7 @@ Satellite- and AI-based monitoring of mining land disturbance and rehabilitation
 > Status: work in progress (AI Changemakers 100×100 Capstone, team 20).
 
 ## Problem
-_TODO: 2–3 sentences on why mining disturbance and rehabilitation are hard to monitor today._
+Ömnögovi covers about 165,000 km², and its mines are spread across the desert. Visiting every site on the ground takes a lot of time and travel. ReLand uses free satellite images to suggest where to inspect first.
 
 ## Users
 Aimag and soum environmental inspectors.
@@ -16,23 +16,24 @@ Sentinel-2 imagery → pixel classifier (mine / not mine) → per-mine area, cha
 ## Features
 | # | Feature | Description |
 |---|---|---|
-| F1 | 3D map | Mines on a 3D globe (Next.js + CesiumJS) |
-| F2 | Inspection list | Top-10 mines ranked for inspection |
-| F3 | Mine scorecard | Area, change, vegetation recovery, flags |
-| F4 | AI explanation | Gemini + RAG explanation in Mongolian |
+| F1 | 3D map | 23 mining areas on a 3D globe, with a satellite image for each year from 2019 to 2025 |
+| F2 | AI view | The model's result at 450 points per area in 2019, 2023 and 2026. Click a point to run the trained model live |
+| F3 | Inspection list | Areas ranked by growth, vegetation and size, with the reason for each rank |
+| F4 | Area card and inspection sheet | Area and vegetation over time, uncertainty range, printable checklist |
+| F5 | AI note | Gemini words the measured facts in Mongolian. Code checks that every number matches the data |
 
 ## Tech stack
 - **Data & ML:** Google Earth Engine (Python), Colab, pandas, geopandas, scikit-learn, XGBoost
 - **Backend:** FastAPI
 - **Frontend:** Next.js + CesiumJS (Vercel)
-- **GenAI:** Gemini API, retrieval-augmented generation (RAG)
+- **GenAI:** Gemini API with a number check and saved notes. A knowledge base (RAG) is planned
 
 ## Repository structure
 ```
 web/        Next.js + CesiumJS app
 frontend/   first Leaflet prototype
 backend/    FastAPI service
-genai/      knowledge base, RAG, explanations
+genai/      knowledge base (planned)
 ml/         notebooks and training code
 data/       small committed outputs (e.g. mines.json); raw data is not in git
 docs/       project documentation
@@ -45,6 +46,7 @@ docs/       project documentation
    python ml/train.py v3_train.csv            # compares the models and saves backend/models/model.joblib
    python ml/build_changes.py area_points.csv v3_train.csv # yearly change, vegetation and priority -> mines.json
    ```
+   Optional: `cd backend && python make_notes.py` writes the AI notes again (needs `GEMINI_API_KEY`), and the scripts in `web/scripts/` download the yearly images and photo dates.
 3. **Backend** (from the repo folder):
    ```bash
    pip install -r backend/requirements.txt
@@ -56,6 +58,8 @@ docs/       project documentation
 - Sentinel-2 surface reflectance (Copernicus, via Google Earth Engine)
 - Mining polygons: Maus et al. (2022), global mining areas v2
 - Administrative boundaries: FAO GAUL 2015
+- Yearly images: EOxCloudless (https://cloudless.eox.at) by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2019–2025, CC BY-NC-SA 4.0 (non-commercial)
+- Sharpest photo and terrain: Esri World Imagery, Esri World Elevation
 
 Raw and processed data files (CSV, GeoTIFF, GPKG) are kept in the team's shared drive, not in this repository.
 
@@ -85,7 +89,12 @@ GenAI test questions: not scored yet.
 | Хувьтөгөлдөр | GenAI scoring, checklist |
 
 ## Ethics and limitations
-_TODO_
+- The list suggests where to look first. It does not say that anyone broke a rule, and the inspector decides.
+- The white border is the 2019 map by Maus et al. (2022), not our result. Mining outside it can be new, or missing from that map.
+- We do not detect rehabilitation. We only compare vegetation with undisturbed land nearby.
+- An area that we could not measure can still need an inspection.
+- The number check does not prove that a sentence is right. So the conclusions are made in code, and the AI only words them.
+- The area names still need to be confirmed by a domain expert.
 
 ## License
 _To decide._
