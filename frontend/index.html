@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReLand — Уул уурхайн эргээс мониторинг</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">R</span><div><strong>ReLand</strong><small>Өмнөговь</small></div></div>
+    <nav><button class="nav-active" data-view="dashboard">Хяналтын самбар</button><button data-view="prediction">ML үнэлгээ</button></nav>
+  </header>
+  <main>
+    <section id="dashboardView" class="view">
+      <aside class="panel mine-panel">
+        <div class="panel-head"><div><span class="eyebrow">Хяналтын жагсаалт</span><h1>Уурхайнууд</h1></div><span id="mineCount" class="count">0</span></div>
+        <div id="mineList" class="mine-list"></div>
+      </aside>
+      <section class="map-area">
+        <div id="map"></div>
+        <div class="map-layers" role="group" aria-label="Газрын зургийн давхарга">
+          <button type="button" class="map-layer active" data-layer="satellite">Сансрын зураг</button>
+          <button type="button" class="map-layer" data-layer="street">Гудамжийн зураг</button>
+        </div>
+        <div class="recovery-legend" aria-label="Нөхөн сэргээлтийн тайлбар">
+          <strong>Нөхөн сэргээлт</strong>
+          <span><i class="legend-dot recovery-high"></i>Сайн (≥ 0.10)</span>
+          <span><i class="legend-dot recovery-medium"></i>Дунд (0.05–0.10)</span>
+          <span><i class="legend-dot recovery-low"></i>Сул (&lt; 0.05)</span>
+          <span><i class="legend-ring"></i>Хяналтын бүс</span>
+        </div>
+        <div id="detailCard" class="detail-card"></div>
+      </section>
+    </section>
+
+    <section id="predictionView" class="view hidden">
+      <div class="prediction-layout">
+        <div class="panel prediction-panel">
+          <span class="eyebrow">Pixel үнэлгээ</span>
+          <h1>Уурхай эсэхийг тодорхойлох</h1>
+          <form id="pixelForm" class="pixel-form">
+            <div class="bands">
+              <label>B2 (цэнхэр)<input name="B2" type="number" min="0" max="1" step="0.0001" value="0.1058" required></label>
+              <label>B3 (ногоон)<input name="B3" type="number" min="0" max="1" step="0.0001" value="0.1346" required></label>
+              <label>B4 (улаан)<input name="B4" type="number" min="0" max="1" step="0.0001" value="0.1660" required></label>
+              <label>B8 (NIR)<input name="B8" type="number" min="0" max="1" step="0.0001" value="0.1850" required></label>
+              <label>B11 (SWIR1)<input name="B11" type="number" min="0" max="1" step="0.0001" value="0.2488" required></label>
+              <label>B12 (SWIR2)<input name="B12" type="number" min="0" max="1" step="0.0001" value="0.2404" required></label>
+              <label>Өндөр elev (м)<input name="elev" type="number" min="-500" max="9000" step="1" value="1159" required></label>
+              <label>Налуу slope (°)<input name="slope" type="number" min="0" max="90" step="0.1" value="2.8" required></label>
+            </div>
+            <button class="primary" type="submit">Үнэлгээ хийх</button>
+          </form>
+        </div>
+        <div id="predictionResult" class="panel result-panel">
+          <span class="eyebrow">Загварын үр дүн</span>
+          <h2>Датa бэлтгэнэ үү</h2>
+          <p>Өгөгдсөн 15 feature-ээс 7-г автоматаар тооцоолно.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
