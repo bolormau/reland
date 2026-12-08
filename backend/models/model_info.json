@@ -1,0 +1,33 @@
+{
+ "model": "Random Forest",
+ "setup": "C",
+ "setup_label": "+ texture",
+ "features": [
+  "B2",
+  "B3",
+  "B4",
+  "B8",
+  "B11",
+  "B12",
+  "NDVI",
+  "NDWI",
+  "BSI",
+  "B4_tex",
+  "B11_tex",
+  "NDVI_tex"
+ ],
+ "cutoff": 0.5,
+ "sklearn": "1.9.1",
+ "train_rows": 13099,
+ "train_sites": 54,
+ "test_sites": 23,
+ "scores": {
+  "precision": 0.695,
+  "recall": 0.614,
+  "f1": 0.652,
+  "pr_auc": 0.722,
+  "site_f1": 0.675,
+  "worst_site_f1": 0.091,
+  "far_false_alarm": 0.132
+ }
+}

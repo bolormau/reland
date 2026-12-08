@@ -1,12 +1,15 @@
 """Estimate each area's disturbed land and relative vegetation for 2019, 2023 and 2026, and update mines.json.
 
-Usage: python ml/build_changes.py <area_points.csv>
+Usage: python ml/build_changes.py <area_points.csv> <v3_train.csv>
 
 Method: the same points and the same model are used in every year.
+Each area is measured with a model trained WITHOUT that area. Otherwise the model remembers the 2019 pixels it was
+trained on, finds more mine in 2019 than in other years, and shows false decreases.
   disturbed area = km2 inside the 2019 border x share of points called "mine"
                  + km2 within 1 km outside it x (share called "mine" - share in the undisturbed reference ring)
 The reference ring (2-5 km away) shows how often the model is wrong on ordinary desert in that year.
 A change is shown only if its 90% bootstrap interval excludes zero. Areas under 0.5 km2 are too small to measure.
+If the model finds less than half of the mapped 2019 mine, it is not reliable there and no change is shown.
 No labels exist after ~2019, so every result is provisional.
 """
 import json
@@ -16,13 +19,21 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 
 ROOT = Path(__file__).resolve().parents[1]
-MIN_KM2, BOOT = 0.5, 1000
+MIN_KM2, MIN_FOUND, BOOT = 0.5, 0.5, 1000
 info = json.loads((ROOT / "backend/models/model_info.json").read_text())
 model = joblib.load(ROOT / "backend/models/model.joblib")
 a = pd.read_csv(sys.argv[1])
-a["mine"] = (model.predict_proba(a[info["features"]])[:, 1] >= info["cutoff"]).astype(float)
+v3 = pd.read_csv(sys.argv[2])
+a["mine"] = np.nan
+for aid, pts in a.groupby("aid"):
+    # Leave out every training site that has a point near this area.
+    near = v3["lon"].between(pts["lon"].min() - 0.02, pts["lon"].max() + 0.02) & v3["lat"].between(pts["lat"].min() - 0.02, pts["lat"].max() + 0.02)
+    tr = v3[~v3["group"].isin(v3.loc[near, "group"].unique())]
+    m_ = clone(model).fit(tr[info["features"]], tr["label"])
+    a.loc[pts.index, "mine"] = (m_.predict_proba(pts[info["features"]])[:, 1] >= info["cutoff"]).astype(float)
 years = sorted(a["year"].unique())
 first, last = years[0], years[-1]
 rng = np.random.default_rng(42)
@@ -49,14 +60,16 @@ for mine in mines:
     p0, p1 = share(idx, first), share(idx, last)
     diff = area(km2["in"], km2["out"], p1["in"], p1["out"], p1["ref"]) - area(km2["in"], km2["out"], p0["in"], p0["out"], p0["ref"])
     lo, hi = np.percentile(diff, [5, 95])
-    big, clear = mine["area_km2"]["2019"] >= MIN_KM2, bool(lo > 0 or hi < 0)
+    found = float(t["in"][first].mean())  # share of the mapped 2019 mine that the model finds
+    mine["found_2019"] = round(found, 2)
+    big, clear = mine["area_km2"]["2019"] >= MIN_KM2 and found >= MIN_FOUND, bool(lo > 0 or hi < 0)
     nd = s.groupby(["part", "year"])["NDVI"].median()
     veg = {str(yr): round(float(nd["in", yr] / nd["ref", yr]), 2) for yr in years}
     mine["model_area_km2"] = {str(yr): round(est[yr], 2) for yr in years} if big else None
     mine["change_km2"] = round(est[last] - est[first], 2) if big else None
     mine["change_range_km2"] = [round(float(lo), 2), round(float(hi), 2)] if big else None
     mine["change_pct"] = round(100 * (est[last] - est[first]) / est[first], 1) if big and clear and est[first] > 0 else None
-    mine["change_status"] = "too_small" if not big else "unclear" if not clear else "growth" if lo > 0 else "decline"
+    mine["change_status"] = "too_small" if mine["area_km2"]["2019"] < MIN_KM2 else "unreliable" if found < MIN_FOUND else "unclear" if not clear else "growth" if lo > 0 else "decline"
     mine["veg_ratio"] = veg
     mine["ndvi_recovery"] = round(veg[str(last)] - veg[str(first)], 2)
     mine["reference_false_alarm"] = {str(yr): round(float(t["ref"][yr].mean()), 3) for yr in years}
@@ -77,9 +90,10 @@ for r, m in enumerate(sorted(mines, key=lambda m: -m["priority_score"]), 1):
 text = json.dumps(mines, ensure_ascii=False, indent=1)
 path.write_text(text)
 (ROOT / "data/mines.json").write_text(text)
-cols = ["id", "name", "priority_rank", "priority_score", "change_km2", "change_range_km2", "change_status", "ndvi_recovery"]
+cols = ["id", "name", "priority_rank", "priority_score", "change_km2", "change_range_km2", "change_status", "found_2019"]
 t = pd.DataFrame(mines)
 t["maus"] = [m["area_km2"]["2019"] for m in mines]
 t["model"] = t["model_area_km2"]
 print(t.sort_values("priority_rank")[cols + ["maus", "model"]].to_string(index=False))
+print(a.groupby(["part", "year"])["mine"].mean().unstack().round(3))
 print("Reference false alarms:", {yr: round(float(a[(a.part == 'ref') & (a.year == yr)].mine.mean()), 3) for yr in years})

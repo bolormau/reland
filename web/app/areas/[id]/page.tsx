@@ -45,6 +45,7 @@ export default async function AreaPage({ params }: Props) {
             <div key={y}><dt>Загварын тооцсон талбай, {y}</dt><dd>{km2(v)} км²</dd></div>
           ))}
           <div><dt>{last ? `${YEAR}–${last} оны өөрчлөлт` : "Талбайн өөрчлөлт"}</dt><dd>{changeText(a)}</dd></div>
+          {a.found_2019 !== undefined && <div><dt>Зурагласан талбайгаас загварын таньсан хувь ({YEAR})</dt><dd>{Math.round(100 * a.found_2019)}%</dd></div>}
           {a.change_range_km2 && <div><dt>Өөрчлөлтийн магадлалт хязгаар (90%)</dt><dd>{a.change_range_km2[0]}-аас {a.change_range_km2[1]} км²</dd></div>}
           <div><dt>Ургамлын түвшин (жишиг газар = 1)</dt><dd>{last ? `${YEAR}: ${a.veg_ratio![YEAR].toFixed(2)}, ${last}: ${a.veg_ratio![last].toFixed(2)}` : PENDING}</dd></div>
         </dl>

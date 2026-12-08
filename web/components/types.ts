@@ -1,4 +1,4 @@
-export type ChangeStatus = "growth" | "decline" | "unclear" | "too_small";
+export type ChangeStatus = "growth" | "decline" | "unclear" | "too_small" | "unreliable";
 export type Area = {
   id: string;
   name: string | null;
@@ -14,6 +14,7 @@ export type Area = {
   change_km2?: number | null;
   change_range_km2?: [number, number] | null;
   change_status?: ChangeStatus;
+  found_2019?: number;
   veg_ratio?: Record<string, number>;
   priority_score?: number | null;
   priority_parts?: { growth: number; vegetation: number; size: number };
@@ -37,6 +38,7 @@ export function changeText(a: Area) {
     case "decline": return `${km2(Math.abs(a.change_km2!))} км² багассан`;
     case "unclear": return "Тодорхой өөрчлөлтгүй";
     case "too_small": return "Хэмжихэд хэт жижиг";
+    case "unreliable": return "Загвар найдваргүй, нүдээр шалгах";
     default: return PENDING;
   }
 }

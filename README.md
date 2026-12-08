@@ -43,7 +43,7 @@ docs/       project documentation
 2. **ML:** run `ml/notebooks/01_data_extraction.ipynb` and `ml/colab_area_points.py` in Colab, then locally:
    ```bash
    python ml/train.py v3_train.csv            # compares the models and saves backend/models/model.joblib
-   python ml/build_changes.py area_points.csv # yearly change, vegetation and priority -> mines.json
+   python ml/build_changes.py area_points.csv v3_train.csv # yearly change, vegetation and priority -> mines.json
    ```
 3. **Backend** (from the repo folder):
    ```bash
@@ -60,11 +60,20 @@ docs/       project documentation
 Raw and processed data files (CSV, GeoTIFF, GPKG) are kept in the team's shared drive, not in this repository.
 
 ## Evaluation
-_TODO: model comparison (spatial vs random cross-validation) and GenAI test-question accuracy._
+5-fold cross-validation grouped by site, scored on 23 Ömnögovi sites that were not in training (`ml/train.py`).
+False alarms = share of ordinary desert more than 5 km from any mine that is called "mine".
 
-| Model | CV type | Metric | Score |
-|---|---|---|---|
-| _TODO_ | | | |
+| Features (trained on all Gobi sites) | Model | Mean site F1 | Precision | Recall | False alarms |
+|---|---|---|---|---|---|
+| Spectral + texture | One-feature threshold (baseline) | 0.630 | 0.523 | 0.623 | 25.3% |
+| Spectral + texture | Logistic Regression | 0.668 | 0.654 | 0.649 | 15.2% |
+| Spectral + texture | XGBoost | 0.673 | 0.681 | 0.623 | 14.2% |
+| **Spectral + texture (used in the app)** | **Random Forest** | **0.675** | **0.695** | **0.614** | **13.2%** |
+| Spectral + texture + embeddings | Logistic Regression | 0.688 | 0.741 | 0.688 | 7.4% |
+
+The embeddings do not cover 2026, so the app does not use them. The worst site scored 0.09, so the model does not work equally well everywhere.
+Of 23 areas, 4 show clear growth from 2019 to 2026, 3 show no clear change, 5 are not measured reliably (including Tavan Tolgoi) and 11 are too small. All changes are provisional, because no labels exist after 2019.
+GenAI test questions: not scored yet.
 
 ## Team
 | Name | Role |

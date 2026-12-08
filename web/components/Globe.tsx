@@ -66,6 +66,11 @@ export default function Globe({ areas, selectedId, onSelect }: Props) {
         skyBox: false, skyAtmosphere: false,
       });
       viewer.current = v;
+      // Place names, an idea from Шүрэнцэцэг's first prototype.
+      v.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
+        url: "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+        maximumLevel: 18, credit: "Place names © Esri",
+      }));
       v.scene.backgroundColor = C.Color.fromCssColorString("#1c1c1e");
       v.scene.globe.baseColor = C.Color.fromCssColorString("#3a3632");
       v.screenSpaceEventHandler.removeInputAction(C.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
