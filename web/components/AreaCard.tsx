@@ -21,7 +21,7 @@ export default function AreaCard({ area, onClose, comparing, onCompare, playing,
         {measured ? (
           <>
             <p className="hero">{area.change_km2! > 0 ? "+" : "−"}<CountUp value={Math.abs(area.change_km2!)} digits={2} /><small> км²</small></p>
-            <p className="muted">{YEAR}–{LAST} онд {area.change_km2! > 0 ? "тэлсэн" : "багассан"} <span className="tag">Урьдчилсан</span></p>
+            <p className="muted">{YEAR}–{LAST} онд {area.change_km2! > 0 ? "тэлсэн" : "багассан"} <span className="tag" title="Хиймэл дагуулын зургаас тооцсон. Газар дээр нь батлаагүй.">Батлаагүй</span></p>
           </>
         ) : (
           <>
@@ -29,7 +29,7 @@ export default function AreaCard({ area, onClose, comparing, onCompare, playing,
             <p className="muted">{YEAR} оны талбай <span className="tag">{group.name}</span></p>
           </>
         )}
-        <p className="reason"><b>Дараалал: {rank(area)}.</b> {group.why}{area.change_status === "unreliable" && ` 2019 оны уурхайн ${Math.round(100 * area.found_2019!)}%-ийг л таньсан.`}</p>
+        <p className="reason"><b>Дугаар {rank(area)}.</b> {group.why}{area.change_status === "unreliable" && ` 2019 оны уурхайн ${Math.round(100 * area.found_2019!)}%-ийг л таньсан.`}</p>
 
         {area.model_area_km2 && (
           <Trend key={area.id} title="Уурхайн талбай" note="км², 90%-ийн хязгаартай" data={area.model_area_km2} digits={1}
@@ -39,7 +39,7 @@ export default function AreaCard({ area, onClose, comparing, onCompare, playing,
         {area.point_change && (
           <>
             <LandChange key={`l-${area.id}`} change={area.point_change} />
-            {!comparing && <button className="secondary" onClick={onCompare}>Газрын зураг дээр харах</button>}
+            {!comparing && <button className="secondary" onClick={onCompare}>Өөрчлөлтийг жил жилээр харах</button>}
           </>
         )}
       </div>

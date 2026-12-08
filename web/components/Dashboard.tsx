@@ -5,7 +5,7 @@ import AreaCard from "./AreaCard";
 import { Icon } from "./Globe";
 import Intro from "./Intro";
 import Timeline, { STOPS, type Mode } from "./Timeline";
-import { byRank, inGroups, mainValue, rank, title, type AiPoints, type Area, type Photo } from "./types";
+import { byRank, inGroups, mainValue, measuredYear, rank, title, type AiPoints, type Area, type Photo } from "./types";
 
 const Globe = dynamic(() => import("./Globe"), { ssr: false });
 
@@ -54,7 +54,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   useEffect(() => {
     if (!playing || loadedYear !== year) return;
     const next = STOPS[mode][STOPS[mode].indexOf(stop) + 1];
-    const timer = setTimeout(() => (next ? setStop(next) : setPlaying(false)), mode === "ai" ? 1800 : 1100);
+    const timer = setTimeout(() => (next ? setStop(next) : setPlaying(false)), mode === "ai" || (mode === "change" && stop === measuredYear(stop ?? 0)) ? 2000 : 1100);
     return () => clearTimeout(timer);
   }, [playing, mode, stop, year, loadedYear]);
 
@@ -72,6 +72,11 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
     changeMode("photo"); // every area opens with the sharpest photo
     if (id && window.innerWidth <= 800) setListOpen(false);
   }, [changeMode]);
+  // Moving the map onto another mine keeps the year and the view. Only the mine changes.
+  const focusArea = (id: string) => {
+    setPlaying(false); setSelectedId(id);
+    if (mode === "change" && !areas.find((a) => a.id === id)?.point_change) changeMode("photo");
+  };
   const closeIntro = () => { sessionStorage.setItem("intro-seen", "1"); setIntro(false); };
 
   useEffect(() => {
@@ -82,7 +87,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
 
   return (
     <main className={`app${intro ? " with-intro" : ""}${listOpen ? " list-open" : ""}${selected ? " card-open" : ""}`}>
-      <Globe areas={areas} selectedId={selectedId} onSelect={select} year={year} ai={mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={stop ?? 2026} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} />
+      <Globe areas={areas} selectedId={selectedId} onSelect={select} onFocusArea={focusArea} year={year} ai={mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={measuredYear(stop ?? 2026)} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} />
 
       {listOpen ? (
         <section className="glass sidebar left" aria-label="Уурхайн бүсийн жагсаалт">
@@ -117,8 +122,8 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
         <button className="glass open-list" onClick={() => setListOpen(true)}><Icon d="M3 5h12M3 9h12M3 13h8" />Жагсаалт</button>
       )}
 
-      {selected && <AreaCard area={selected} onClose={() => select(null)} comparing={mode === "change"} onCompare={() => changeMode("change")} playing={playing} onPlay={play} />}
-      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} canCompare={!!selected.point_change} onMode={changeMode} onStop={pick} onPlay={play} />}
+      {selected && <AreaCard area={selected} onClose={() => select(null)} comparing={mode === "change"} onCompare={() => { changeMode("change"); setStop(2019); setPlaying(true); }} playing={playing} onPlay={play} />}
+      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} area={selected} onMode={changeMode} onStop={pick} onPlay={play} />}
       {intro && <Intro areas={areas} onClose={closeIntro} />}
     </main>
   );

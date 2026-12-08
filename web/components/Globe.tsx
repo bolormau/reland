@@ -35,6 +35,7 @@ export const Icon = ({ d }: { d: string }) => (
 
 type Props = {
   areas: Area[]; selectedId: string | null; onSelect: (id: string | null) => void;
+  onFocusArea: (id: string) => void; // the user moved the map onto another area
   year: number | null; // null = the sharpest photo available
   ai: AiPoints | null; // the model result for each point, shown in the AI view
   aiYear: number;
@@ -44,7 +45,7 @@ type Props = {
   onYearFailed: () => void;
 };
 
-export default function Globe({ areas, selectedId, onSelect, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed }: Props) {
+export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const viewer = useRef<CesiumNS.Viewer | null>(null);
   const overlay = useRef<Overlay | null>(null);
@@ -52,6 +53,10 @@ export default function Globe({ areas, selectedId, onSelect, year, ai, aiYear, c
   const card = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const placed = useRef(false);
+  const flying = useRef(false);
+  const inPlace = useRef<string | null>(null); // selected by moving the map, so the camera must stay where it is
+  const now = useRef({ selectedId, onFocusArea });
+  useEffect(() => { now.current = { selectedId, onFocusArea }; });
   const yearLayer = useRef<CesiumNS.ImageryLayer | null>(null);
   const [flat, setFlat] = useState(false);
   const [heading, setHeading] = useState(0);
@@ -110,14 +115,34 @@ export default function Globe({ areas, selectedId, onSelect, year, ai, aiYear, c
       v.screenSpaceEventHandler.setInputAction((e: { endPosition: CesiumNS.Cartesian2 }) => {
         v!.canvas.style.cursor = o.hit(e.endPosition.x, e.endPosition.y) ? "pointer" : "grab";
       }, C.ScreenSpaceEventType.MOUSE_MOVE);
+      // When the map stops, the card shows the area in the middle of the screen.
+      v.camera.moveEnd.addEventListener(() => {
+        if (!v || v.isDestroyed() || flying.current || !placed.current) return;
+        const ray = v.camera.getPickRay(new C.Cartesian2(v.canvas.clientWidth / 2, v.canvas.clientHeight / 2));
+        const ground = ray && v.scene.globe.pick(ray, v.scene);
+        if (!ground) return;
+        const { longitude, latitude } = C.Cartographic.fromCartesian(ground);
+        const lon = C.Math.toDegrees(longitude), lat = C.Math.toDegrees(latitude), range = C.Cartesian3.distance(v.camera.positionWC, ground);
+        const here = areas.filter(({ bbox: [w, s, e, n] }) => lon >= w && lon <= e && lat >= s && lat <= n);
+        const { selectedId: current, onFocusArea: focus } = now.current;
+        if (!here.length || here.some((a) => a.id === current)) return;
+        const size = (a: Area) => C.BoundingSphere.fromRectangle3D(C.Rectangle.fromDegrees(...a.bbox)).radius;
+        const a = here.reduce((x, y) => (size(y) < size(x) ? y : x));
+        if (range > Math.max(size(a) * 6, 9_000)) return; // still too far away to be looking at it
+        inPlace.current = a.id;
+        focus(a.id);
+      });
       setState("ready");
     })().catch((e) => { console.error(e); if (!cancelled) setState("error"); });
-    return () => { cancelled = true; viewer.current = null; overlay.current = null; yearLayer.current = null; placed.current = false; v?.destroy(); };
+    return () => { cancelled = true; viewer.current = null; overlay.current = null; yearLayer.current = null; placed.current = false; flying.current = false; v?.destroy(); };
   }, [areas, onSelect]);
 
   useEffect(() => {
     const v = viewer.current, C = window.Cesium;
     if (state !== "ready" || !v || !C) return;
+    const stay = selectedId !== null && inPlace.current === selectedId;
+    inPlace.current = null;
+    if (stay) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const a = areas.find((x) => x.id === selectedId);
     const [w, s, e, n] = a ? a.bbox : REGION;
@@ -131,7 +156,9 @@ export default function Globe({ areas, selectedId, onSelect, year, ai, aiYear, c
       v.camera.lookAtTransform(C.Matrix4.IDENTITY);
       placed.current = true;
     } else {
-      v.camera.flyToBoundingSphere(sphere, { duration: a ? 1.6 : 1.2, offset });
+      const landed = () => { flying.current = false; };
+      v.camera.flyToBoundingSphere(sphere, { duration: a ? 1.6 : 1.2, offset, complete: landed, cancel: landed });
+      flying.current = true; // after the call, because it cancels an earlier flight first
     }
     // The 2D/3D button moves the camera by itself, so it is not a reason to fly again.
     // eslint-disable-next-line react-hooks/exhaustive-deps

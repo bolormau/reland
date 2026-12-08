@@ -36,6 +36,7 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
   let ai: AiPoints | null = null;
   let dots: Place[] = [];
   let kinds: Kind[] | null = null; // set only in the change view
+  let was: Kind[] | null = null; // the year before, to show what is new
   let fill: number[] = [], from: number[] = [], to: number[] = [];
   let changed = 0, appeared = 0;
   let dirty = true, dead = false;
@@ -69,7 +70,7 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
       last[i] = view[i as 0]; last[16 + i] = proj[i as 0];
     }
     last[32] = W; last[33] = H;
-    const moving = ai !== null && now - Math.max(changed, appeared) < 1100;
+    const moving = ai !== null && now - Math.max(changed, appeared) < 1700;
     if (!moved && !dirty && !moving) return;
     if (moved) later();
     dirty = false;
@@ -111,11 +112,22 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
         fill[i] = from[i] + (to[i] - from[i]) * turn;
         const k = ease(grow * 2 - (i % 60) / 60);
         if (kinds) {
-          // Three shapes, so the groups stay clear without colour: filled = new, small grey = still mine, ring = maybe recovered.
+          // Shapes, not colours: filled = new, small grey = still mine, ring = maybe recovered, plus = seen only in 2026.
           const kind = kinds[i];
           if (!kind || k <= 0) return;
-          g.beginPath(); g.arc(d.x, d.y, (kind === "stay" ? 2.4 : 5.5) * k, 0, 2 * Math.PI);
-          if (kind === "back") { g.lineWidth = 4.5; g.strokeStyle = "rgba(0,0,0,0.6)"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = "#fff"; g.stroke(); }
+          const fresh = was !== null && was[i] !== kind, t = fresh && !calm ? (now - changed - (i % 12) * 35) / 600 : 1;
+          if (t <= 0) return;
+          const size = k * (fresh ? ease(t) : 1);
+          if (fresh && t < 1.6 && kind !== "stay") { // a ring that spreads and fades, so the eye finds what is new this year
+            g.beginPath(); g.arc(d.x, d.y, 6 + 16 * ease(t / 1.6), 0, 2 * Math.PI);
+            g.lineWidth = 1.25; g.strokeStyle = `rgba(255,255,255,${(0.8 * (1 - t / 1.6)).toFixed(3)})`; g.stroke();
+          }
+          g.beginPath();
+          if (kind === "once") {
+            const q = 4.5 * size;
+            g.moveTo(d.x - q, d.y); g.lineTo(d.x + q, d.y); g.moveTo(d.x, d.y - q); g.lineTo(d.x, d.y + q);
+          } else g.arc(d.x, d.y, (kind === "stay" ? 2.4 : 5.5) * size, 0, 2 * Math.PI);
+          if (kind === "back" || kind === "once") { g.lineWidth = 4.2; g.strokeStyle = "rgba(0,0,0,0.6)"; g.stroke(); g.lineWidth = 1.9; g.strokeStyle = "#fff"; g.stroke(); }
           else { g.fillStyle = kind === "new" ? "#fff" : "rgba(205,205,210,0.75)"; g.fill(); g.lineWidth = kind === "new" ? 1.75 : 0.75; g.strokeStyle = "rgba(0,0,0,0.65)"; g.stroke(); }
           if (pinned?.dot === i) { g.beginPath(); g.arc(d.x, d.y, 11, 0, 2 * Math.PI); g.lineWidth = 1.75; g.strokeStyle = "#fff"; g.stroke(); }
           return;
@@ -152,9 +164,10 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
   return {
     select(id) { selected = id; dirty = true; later(); },
     showPoints(next, year, change) {
-      const before = kinds !== null;
-      kinds = next && change ? next.points.map((_, i) => kindOf(next, i)) : null;
-      if (before !== (kinds !== null)) appeared = performance.now();
+      const before = kinds;
+      kinds = next && change ? next.points.map((_, i) => kindOf(next, i, year)) : null;
+      was = next === ai && kinds ? before : null;
+      if ((before === null) !== (kinds === null)) appeared = performance.now();
       const k = next ? Math.max(0, next.years.indexOf(year)) : 0;
       const result = next ? next.points.map((p) => (p.p[k] >= next.cutoff ? 1 : 0)) : [];
       if (next !== ai) {

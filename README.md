@@ -18,7 +18,7 @@ Sentinel-2 imagery → pixel classifier (mine / not mine) → per-area change si
 |---|---|---|
 | F1 | 3D map | 23 mining areas on a 3D globe, with a satellite image for each year from 2019 to 2025 |
 | F2 | AI view | The model's result at 450 points per area in 2019, 2023 and 2026. Click a point to run the trained model live |
-| F3 | Change view | What happened to each point since 2019: newly disturbed, still disturbed, or possibly recovered (must be checked on site) |
+| F3 | Change view | A year-by-year replay of what happened to each point since 2019 (measured in 2019, 2023 and 2026): newly disturbed, still disturbed, or possibly recovered (must be checked on site) |
 | F4 | Inspection list | Areas in four groups: expanded, needs a visual check, no clear change, too small. No hidden weights |
 | F5 | Area card and inspection sheet | Area over time, uncertainty range, and a printable A4 sheet with 2019 and 2025 images |
 | F6 | AI note | Gemini words the measured facts in Mongolian. Code checks that every number matches the data |

@@ -41,7 +41,7 @@ export default async function AreaPage({ params }: Props) {
     ...(a.change_range_km2 ? [["Өөрчлөлтийн 90%-ийн хязгаар", `${a.change_range_km2[0].toFixed(2)}-аас ${a.change_range_km2[1].toFixed(2)} км²`] as [string, string]] : []),
     ...(c ? [
       ["Хил доторх газар: хөндөгдсөн хэвээр", `${c.in_stay_pct}%`], ["Хил доторх газар: сэргэсэн байж болзошгүй", `${c.in_back_pct}%`],
-      ["Хилээс гадна 1 км дотор: шинээр хөндөгдсөн", `${c.out_new_pct}%`], ["AI-ийн алдаа: хөндөөгүй газрыг шинээр хөндөгдсөн гэсэн", `${c.ref_new_pct}%`],
+      ["Хилээс гадна 1 км дотор: шинээр хөндөгдсөн", `${c.out_new_pct}%`], ["Харьцуулах нь: хөндөөгүй газрыг AI шинэ гэж андуурсан", `${c.ref_new_pct}%`],
     ] as [string, string][] : []),
     ...(a.found_2019 !== undefined ? [[`${YEAR} оны уурхайгаас AI таньсан хувь`, `${Math.round(100 * a.found_2019)}%`] as [string, string]] : []),
   ];
@@ -74,7 +74,7 @@ export default async function AreaPage({ params }: Props) {
           </section>
         )}
         <section>
-          <h2>2. Хэмжилтийн дүн (урьдчилсан)</h2>
+          <h2>2. Хэмжилтийн дүн (газар дээр нь батлаагүй)</h2>
           <table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td className="num">{v}</td></tr>)}</tbody></table>
         </section>
         <section>

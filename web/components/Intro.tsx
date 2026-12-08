@@ -17,7 +17,7 @@ export default function Intro({ areas, onClose }: { areas: Area[]; onClose: () =
         <dl className="stats">
           <div><dd><CountUp value={areas.length} digits={0} /></dd><dt>уурхайн бүс</dt></div>
           <div><dd><CountUp value={total} digits={1} /><small> км²</small></dd><dt>{YEAR} оны нийт талбай</dt></div>
-          <div><dd><CountUp value={growing} digits={0} /></dd><dt>бүсэд тэлэлт илэрсэн<br />(урьдчилсан)</dt></div>
+          <div><dd><CountUp value={growing} digits={0} /></dd><dt>бүсэд тэлэлт илэрсэн<br />(газар дээр нь батлаагүй)</dt></div>
         </dl>
         <div className="intro-actions">
           <button className="primary" autoFocus onClick={onClose}>Газрын зураг үзэх</button>

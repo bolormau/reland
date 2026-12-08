@@ -19,8 +19,9 @@ export default function LandChange({ change: c }: { change: NonNullable<Area["po
       <figcaption>Шинэ газар хөндсөн үү?<small>хилийн гадна 1 км</small></figcaption>
       <dl>
         <div><dt><i className="key-dot new" />Шинээр хөндөгдсөн</dt><dd>{pct(c.out_new_pct)}</dd></div>
-        <div className="dim"><dt><i className="key-dot none" />AI-ийн алдаа, хөндөөгүй газарт</dt><dd>{pct(c.ref_new_pct)}</dd></div>
       </dl>
+      <p className="land-note">{c.out_new_pct === 0 ? "2023, 2026 онд хоёуланд нь шинэ гэж гарсан цэг алга."
+        : `Хэн ч хөндөөгүй газарт AI ${pct(c.ref_new_pct)}-ийг шинэ гэж андуурсан. Энд гарсан хувь ${c.out_new_pct >= 2 * c.ref_new_pct ? "үүнээс их" : "үүнтэй ойролцоо тул найдвартай биш"}.`}</p>
     </figure>
   );
 }
