@@ -135,9 +135,9 @@ Of 23 areas, 4 show clear growth from 2019 to 2026, 3 show no clear change, 5 ar
 | After a clearer rule and clearer facts | 18 / 20 (90%) |
 | After one more change to that rule | 19 / 20 (95%) |
 | With law search (`backend/laws.py`); question 17 now expects an answer from the law instead of a refusal | 18 / 20 (90%) |
-| With 8 more sources (2 official methods, 6 summaries) | 19 / 20 (95%) |
+| With more sources (2 official methods in full, 7 summaries) | 19 / 20 (95%) |
 
-The later runs use the same questions that showed us the problems, so the first score is the fairer one. In the law-search run, question 12 failed as before, and question 17 failed because no law in the knowledge base sets a fine for unfinished rehabilitation, so the AI said it had no answer. Five extra law questions (`genai/questions_law.json`) scored 5 / 5 in their first run. With 8 more sources there are 8 law questions, and they scored 6 / 8. In that run question 17 quoted a fine from the old Criminal Code that the 2015 rehabilitation method cites, so old law quotes inside orders can be out of date. The score checks for expected words. A person still has to check the meaning and the Mongolian.
+The later runs use the same questions that showed us the problems, so the first score is the fairer one. In the law-search run, question 12 failed as before, and question 17 failed because no law in the knowledge base sets a fine for unfinished rehabilitation, so the AI said it had no answer. Five extra law questions (`genai/questions_law.json`) scored 5 / 5 in their first run. With more sources there are 8 law questions, and they scored 6 / 8. In that run question 17 quoted a fine from the old Criminal Code that the 2015 rehabilitation method cites, so old law quotes inside orders can be out of date. The score checks for expected words. A person still has to check the meaning and the Mongolian.
 
 ## Ethics and limitations
 - The list suggests where to look first. It does not say that anyone broke a rule, and the inspector decides.
