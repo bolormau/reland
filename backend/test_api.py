@@ -48,3 +48,14 @@ def test_same_questions():
     """The web app and the API each need their own copy of the suggested questions."""
     web = explain.ROOT / "web/public/data/questions.json"
     assert web.read_text(encoding="utf-8") == (explain.ROOT / "data/questions.json").read_text(encoding="utf-8")
+
+
+def test_law_search():
+    import laws
+    ids = [c["id"] for c in laws.chunks()]
+    assert len(ids) == len(set(ids))
+    assert laws.search("Оюу толгой 2019 оноос хойш хэр тэлсэн бэ?") == []  # not about rules: no law parts
+    first = laws.search("Ашигт малтмалын тухай хуулийн 39 дүгээр зүйлд юу гэж заасан бэ?")[0]["id"]
+    assert first.startswith("law_minerals:39")
+    found = [c["id"] for c in laws.search("Нөхөн сэргээлтийн баталгааны тусгай данс гэж юу вэ?")]
+    assert any(i.startswith("order_rehab_guarantee_account") for i in found)
