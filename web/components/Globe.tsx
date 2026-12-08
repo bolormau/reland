@@ -1,13 +1,13 @@
 "use client";
 import type * as CesiumNS from "cesium";
 import { useEffect, useRef, useState } from "react";
-import { title, type Area } from "./types";
+import { rank, title, type Area } from "./types";
 
 declare global {
   interface Window { Cesium?: typeof CesiumNS; CESIUM_BASE_URL?: string }
 }
 
-const ORANGE = "#E07B39";
+const INK = "#1c1c1e";
 
 function loadCesium(): Promise<typeof CesiumNS> {
   if (window.Cesium) return Promise.resolve(window.Cesium);
@@ -28,16 +28,16 @@ function loadCesium(): Promise<typeof CesiumNS> {
 }
 
 /** A map dot, drawn at 3x so it stays sharp. The top 10 carry their rank. */
-function dot(rank: number | null) {
+function dot(n: number | null) {
   const c = document.createElement("canvas");
-  c.width = c.height = rank ? 72 : 36;
+  c.width = c.height = n ? 72 : 36;
   const x = c.getContext("2d")!, r = c.width / 2;
   x.beginPath(); x.arc(r, r, r - 3, 0, 2 * Math.PI);
-  x.fillStyle = ORANGE; x.fill();
+  x.fillStyle = INK; x.fill();
   x.lineWidth = 4; x.strokeStyle = "#fff"; x.stroke();
-  if (rank) {
-    x.fillStyle = "#1c1c1e"; x.font = "600 36px -apple-system, BlinkMacSystemFont, sans-serif";
-    x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(rank), r, r + 2);
+  if (n) {
+    x.fillStyle = "#fff"; x.font = "600 36px -apple-system, BlinkMacSystemFont, sans-serif";
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(n), r, r + 2);
   }
   return c;
 }
@@ -72,27 +72,27 @@ export default function Globe({ areas, selectedId, onSelect }: Props) {
 
       const geo = await fetch("/data/mines.geojson").then((r) => r.json());
       if (cancelled) return;
-      const orange = C.Color.fromCssColorString(ORANGE);
       const toPositions = (ring: number[][]) => C.Cartesian3.fromDegreesArray(ring.flatMap(([x, y]) => [x, y]));
       for (const f of geo.features) {
         const polys: number[][][][] = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
         for (const [outer, ...holes] of polys) {
           v.entities.add({
             properties: { areaId: f.properties.id },
-            polygon: { hierarchy: new C.PolygonHierarchy(toPositions(outer), holes.map((h) => new C.PolygonHierarchy(toPositions(h)))), material: orange.withAlpha(0.14) },
-            polyline: { positions: toPositions(outer), width: 2.5, material: orange, clampToGround: true },
+            polygon: { hierarchy: new C.PolygonHierarchy(toPositions(outer), holes.map((h) => new C.PolygonHierarchy(toPositions(h)))), material: C.Color.WHITE.withAlpha(0.12) },
+            // A white line with a dark edge stays visible on both sand and coal.
+            polyline: { positions: toPositions(outer), width: 4.5, clampToGround: true, material: new C.PolylineOutlineMaterialProperty({ color: C.Color.WHITE, outlineColor: C.Color.fromCssColorString(INK), outlineWidth: 1.5 }) },
           });
         }
       }
       // Seen from far away the borders are too small, so each area also has a dot.
       for (const a of areas) {
-        const top = a.rank_2019_area <= 10;
+        const top = rank(a) <= 10;
         v.entities.add({
           id: `dot-${a.id}`, name: title(a), properties: { areaId: a.id },
           position: C.Cartesian3.fromDegrees(a.lon, a.lat),
           billboard: {
-            image: dot(top ? a.rank_2019_area : null), width: top ? 24 : 12, height: top ? 24 : 12,
-            eyeOffset: new C.Cartesian3(0, 0, a.rank_2019_area * 400), // higher ranks stay on top
+            image: dot(top ? rank(a) : null), width: top ? 24 : 12, height: top ? 24 : 12,
+            eyeOffset: new C.Cartesian3(0, 0, rank(a) * 400), // higher ranks stay on top
             disableDepthTestDistance: Infinity, distanceDisplayCondition: new C.DistanceDisplayCondition(60_000),
           },
         });

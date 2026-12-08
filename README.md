@@ -29,7 +29,8 @@ Sentinel-2 imagery → pixel classifier (mine / not mine) → per-mine area, cha
 
 ## Repository structure
 ```
-frontend/   Next.js + CesiumJS app
+web/        Next.js + CesiumJS app
+frontend/   first Leaflet prototype
 backend/    FastAPI service
 genai/      knowledge base, RAG, explanations
 ml/         notebooks and training code
@@ -39,9 +40,17 @@ docs/       project documentation
 
 ## Setup
 1. Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
-2. **ML:** _TODO_
-3. **Backend:** _TODO_
-4. **Frontend:** _TODO_
+2. **ML:** run `ml/notebooks/01_data_extraction.ipynb` and `ml/colab_area_points.py` in Colab, then locally:
+   ```bash
+   python ml/train.py v3_train.csv            # compares the models and saves backend/models/model.joblib
+   python ml/build_changes.py area_points.csv # yearly change, vegetation and priority -> mines.json
+   ```
+3. **Backend** (from the repo folder):
+   ```bash
+   pip install -r backend/requirements.txt
+   python -m uvicorn main:app --app-dir backend --port 8000
+   ```
+4. **Web app** (in a second terminal): `cd web && npm install && npm run dev`, then open http://localhost:3000
 
 ## Data
 - Sentinel-2 surface reflectance (Copernicus, via Google Earth Engine)

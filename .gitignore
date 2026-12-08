@@ -37,6 +37,7 @@ out/
 
 # --- Models (to check: how the backend gets model.joblib at deploy) ---
 *.joblib
+!backend/models/model.joblib
 *.pkl
 
 # --- OS / editor ---

@@ -1,7 +1,6 @@
 import Dashboard from "@/components/Dashboard";
-import type { Area } from "@/components/types";
-import mines from "@/public/data/mines.json";
+import { getAreas } from "@/components/data";
 
 export default function Page() {
-  return <Dashboard areas={mines as unknown as Area[]} />;
+  return <Dashboard areas={getAreas()} />;
 }

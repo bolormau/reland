@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import { readData, type ModelData } from "@/components/data";
+
+export const metadata: Metadata = { title: "Арга зүй" };
+
+const STEPS = [
+  ["Зураг", "Sentinel-2 хиймэл дагуулын 6–9-р сарын үүлгүй зургуудыг нэгтгэнэ. Нэг цэг нь 10 × 10 м."],
+  ["Сургалт", "Говийн 54 бүсийн цэгээр загварт уурхай, уурхай биш газрыг ялгахыг заана. Хилийн эх сурвалж нь Maus et al. (2022)."],
+  ["Хэмжилт", "Нэг загвараар, ижил цэгүүдэд 2019, 2023, 2026 оныг тооцож, талбайн өөрчлөлтийг харьцуулна."],
+  ["Эрэмбэ", "Тэлэлт 50%, ургамлын сийрэгжилт 30%, хэмжээ 20%. Энэ жинг бид өөрсдөө тогтоосон."],
+];
+const LIMITS = [
+  "2019 оноос хойших бодит хилийн өгөгдөл байхгүй. Тиймээс бүх өөрчлөлт урьдчилсан.",
+  "0.5 км²-ээс жижиг бүсийн өөрчлөлтийг найдвартай хэмжих боломжгүй.",
+  "Бид нөхөн сэргээлтийг шууд таньдаггүй. Зөвхөн ургамлын түвшнийг ойролцоох хөндөөгүй газартай харьцуулдаг.",
+  "Нэг бүсэд хэд хэдэн компанийн уурхай багтаж болно.",
+  "Жагсаалт нь хаанаас эхлэхийг санал болгоно. Зөрчил гарсан гэсэн дүгнэлт биш. Эцсийн шийдвэрийг байцаагч гаргана.",
+];
+const FEATURES: Record<string, string> = {
+  A: "Өнгөний сувгууд, зөвхөн Өмнөговь", B: "Өнгөний сувгууд, говийн бүх бүс", C: "B + гадаргын жигд бус байдал",
+  D: "C + өндөр, налуу", E: "Google-ийн хиймэл дагуулын embedding", F: "C + embedding",
+};
+const pct = (v: number) => `${(100 * v).toFixed(1)}%`;
+
+export default function Method() {
+  const m = readData<ModelData>("model.json");
+  // One row per feature set: the model with the best mean site F1.
+  const best = m && Object.values(Object.groupBy(m.results, (r) => r.setup)).map((g) => g!.reduce((a, b) => (b.site_f1 > a.site_f1 ? b : a)));
+  const base = m?.results.filter((r) => r.model === "One-feature threshold" && r.usable).reduce((a, b) => (b.site_f1 > a.site_f1 ? b : a));
+  return (
+    <main className="page">
+      <h1>Арга зүй ба үр дүн</h1>
+      <p className="lead">ReLand хэрхэн ажилладаг, хэр зөв хэмждэг, юуг хийж чаддаггүй вэ.</p>
+
+      <section className="steps">
+        {STEPS.map(([t, d], i) => <div className="panel" key={t}><p className="muted">{i + 1}</p><h2>{t}</h2><p>{d}</p></div>)}
+      </section>
+
+      <section className="panel">
+        <h2>Загварын оноо</h2>
+        {m && best && base ? (
+          <>
+            <p>
+              Загварыг сургалтад огт ороогүй {m.info.test_sites} бүс дээр шалгасан. Сонгосон загвар: <b>{m.info.model}</b>. Бүс тус бүрийн F1 онооны дундаж{" "}
+              <b>{m.info.scores.site_f1.toFixed(2)}</b>. Нэг үзүүлэлтийн энгийн босго {base.site_f1.toFixed(2)} авсан.
+            </p>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>Ашигласан мэдээлэл</th><th>Шилдэг загвар</th><th className="num">Бүсийн дундаж F1</th><th className="num">Нарийвчлал</th><th className="num">Бүрэн илрүүлэлт</th><th className="num">Хуурамч дохио</th></tr></thead>
+                <tbody>
+                  {best.map((r) => {
+                    const chosen = r.setup === m.info.setup && r.model === m.info.model;
+                    return (
+                      <tr key={r.setup} className={chosen ? "chosen" : ""}>
+                        <td>{FEATURES[r.setup]}{chosen && <span className="tag">Апп-д ашигласан</span>}</td><td>{r.model}</td>
+                        <td className="num">{r.site_f1.toFixed(2)}</td><td className="num">{pct(r.precision)}</td><td className="num">{pct(r.recall)}</td><td className="num">{pct(r.far_false_alarm)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="source">Хуурамч дохио: уурхайгаас 5 км-ээс хол байгаа энгийн говийг «уурхай» гэж андуурсан хувь. Embedding нь 2026 оныг хамрахгүй тул апп-д ашиглаагүй.</p>
+          </>
+        ) : <p>Загварын үр дүн бэлтгэгдэж байна.</p>}
+      </section>
+
+      <section className="panel"><h2>Хязгаарлалт</h2><ul className="plain">{LIMITS.map((l) => <li key={l}>{l}</li>)}</ul></section>
+      <section className="panel">
+        <h2>Өгөгдлийн эх сурвалж</h2>
+        <ul className="plain">
+          <li>Sentinel-2 (Copernicus), Cloud Score+ — Google Earth Engine</li>
+          <li>Уурхайн хил: Maus et al. (2022), PANGAEA, CC BY-SA 4.0</li>
+          <li>Өндөр, налуу: Copernicus DEM GLO-30</li>
+          <li>Суурь зураг: Esri World Imagery</li>
+        </ul>
+      </section>
+    </main>
+  );
+}

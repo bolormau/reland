@@ -1,0 +1,85 @@
+"""Estimate each area's disturbed land and relative vegetation for 2019, 2023 and 2026, and update mines.json.
+
+Usage: python ml/build_changes.py <area_points.csv>
+
+Method: the same points and the same model are used in every year.
+  disturbed area = km2 inside the 2019 border x share of points called "mine"
+                 + km2 within 1 km outside it x (share called "mine" - share in the undisturbed reference ring)
+The reference ring (2-5 km away) shows how often the model is wrong on ordinary desert in that year.
+A change is shown only if its 90% bootstrap interval excludes zero. Areas under 0.5 km2 are too small to measure.
+No labels exist after ~2019, so every result is provisional.
+"""
+import json
+import sys
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+MIN_KM2, BOOT = 0.5, 1000
+info = json.loads((ROOT / "backend/models/model_info.json").read_text())
+model = joblib.load(ROOT / "backend/models/model.joblib")
+a = pd.read_csv(sys.argv[1])
+a["mine"] = (model.predict_proba(a[info["features"]])[:, 1] >= info["cutoff"]).astype(float)
+years = sorted(a["year"].unique())
+first, last = years[0], years[-1]
+rng = np.random.default_rng(42)
+
+
+def area(km2_in, km2_out, p_in, p_out, p_ref):
+    return km2_in * p_in + km2_out * np.maximum(0, p_out - p_ref)
+
+
+path = ROOT / "web/public/data/mines.json"
+mines = json.loads(path.read_text())
+for mine in mines:
+    s = a[a["aid"] == mine["id"]]
+    km2 = s.groupby("part")["part_km2"].first()
+    # Keep only points with a clear image in every year.
+    t = {part: s[s["part"] == part].pivot(index="pid", columns="year", values="mine").dropna() for part in ["in", "out", "ref"]}
+    share = lambda idx, yr: {k: t[k][yr].values[idx[k]].mean(axis=-1) for k in t}
+    full = {k: np.arange(len(t[k])) for k in t}
+    est = {}
+    for yr in years:
+        p = share(full, yr)
+        est[yr] = float(area(km2["in"], km2["out"], p["in"], p["out"], p["ref"]))
+    idx = {k: rng.integers(0, len(t[k]), (BOOT, len(t[k]))) for k in t}
+    p0, p1 = share(idx, first), share(idx, last)
+    diff = area(km2["in"], km2["out"], p1["in"], p1["out"], p1["ref"]) - area(km2["in"], km2["out"], p0["in"], p0["out"], p0["ref"])
+    lo, hi = np.percentile(diff, [5, 95])
+    big, clear = mine["area_km2"]["2019"] >= MIN_KM2, bool(lo > 0 or hi < 0)
+    nd = s.groupby(["part", "year"])["NDVI"].median()
+    veg = {str(yr): round(float(nd["in", yr] / nd["ref", yr]), 2) for yr in years}
+    mine["model_area_km2"] = {str(yr): round(est[yr], 2) for yr in years} if big else None
+    mine["change_km2"] = round(est[last] - est[first], 2) if big else None
+    mine["change_range_km2"] = [round(float(lo), 2), round(float(hi), 2)] if big else None
+    mine["change_pct"] = round(100 * (est[last] - est[first]) / est[first], 1) if big and clear and est[first] > 0 else None
+    mine["change_status"] = "too_small" if not big else "unclear" if not clear else "growth" if lo > 0 else "decline"
+    mine["veg_ratio"] = veg
+    mine["ndvi_recovery"] = round(veg[str(last)] - veg[str(first)], 2)
+    mine["reference_false_alarm"] = {str(yr): round(float(t["ref"][yr].mean()), 3) for yr in years}
+
+# Priority: 50% clear growth (km2), 30% vegetation below the reference, 20% size. The weights are our judgement.
+growth = np.array([max(0, m["change_km2"]) if m["change_status"] == "growth" else 0 for m in mines])
+low_veg = np.array([float(np.clip(1 - m["veg_ratio"][str(last)], 0, 1)) for m in mines])
+size = np.array([m["area_km2"]["2019"] for m in mines])
+norm = lambda v: np.sqrt(v / v.max()) if v.max() > 0 else v
+score = 0.5 * norm(growth) + 0.3 * low_veg + 0.2 * norm(size)
+for m, s_, g, v, z in zip(mines, score, norm(growth), low_veg, norm(size)):
+    m["priority_score"] = round(float(s_), 3)
+    m["priority_parts"] = {"growth": round(float(0.5 * g), 3), "vegetation": round(float(0.3 * v), 3), "size": round(float(0.2 * z), 3)}
+    m["flags"] = (["growth"] if m["change_status"] == "growth" else []) + (["low_vegetation"] if v > 0.2 else [])
+for r, m in enumerate(sorted(mines, key=lambda m: -m["priority_score"]), 1):
+    m["priority_rank"] = r
+
+text = json.dumps(mines, ensure_ascii=False, indent=1)
+path.write_text(text)
+(ROOT / "data/mines.json").write_text(text)
+cols = ["id", "name", "priority_rank", "priority_score", "change_km2", "change_range_km2", "change_status", "ndvi_recovery"]
+t = pd.DataFrame(mines)
+t["maus"] = [m["area_km2"]["2019"] for m in mines]
+t["model"] = t["model_area_km2"]
+print(t.sort_values("priority_rank")[cols + ["maus", "model"]].to_string(index=False))
+print("Reference false alarms:", {yr: round(float(a[(a.part == 'ref') & (a.year == yr)].mine.mean()), 3) for yr in years})

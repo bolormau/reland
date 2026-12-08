@@ -1,10 +1,10 @@
-import { coords, km2, title, YEAR, type Area } from "./types";
+import Link from "next/link";
+import Explain from "./Explain";
+import { changeText, coords, km2, lastYear, PENDING, title, YEAR, type Area } from "./types";
 
-const PENDING = "Тооцоолж байна";
-
-export default function AreaCard({ area, total, onClose }: { area: Area; total: number; onClose: () => void }) {
-  const value = area.area_km2[YEAR];
-  const share = (100 * value) / total;
+export default function AreaCard({ area, onClose }: { area: Area; onClose: () => void }) {
+  const last = lastYear(area);
+  const pending = area.change_status === undefined;
   return (
     <aside className="glass card" aria-live="polite" aria-label={title(area)}>
       <header className="card-head">
@@ -17,21 +17,23 @@ export default function AreaCard({ area, total, onClose }: { area: Area; total: 
         </button>
       </header>
 
-      <p className="hero">{km2(value)}<small> км²</small></p>
+      <p className="hero">{km2(area.area_km2[YEAR])}<small> км²</small></p>
       <p className="muted">{YEAR} онд зурагласан уурхайн талбай</p>
 
       <dl className="facts">
-        <div><dt>Аймгийн уурхайн талбайд эзлэх хувь</dt><dd>{share < 0.1 ? "<0.1" : share.toFixed(1)}%</dd></div>
-        <div><dt>Талбайн өөрчлөлт</dt>{area.change_pct === null ? <dd className="pending">{PENDING}</dd> : <dd>{area.change_pct.toFixed(1)}%</dd>}</div>
-        <div><dt>Ургамлын сэргэлтийн дохио</dt>{area.ndvi_recovery === null ? <dd className="pending">{PENDING}</dd> : <dd>{area.ndvi_recovery.toFixed(2)}</dd>}</div>
-        <div><dt>AI тайлбар</dt><dd className="pending">Бэлтгэж байна</dd></div>
+        <div><dt>{last ? `${YEAR}–${last} оны өөрчлөлт` : "Талбайн өөрчлөлт"}</dt><dd className={pending ? "pending" : ""}>{changeText(area)}</dd></div>
+        <div>
+          <dt>Ургамлын түвшин</dt>
+          {last ? <dd>{area.veg_ratio![last].toFixed(2)}<small> (жишиг газар = 1)</small></dd> : <dd className="pending">{PENDING}</dd>}
+        </div>
       </dl>
 
-      <a className="primary" target="_blank" rel="noreferrer"
-         href={`https://www.google.com/maps/dir/?api=1&destination=${area.lat},${area.lon}`}>
-        Очих чиглэл харах
-      </a>
-      <p className="source">Хилийн эх сурвалж: Maus et al. (2022). Суурь зураг өөр оных байж болно.{area.name && " Нэрийг мэргэжилтэн хараахан баталгаажуулаагүй."}</p>
+      {!pending && <Explain key={area.id} id={area.id} />}
+      <Link className="primary" href={`/areas/${area.id}`}>Шалгалтын хуудас нээх</Link>
+      <p className="source">
+        Хилийн эх сурвалж: Maus et al. (2022). Суурь зураг өөр оных байж болно.{!pending && " Өөрчлөлтийн тооцоо урьдчилсан."}
+        {area.name && " Нэрийг мэргэжилтэн хараахан баталгаажуулаагүй."}
+      </p>
     </aside>
   );
 }

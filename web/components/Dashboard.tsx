@@ -1,26 +1,29 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AreaCard from "./AreaCard";
-import { coords, km2, title, YEAR, type Area } from "./types";
+import { byRank, changeText, coords, hasPriority, km2, rank, title, YEAR, type Area } from "./types";
 
 const Globe = dynamic(() => import("./Globe"), { ssr: false });
 const TOP = 10;
 
-export default function Dashboard({ areas }: { areas: Area[] }) {
+export default function Dashboard({ areas: input }: { areas: Area[] }) {
+  const areas = useMemo(() => byRank(input), [input]);
+  const prioritised = hasPriority(areas);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
   const wasSelected = useRef(false);
   const selected = areas.find((a) => a.id === selectedId) ?? null;
   const total = areas.reduce((sum, a) => sum + a.area_km2[YEAR], 0);
-  const largest = areas[0].area_km2[YEAR];
+  const weight = (a: Area) => (prioritised ? a.priority_score! : a.area_km2[YEAR]);
+  const largest = weight(areas[0]);
 
   const select = useCallback((id: string | null) => {
     setSelectedId(id);
     // A map click can select an area below the top 10, so open the full list for it.
     const area = areas.find((a) => a.id === id);
-    if (area && area.rank_2019_area > TOP) setShowAll(true);
+    if (area && rank(area) > TOP) setShowAll(true);
   }, [areas]);
 
   // Each area has its own link, e.g. /#omn-02, so an inspector can share it.
@@ -51,23 +54,23 @@ export default function Dashboard({ areas }: { areas: Area[] }) {
       <section className="glass list-panel" aria-label="Уурхайн бүсийн жагсаалт">
         <header className="list-head">
           <p className="brand">ReLand</p>
-          <h1>Өмнөговийн уурхайн бүсүүд</h1>
+          <h1>{prioritised ? "Хаана түрүүлж шалгах вэ?" : "Өмнөговийн уурхайн бүсүүд"}</h1>
           <p className="muted">
-            {areas.length} бүс, нийт {km2(total)} км². {YEAR} оны зурагласан талбайгаар эрэмбэлсэн.
+            Өмнөговийн {areas.length} бүс, нийт {km2(total)} км².{" "}
+            {prioritised ? "Тэлэлт, ургамал, хэмжээгээр эрэмбэлсэн." : `${YEAR} оны зурагласан талбайгаар эрэмбэлсэн.`}
           </p>
         </header>
         <ol className="list" ref={listRef}>
           {(showAll ? areas : areas.slice(0, TOP)).map((a) => (
             <li key={a.id}>
-              <button data-id={a.id} className="row" aria-pressed={a.id === selectedId}
-                      onClick={() => select(a.id === selectedId ? null : a.id)}>
-                <span className="rank">{a.rank_2019_area}</span>
+              <button data-id={a.id} className="row" aria-pressed={a.id === selectedId} onClick={() => select(a.id === selectedId ? null : a.id)}>
+                <span className="rank">{rank(a)}</span>
                 <span className="row-main">
                   <span className="row-title">{title(a)}</span>
-                  <span className="row-sub">{coords(a)}</span>
+                  <span className="row-sub">{prioritised ? changeText(a) : coords(a)}</span>
                 </span>
                 <span className="row-value">{km2(a.area_km2[YEAR])}<small> км²</small></span>
-                <span className="bar" aria-hidden><i style={{ width: `${Math.max(1, (100 * a.area_km2[YEAR]) / largest)}%` }} /></span>
+                <span className="bar" aria-hidden><i style={{ width: `${Math.max(1, (100 * weight(a)) / largest)}%` }} /></span>
               </button>
             </li>
           ))}
@@ -77,7 +80,7 @@ export default function Dashboard({ areas }: { areas: Area[] }) {
         </button>
       </section>
 
-      {selected && <AreaCard area={selected} total={total} onClose={() => setSelectedId(null)} />}
+      {selected && <AreaCard area={selected} onClose={() => setSelectedId(null)} />}
     </main>
   );
 }
