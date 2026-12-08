@@ -53,8 +53,9 @@ def sources(areas: list[dict]) -> dict[str, dict]:
     areas = sorted(areas, key=lambda a: a["priority_rank"])
     names = lambda s: ", ".join(label(a) for a in areas if a["change_status"] == s)
     n = lambda s: sum(a["change_status"] == s for a in areas)
+    largest = ", ".join(f"{label(a)} {a['area_km2']['2019']} км²" for a in sorted(areas, key=lambda a: -a["area_km2"]["2019"])[:5])
     total = round(sum(a["area_km2"]["2019"] for a in areas), 1)
-    summary = (f"Өмнөговийн {len(areas)} уурхайн бүс. 2019 онд зурагласан нийт талбай {total} км². Тэлсэн {n('growth')}: {names('growth')}. "
+    summary = (f"Өмнөговийн {len(areas)} уурхайн бүс. 2019 онд зурагласан нийт талбай {total} км². 2019 оны талбайгаар хамгийн том 5 бүс, томоос нь: {largest}. Тэлсэн {n('growth')}: {names('growth')}. "
                f"Багассан {n('decline')}. Нүдээр шалгах {n('unreliable')}: {names('unreliable')}. Тодорхой өөрчлөлтгүй {n('unclear')}: {names('unclear')}. "
                f"Хэмжихэд хэт жижиг {n('too_small')}: {names('too_small')}.")
     return {"summary": {"title": "Бүх бүсийн дүн", "text": summary}, **KB, **{a["id"]: {"title": label(a), "text": area_line(a)} for a in areas}}

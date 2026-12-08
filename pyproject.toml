@@ -3,8 +3,9 @@
 name = "reland-api"
 version = "1.2.0"
 requires-python = ">=3.12"
+# The same versions as in our local tests.
 dependencies = [
-  "fastapi>=0.115,<1", "joblib>=1.4", "pandas>=2.2", "scikit-learn==1.9.1", "pydantic>=2.10", "python-dotenv>=1.0", "google-genai>=1.0",
+  "fastapi==0.165.2", "joblib==1.6.0", "pandas==3.1.2", "scikit-learn==1.9.1", "pydantic==2.14.4", "python-dotenv==1.2.4", "google-genai==3.8.0", "httpx==0.29.0", "numpy==2.5.5", "scipy==1.18.1",
 ]
 
 [tool.vercel]
