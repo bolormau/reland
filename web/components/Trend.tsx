@@ -1,0 +1,30 @@
+/** Line chart for one measure over time. Values stand under the axis, so no label covers a line. */
+type Props = { title: string; note: string; data: Record<string, number>; digits: number; range?: [number, number]; line?: number };
+
+export default function Trend({ title, note, data, digits, range, line }: Props) {
+  const years = Object.keys(data).map(Number).sort();
+  const first = years[0], last = years[years.length - 1];
+  const max = Math.max(...Object.values(data), line ?? 0, range?.[1] ?? 0) * 1.06;
+  const x = (y: number) => 16 + ((y - first) / (last - first)) * 248;
+  const y = (v: number) => 96 - (v / max) * 88;
+  const path = years.map((yr, i) => `${i ? "L" : "M"}${x(yr)} ${y(data[yr])}`).join("");
+  return (
+    <figure className="trend">
+      <figcaption>{title}<small>{note}</small></figcaption>
+      <svg viewBox="0 0 280 136" role="img" aria-label={`${title}: ${years.map((yr) => `${yr} онд ${data[yr].toFixed(digits)}`).join(", ")}`}>
+        <path d="M0 96H280" className="axis" />
+        {line !== undefined && <path d={`M0 ${y(line)}H280`} className="ref" />}
+        <path d={`${path}L${x(last)} 96L${x(first)} 96Z`} className="under" />
+        {range && <path d={`M${x(last)} ${y(range[0])}V${y(range[1])}M${x(last) - 5} ${y(range[0])}h10M${x(last) - 5} ${y(range[1])}h10`} className="range" />}
+        <path d={path} pathLength={1} className="line" />
+        {years.map((yr) => (
+          <g key={yr}>
+            <circle cx={x(yr)} cy={y(data[yr])} r={4} className={yr === last ? "now" : ""}><title>{`${yr}: ${data[yr].toFixed(digits)}`}</title></circle>
+            <text x={x(yr)} y={114} className="value">{data[yr].toFixed(digits)}</text>
+            <text x={x(yr)} y={130}>{yr}</text>
+          </g>
+        ))}
+      </svg>
+    </figure>
+  );
+}

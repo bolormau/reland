@@ -1,0 +1,246 @@
+"use client";
+import type * as CesiumNS from "cesium";
+import { useEffect, useRef, useState } from "react";
+import DotCard from "./DotCard";
+import { createOverlay, type Overlay } from "./overlay";
+import type { AiPoints, Area } from "./types";
+
+declare global {
+  interface Window { Cesium?: typeof CesiumNS; CESIUM_BASE_URL?: string }
+}
+
+function loadCesium(): Promise<typeof CesiumNS> {
+  if (window.Cesium) return Promise.resolve(window.Cesium);
+  window.CESIUM_BASE_URL = "/cesium";
+  if (!document.getElementById("cesium-css")) {
+    const css = Object.assign(document.createElement("link"), { id: "cesium-css", rel: "stylesheet", href: "/cesium/Widgets/widgets.css" });
+    document.head.append(css);
+  }
+  return new Promise((resolve, reject) => {
+    let script = document.getElementById("cesium-js") as HTMLScriptElement | null;
+    if (!script) {
+      script = Object.assign(document.createElement("script"), { id: "cesium-js", src: "/cesium/Cesium.js" });
+      document.head.append(script);
+    }
+    script.addEventListener("load", () => resolve(window.Cesium!));
+    script.addEventListener("error", () => reject(new Error("Cesium failed to load")));
+  });
+}
+
+const REGION: [number, number, number, number] = [99.2, 41.6, 107.9, 45.2];
+
+export const Icon = ({ d }: { d: string }) => (
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
+);
+
+type Props = {
+  areas: Area[]; selectedId: string | null; onSelect: (id: string | null) => void;
+  onFocusArea: (id: string) => void; // the user moved the map onto another area
+  year: number | null; // null = the sharpest photo available
+  ai: AiPoints | null; // the model result for each point, shown in the AI view
+  aiYear: number;
+  change: boolean; // show what happened to each point instead of one year
+  boxes: Record<string, [number, number, number, number]>; // where each yearly image sits
+  onYearLoaded: (year: number | null) => void;
+  onYearFailed: () => void;
+};
+
+export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed }: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const viewer = useRef<CesiumNS.Viewer | null>(null);
+  const overlay = useRef<Overlay | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const placed = useRef(false);
+  const flying = useRef(false);
+  const inPlace = useRef<string | null>(null); // selected by moving the map, so the camera must stay where it is
+  const now = useRef({ selectedId, onFocusArea });
+  useEffect(() => { now.current = { selectedId, onFocusArea }; });
+  const yearLayer = useRef<CesiumNS.ImageryLayer | null>(null);
+  const [flat, setFlat] = useState(false);
+  const [heading, setHeading] = useState(0);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    let cancelled = false;
+    let v: CesiumNS.Viewer | null = null;
+    (async () => {
+      const C = await loadCesium();
+      if (cancelled || !box.current || !canvas.current) return;
+      v = new C.Viewer(box.current, {
+        baseLayer: new C.ImageryLayer(new C.UrlTemplateImageryProvider({
+          url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          maximumLevel: 17, // level 18 is missing at most of our mines and shows grey tiles
+          credit: "Imagery © Esri, Vantor, Earthstar Geographics",
+        })),
+        animation: false, timeline: false, geocoder: false, homeButton: false, sceneModePicker: false,
+        baseLayerPicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
+        skyBox: false, skyAtmosphere: false, msaaSamples: 2,
+        // Draw at the screen's real resolution. Cesium's default is half of it on Retina screens.
+        useBrowserRecommendedResolution: false,
+      });
+      viewer.current = v;
+      // 1.5x is sharp on Retina screens and clearly faster than 2x. The atmosphere effect halved the frame rate.
+      const ratio = window.devicePixelRatio || 1;
+      v.resolutionScale = Math.min(1, 1.5 / ratio);
+      v.scene.globe.maximumScreenSpaceError = ratio > 1 ? 1.33 : 2;
+      v.scene.globe.showGroundAtmosphere = false;
+      v.scene.fog.enabled = false;
+      v.scene.screenSpaceCameraController.minimumZoomDistance = 500;
+      v.scene.screenSpaceCameraController.maximumZoomDistance = 2_500_000;
+      C.ArcGISTiledElevationTerrainProvider.fromUrl("https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer")
+        .then((t) => { if (!cancelled && v) v.terrainProvider = t; })
+        .catch(() => { /* The map still works without hills. */ });
+      v.camera.percentageChanged = 0.02;
+      v.camera.changed.addEventListener(() => { if (v) setHeading(C.Math.toDegrees(v.camera.heading)); });
+      // Place names, an idea from Шүрэнцэцэг's first prototype.
+      v.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
+        url: "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+        maximumLevel: 18, credit: "Place names © Esri",
+      }));
+      v.scene.backgroundColor = C.Color.fromCssColorString("#1c1c1e");
+      v.scene.globe.baseColor = C.Color.fromCssColorString("#3a3632");
+      v.screenSpaceEventHandler.removeInputAction(C.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+
+      const geo = await fetch("/data/mines.geojson").then((r) => r.json());
+      if (cancelled) return;
+      const o = createOverlay(C, v, canvas.current!, areas, geo.features);
+      overlay.current = o;
+      v.screenSpaceEventHandler.setInputAction((e: { position: CesiumNS.Cartesian2 }) => {
+        const hit = o.hit(e.position.x, e.position.y);
+        setPicked(hit?.dot ?? null);
+        if (hit?.area) onSelect(hit.area);
+      }, C.ScreenSpaceEventType.LEFT_CLICK);
+      v.screenSpaceEventHandler.setInputAction((e: { endPosition: CesiumNS.Cartesian2 }) => {
+        v!.canvas.style.cursor = o.hit(e.endPosition.x, e.endPosition.y) ? "pointer" : "grab";
+      }, C.ScreenSpaceEventType.MOUSE_MOVE);
+      // When the map stops, the card shows the area in the middle of the screen.
+      v.camera.moveEnd.addEventListener(() => {
+        if (!v || v.isDestroyed() || flying.current || !placed.current) return;
+        const ray = v.camera.getPickRay(new C.Cartesian2(v.canvas.clientWidth / 2, v.canvas.clientHeight / 2));
+        const ground = ray && v.scene.globe.pick(ray, v.scene);
+        if (!ground) return;
+        const { longitude, latitude } = C.Cartographic.fromCartesian(ground);
+        const lon = C.Math.toDegrees(longitude), lat = C.Math.toDegrees(latitude), range = C.Cartesian3.distance(v.camera.positionWC, ground);
+        const here = areas.filter(({ bbox: [w, s, e, n] }) => lon >= w && lon <= e && lat >= s && lat <= n);
+        const { selectedId: current, onFocusArea: focus } = now.current;
+        if (!here.length || here.some((a) => a.id === current)) return;
+        const size = (a: Area) => C.BoundingSphere.fromRectangle3D(C.Rectangle.fromDegrees(...a.bbox)).radius;
+        const a = here.reduce((x, y) => (size(y) < size(x) ? y : x));
+        if (range > Math.max(size(a) * 6, 9_000)) return; // still too far away to be looking at it
+        inPlace.current = a.id;
+        focus(a.id);
+      });
+      setState("ready");
+    })().catch((e) => { console.error(e); if (!cancelled) setState("error"); });
+    return () => { cancelled = true; viewer.current = null; overlay.current = null; yearLayer.current = null; placed.current = false; flying.current = false; v?.destroy(); };
+  }, [areas, onSelect]);
+
+  useEffect(() => {
+    const v = viewer.current, C = window.Cesium;
+    if (state !== "ready" || !v || !C) return;
+    const stay = selectedId !== null && inPlace.current === selectedId;
+    inPlace.current = null;
+    if (stay) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const a = areas.find((x) => x.id === selectedId);
+    const [w, s, e, n] = a ? a.bbox : REGION;
+    const sphere = C.BoundingSphere.fromRectangle3D(C.Rectangle.fromDegrees(w, s, e, n));
+    const range = a ? Math.max(sphere.radius * 3.2, 5_000) : sphere.radius * 2.6;
+    const offset = new C.HeadingPitchRange(0, C.Math.toRadians(flat ? -90 : a ? -55 : -80), range);
+    if (!placed.current || reduce) {
+      // The first view is set at once. A flight from Cesium's default position can end up in the wrong place.
+      v.camera.cancelFlight();
+      v.camera.viewBoundingSphere(sphere, offset);
+      v.camera.lookAtTransform(C.Matrix4.IDENTITY);
+      placed.current = true;
+    } else {
+      const landed = () => { flying.current = false; };
+      v.camera.flyToBoundingSphere(sphere, { duration: a ? 1.6 : 1.2, offset, complete: landed, cancel: landed });
+      flying.current = true; // after the call, because it cancels an earlier flight first
+    }
+    // The 2D/3D button moves the camera by itself, so it is not a reason to fly again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId, state, areas]);
+
+  useEffect(() => { overlay.current?.select(selectedId); setPicked(null); }, [selectedId, state]);
+  useEffect(() => { overlay.current?.showPoints(ai, aiYear, change); if (!ai) setPicked(null); }, [ai, aiYear, change, state]);
+  useEffect(() => { overlay.current?.pin(picked, card.current); }, [picked, state]);
+
+  // Yearly Sentinel-2 images, saved in the app. The old year stays underneath until the new one is ready, so the map never flashes.
+  useEffect(() => {
+    const v = viewer.current, C = window.Cesium;
+    if (state !== "ready" || !v || !C) return;
+    const swap = (next: CesiumNS.ImageryLayer | null) => {
+      if (yearLayer.current) v.imageryLayers.remove(yearLayer.current);
+      yearLayer.current = next;
+    };
+    const box = selectedId && boxes[selectedId];
+    if (year === null || !box) { swap(null); onYearLoaded(null); return; }
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    C.SingleTileImageryProvider.fromUrl(`/data/years/${selectedId}-${year}.webp`, { rectangle: C.Rectangle.fromDegrees(...box) })
+      .then((provider) => {
+        if (cancelled || v.isDestroyed()) return;
+        const layer = new C.ImageryLayer(provider);
+        v.imageryLayers.add(layer, v.imageryLayers.length - 1); // below the place names
+        const old = yearLayer.current;
+        yearLayer.current = layer;
+        timer = setTimeout(() => onYearLoaded(year), 350);
+        if (old) setTimeout(() => { if (!v.isDestroyed()) v.imageryLayers.remove(old); }, 350);
+      })
+      .catch(() => { if (!cancelled) onYearFailed(); });
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [year, selectedId, state, boxes, onYearLoaded, onYearFailed]);
+
+  /** Turns or tilts the camera around the point in the middle of the screen. */
+  function orbit(next: { heading?: number; pitch?: number; scale?: number }) {
+    const v = viewer.current, C = window.Cesium;
+    if (!v || !C) return;
+    const mid = new C.Cartesian2(v.canvas.clientWidth / 2, v.canvas.clientHeight / 2);
+    const ray = v.camera.getPickRay(mid);
+    const target = ray && v.scene.globe.pick(ray, v.scene);
+    if (!target) return;
+    const range = C.Cartesian3.distance(v.camera.position, target) * (next.scale ?? 1);
+    const limit = v.scene.screenSpaceCameraController;
+    v.camera.flyToBoundingSphere(new C.BoundingSphere(target, 0), {
+      duration: 0.45,
+      offset: new C.HeadingPitchRange(next.heading ?? v.camera.heading, next.pitch ?? v.camera.pitch,
+        Math.min(Math.max(range, limit.minimumZoomDistance), limit.maximumZoomDistance)),
+    });
+  }
+  function home() {
+    const v = viewer.current, C = window.Cesium;
+    if (!v || !C) return;
+    onSelect(null);
+    const sphere = C.BoundingSphere.fromRectangle3D(C.Rectangle.fromDegrees(...REGION));
+    v.camera.flyToBoundingSphere(sphere, { duration: 1.2, offset: new C.HeadingPitchRange(0, C.Math.toRadians(flat ? -90 : -80), sphere.radius * 2.6) });
+  }
+
+  return (
+    <div className="globe">
+      <div ref={box} className="globe-canvas" />
+      <canvas ref={canvas} className="overlay" aria-hidden />
+      <div ref={card} className="dot-anchor">
+        {ai && picked !== null && <DotCard key={`${picked}-${aiYear}`} ai={ai} index={picked} year={aiYear} onClose={() => setPicked(null)} />}
+      </div>
+      <div className="map-tools">
+        <div className="glass tool-group">
+          <button onClick={() => orbit({ scale: 0.5 })} aria-label="Томруулах" title="Томруулах"><Icon d="M9 3v12M3 9h12" /></button>
+          <button onClick={() => orbit({ scale: 2 })} aria-label="Жижигрүүлэх" title="Жижигрүүлэх"><Icon d="M3 9h12" /></button>
+        </div>
+        <div className="glass tool-group">
+          <button onClick={() => { orbit({ pitch: ((flat ? -50 : -90) * Math.PI) / 180 }); setFlat(!flat); }} title={flat ? "3D харагдац" : "Дээрээс харах"}>{flat ? "3D" : "2D"}</button>
+          <button onClick={() => orbit({ heading: 0 })} aria-label="Хойд зүг рүү эргүүлэх" title="Хойд зүг рүү эргүүлэх">
+            <span style={{ display: "grid", transform: `rotate(${-heading}deg)` }}><Icon d="M9 2l4 13-4-3-4 3z" /></span>
+          </button>
+          <button onClick={home} aria-label="Өмнөговийг бүтнээр харах" title="Өмнөговийг бүтнээр харах"><Icon d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4" /></button>
+        </div>
+      </div>
+      {state !== "ready" && (
+        <p className="map-status" role="status">{state === "loading" ? "Газрын зургийг ачаалж байна" : "Газрын зураг ачаалсангүй. Хуудсаа дахин ачаална уу."}</p>
+      )}
+    </div>
+  );
+}
