@@ -1,0 +1,21 @@
+file,title,url,publisher,year,type,status,note
+law_minerals.txt,Ашигт малтмалын тухай хууль (шинэчилсэн найруулга),https://legalinfo.mn/mn/detail?lawId=63,Улсын Их Хурал,2006,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_environmental_protection.txt,Байгаль орчныг хамгаалах тухай хууль,https://legalinfo.mn/mn/detail?lawId=8935,Улсын Их Хурал,1995,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_eia.txt,Байгаль орчинд нөлөөлөх байдлын үнэлгээний тухай хууль,https://legalinfo.mn/mn/detail?lawId=8665,Улсын Их Хурал,2012,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_land.txt,Газрын тухай хууль (шинэчилсэн найруулга),https://legalinfo.mn/mn/detail?lawId=216,Улсын Их Хурал,2002,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_water.txt,Усны тухай хууль,https://legalinfo.mn/mn/detail?lawId=8683,Улсын Их Хурал,2012,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_subsoil.txt,Газрын хэвлийн тухай хууль,https://legalinfo.mn/mn/detail?lawId=218,Улсын Их Хурал,1988,law,added,Нэмэлт өөрчлөлттэй нэгтгэсэн текст
+law_violations_ch7_environment.txt,Зөрчлийн тухай хууль: 7-р бүлэг (байгаль орчны эсрэг зөрчил),https://legalinfo.mn/mn/detail?lawId=12695,Улсын Их Хурал,2017,law,added,Зөвхөн 7-р бүлэг
+order_rehab_guarantee_account.txt,Байгаль орчныг хамгаалах нөхөн сэргээлтийн баталгааны тусгай дансны гүйлгээнд хяналт тавих журам батлах тушаал,https://legalinfo.mn/mn/detail?lawId=11025,БОНХС / БОУАӨС,2014; 2025,order,added,2014 оны А-04-ийг 2025 оны А/38 тушаал хүчингүй болгосон. Хавсралт (журмын текст) хуудсанд байхгүй
+order_rehab_cost_method.txt,Уул уурхайн эвдэрсэн газрын нөхөн сэргээлтийн зардал тооцох аргачлал батлах тушаал (А-132/112),https://legalinfo.mn/mn/detail?lawId=7515,БОАЖС ба ЭБЭХС,2010,order,added,Зөвхөн тушаалын текст; хавсралт хуудсанд байхгүй
+order_rehab_closure.txt,Уурхай уулын болон баяжуулах үйлдвэрийн нөхөн сэргээлт хаалтын журам батлах тушаал (А/181 А/458),https://legalinfo.mn/mn/detail?lawId=14752,УУХҮС ба БОАЖС,2019,order,added,2024 оны А/30 А/58-аар өөрчлөгдсөн; хавсралт хуудсанд байхгүй
+,Техникийн ба биологийн нөхөн сэргээлт хийх аргачлал (2015 А-138),https://faolex.fao.org/docs/pdf/mon186318.pdf,БОНХАЖС,2015,order,todo,PDF-ээс текст гаргана
+,Нөхөн сэргээлтийн зардал тооцох аргачлалын хавсралт,https://faolex.fao.org/docs/pdf/mon186323.pdf,FAOLEX,2010,order,todo,PDF-ээс текст гаргана
+,GROM: хагас хуурай бүсийн ил уурхайн нөхөн сэргээлтийн удирдамж,https://www.umweltbundesamt.de/system/files/medien/1411/beratungshilfe/grom_mon_final_0.pdf,Umweltbundesamt,,guide,todo,Лиценз шалгана
+,Уурхайн нөхөн сэргээлтийн гарын авлага (монгол хэлээр),https://www.industry.gov.au/,Australian Government,,guide,todo,Лиценз шалгана
+,Frugal Rehabilitation Methodology,https://asiafoundation.org/,The Asia Foundation,,guide,todo,Лиценз шалгана
+,EITI Mongolia 2020 тайлан (нөхөн сэргээлтийн бүлэг),https://eiti.org/,EITI,2020,report,todo,
+,EITI Mongolia 2022 тайлан,https://eiti.org/,EITI,2022,report,todo,
+,ADB: ESG assessment of Mongolia's mining sector,https://www.adb.org/,ADB,2026,report,todo,
+,Maus et al. 2022 (уурхайн хилийн өгөгдлийн арга зүй),https://doi.org/10.1038/s41597-022-01547-4,Scientific Data,2022,paper,todo,CC BY 4.0
+README_data_mn.md,Манай өгөгдлийн тайлбар,../../docs/README_data_mn.md,ReLand баг,2026,internal,in repo,docs/ хавтаст байгаа
