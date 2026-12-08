@@ -22,7 +22,9 @@ HEADING = 0.5
 # Word starts that show a question is about laws, rules, duties or fines.
 RULE_WORDS = ("хууль", "хуул", "журам", "журм", "тушаал", "торго", "торгу", "зөрчил", "зөрчи", "хариуцлага", "баталгаа",
               "данс", "үүрэг", "тусгай зөвшөөрөл", "зөвшөөрөл", "заасан", "заалт", "зүйл", "шаардлага", "хаалт", "аргачлал",
-              "стандарт", "эрх", "хугацаа", "буцаа")
+              "стандарт", "эрх", "хугацаа", "буцаа",
+              # practical guides and reports in the knowledge base
+              "зардал", "тооцо", "барьцаа", "бичил", "тарих", "тариа", "гарын авлага", "ОҮИТБС", "EITI", "АХБ", "ADB")
 
 
 def titles() -> dict[str, str]:
@@ -56,7 +58,7 @@ def chunks() -> list[dict]:
             pieces = parts(body.strip())
             for k, piece in enumerate(pieces):
                 cid = stem + (f":{no}" if no else "") + (f"-{k + 1}" if len(pieces) > 1 else "")
-                name = title + (f", {no} дүгээр зүйл" if no else "") + (f" ({k + 1}-р хэсэг)" if len(pieces) > 1 else "")
+                name = title + (f", {no} дүгээр зүйл" if no else "")
                 out.append({"id": cid, "title": name, "article": no, "heading": body.strip().splitlines()[0] if no else "",
                             "text": " ".join(piece.split())})
     return out
@@ -75,7 +77,7 @@ def index():
 
 def about_rules(question: str) -> bool:
     q = question.lower()
-    return any(w in q for w in RULE_WORDS)
+    return any(w.lower() in q for w in RULE_WORDS)
 
 
 def search(question: str, k: int = 4, min_score: float = 0.05) -> list[dict]:
