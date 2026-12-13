@@ -7,7 +7,7 @@ import time
 from collections import defaultdict, deque
 
 # (requests, seconds) per caller, and for all callers together on one instance
-PER_CALLER = [(10, 60), (100, 24 * 3600)]
+PER_CALLER = [(30, 60), (300, 24 * 3600)]  # high enough that a demo room on one address is not stopped
 ALL = (300, 3600)
 
 _seen: dict[str, deque] = defaultdict(deque)
