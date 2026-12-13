@@ -1,0 +1,168 @@
+{
+ "checked_by": "Otgonjargal (mining geotechnical engineering)",
+ "checked_on": "2026-12-08",
+ "status": "preliminary: checked on 10 m satellite images; to be confirmed on Esri World Imagery",
+ "selection": "the 10 largest, plus 10 drawn with random.seed(20) from the polygons under 0.5 km²",
+ "polygons": {
+  "P01": {
+   "feature": 4,
+   "area": "omn-01",
+   "is_mine": "yes",
+   "border": "fair",
+   "missing": "The dark pits to the north-east are outside the border (separate polygons).",
+   "note": "In 2025 grey dumps spread past the border to the west and south."
+  },
+  "P02": {
+   "feature": 9,
+   "area": "omn-02",
+   "is_mine": "yes",
+   "border": "good",
+   "missing": "",
+   "note": "In 2025 the tailings facility grew to the north-east."
+  },
+  "P03": {
+   "feature": 26,
+   "area": "omn-03",
+   "is_mine": "yes",
+   "border": "fair",
+   "missing": "The large pit and dumps to the west are not in this polygon.",
+   "note": "Covers the long eastern pit well."
+  },
+  "P04": {
+   "feature": 31,
+   "area": "omn-04",
+   "is_mine": "yes",
+   "border": "good",
+   "missing": "",
+   "note": "In 2025 the area grew far past the border to the north-east (plant) and south-west (new pit)."
+  },
+  "P05": {
+   "feature": 32,
+   "area": "omn-05",
+   "is_mine": "yes",
+   "border": "good",
+   "missing": "",
+   "note": "Dark pit and dumps; almost no change."
+  },
+  "P06": {
+   "feature": 23,
+   "area": "omn-03",
+   "is_mine": "yes",
+   "border": "fair",
+   "missing": "The dark dumps and pits to the north are outside the border.",
+   "note": ""
+  },
+  "P07": {
+   "feature": 34,
+   "area": "omn-06",
+   "is_mine": "doubtful",
+   "border": "poor",
+   "missing": "",
+   "note": "No clear pit; faint grid pattern (exploration?)."
+  },
+  "P08": {
+   "feature": 35,
+   "area": "omn-07",
+   "is_mine": "doubtful",
+   "border": "poor",
+   "missing": "",
+   "note": "Faint grid pattern, no pit visible (exploration?)."
+  },
+  "P09": {
+   "feature": 6,
+   "area": "omn-01",
+   "is_mine": "yes",
+   "border": "good",
+   "missing": "",
+   "note": "Dark coal pit or stockpile; partly lighter in 2025."
+  },
+  "P10": {
+   "feature": 25,
+   "area": "omn-03",
+   "is_mine": "yes",
+   "border": "good",
+   "missing": "Much disturbed land around it.",
+   "note": ""
+  },
+  "P11": {
+   "feature": 10,
+   "area": "omn-02",
+   "is_mine": "probably",
+   "border": "fair",
+   "missing": "",
+   "note": "Light disturbed patch next to a road."
+  },
+  "P12": {
+   "feature": 20,
+   "area": "omn-03",
+   "is_mine": "infrastructure",
+   "border": "good",
+   "missing": "",
+   "note": "Small site with buildings, not a pit."
+  },
+  "P13": {
+   "feature": 60,
+   "area": "omn-12",
+   "is_mine": "probably",
+   "border": "fair",
+   "missing": "",
+   "note": "Disturbed patch next to a road (gravel or sand pit?)."
+  },
+  "P14": {
+   "feature": 73,
+   "area": "omn-17",
+   "is_mine": "unclear",
+   "border": null,
+   "missing": "",
+   "note": "Not visible on a 10 m image."
+  },
+  "P15": {
+   "feature": 72,
+   "area": "omn-17",
+   "is_mine": "doubtful",
+   "border": "poor",
+   "missing": "",
+   "note": "L-shaped, along a road; may be a road or a ditch."
+  },
+  "P16": {
+   "feature": 50,
+   "area": "omn-10",
+   "is_mine": "unclear",
+   "border": null,
+   "missing": "",
+   "note": "Not visible on a 10 m image."
+  },
+  "P17": {
+   "feature": 48,
+   "area": "omn-10",
+   "is_mine": "unclear",
+   "border": null,
+   "missing": "",
+   "note": "Faint trace; not clear."
+  },
+  "P18": {
+   "feature": 80,
+   "area": "omn-23",
+   "is_mine": "doubtful",
+   "border": null,
+   "missing": "",
+   "note": "Light patch next to a settlement."
+  },
+  "P19": {
+   "feature": 0,
+   "area": "omn-01",
+   "is_mine": "infrastructure",
+   "border": "good",
+   "missing": "",
+   "note": "Pond or settling pond next to a coal stockpile."
+  },
+  "P20": {
+   "feature": 67,
+   "area": "omn-13",
+   "is_mine": "unclear",
+   "border": null,
+   "missing": "",
+   "note": "Not visible on a 10 m image."
+  }
+ }
+}
