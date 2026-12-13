@@ -7,12 +7,13 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 import ask as qa
 import explain as ai
+import limits
 
 ROOT = Path(__file__).resolve().parent
 MODELS = ROOT / "models"
@@ -98,9 +99,21 @@ def predict(pixel: Pixel):
     return {"probability": round(p, 4), "is_mine": p >= INFO["cutoff"], "cutoff": INFO["cutoff"], "model": INFO["model"]}
 
 
+SAVED_NOTES = set(json.loads(ai.CACHE.read_text(encoding="utf-8"))) if ai.CACHE.exists() else set()
+PREPARED = {q if isinstance(q, str) else q.get("q", "") for q in qa.PREPARED}
+BUSY = "Хэт олон асуулт ирлээ. Нэг минутын дараа дахин оролдоно уу. (Too many requests, try again in a minute.)"
+
+
+def check_limit(request: Request) -> None:
+    if not limits.allow(limits.caller(request.headers, request.client.host if request.client else None)):
+        raise HTTPException(429, BUSY, headers={"Retry-After": "60"})
+
+
 @app.post("/explain/{area_id}")
-def explain(area_id: str):
+def explain(area_id: str, request: Request):
     area = get_area(area_id)
+    if area_id not in SAVED_NOTES:  # saved notes cost nothing
+        check_limit(request)
     try:
         return {"id": area_id, **ai.explain(area)}
     except ai.NotReady as e:
@@ -110,7 +123,9 @@ def explain(area_id: str):
 
 
 @app.post("/ask")
-def ask(q: Question):
+def ask(q: Question, request: Request):
+    if q.question.strip() not in PREPARED:  # prepared questions have saved answers
+        check_limit(request)
     try:
         return qa.ask(q.question.strip(), MINES)
     except ai.NotReady as e:

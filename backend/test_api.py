@@ -48,3 +48,27 @@ def test_same_questions():
     """The web app and the API each need their own copy of the suggested questions."""
     web = explain.ROOT / "web/public/data/questions.json"
     assert web.read_text(encoding="utf-8") == (explain.ROOT / "data/questions.json").read_text(encoding="utf-8")
+
+
+def test_rate_limit():
+    import limits
+    limits.reset()
+    n, window = limits.PER_CALLER[0]
+    assert all(limits.allow("a", now=1000 + i) for i in range(n))
+    assert not limits.allow("a", now=1000 + n)       # the same caller is stopped
+    assert limits.allow("b", now=1000 + n)           # another caller is not
+    assert limits.allow("a", now=1000 + window + 1)  # a minute later it works again
+    limits.reset()
+
+
+def test_ask_limited():
+    import limits
+    limits.reset()
+    limits.PER_CALLER, saved = [(1, 60)], limits.PER_CALLER
+    try:
+        client.post("/ask", json={"question": "Энэ бол шинэ асуулт мөн үү?"})
+        r = client.post("/ask", json={"question": "Энэ бол шинэ асуулт мөн үү?"})
+        assert r.status_code == 429 and r.headers["retry-after"] == "60"
+    finally:
+        limits.PER_CALLER = saved
+        limits.reset()
