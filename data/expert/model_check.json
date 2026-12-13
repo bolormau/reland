@@ -1,0 +1,32 @@
+{
+ "checked_by": "Otgonjargal (mining geotechnical engineering)",
+ "checked_on": "2026-12-08",
+ "status": "preliminary: checked with model points and 10 m satellite images, not confirmed on site",
+ "areas": {
+  "omn-01": {
+   "found_all": "No. Most of the dark coal pit floors and grey dumps inside the border are marked \"not mine\".",
+   "false_alarms": "Few on reference land, but not zero (see the table).",
+   "verdict": "The app's verdict that the model is unreliable here is right. The 2025 image shows grey dumps spreading past the border to the west and south, but the model does not pick them up. Dark coal and grey dumps are a weak point of the model, so this area must be checked by eye and on site."
+  },
+  "omn-02": {
+   "found_all": "Yes. Most of the open pit, the tailings facility and the plant site are found.",
+   "false_alarms": "The highest false alarm rate on reference land of the 5 areas. Red points on the reddish soil and along roads to the north.",
+   "verdict": "The tailings facility clearly grew to the north-east in the 2025 image, and the model marks that part as mine, so the growth is real. The growth estimate subtracts false alarms on reference land, but they are high here, so always give the number with its range."
+  },
+  "omn-03": {
+   "found_all": "Yes. The long pit and the dark dumps are found well.",
+   "false_alarms": "In 2019 a large share of the points outside the border were already marked mine. These are dumps the Maus border missed, so they are a label gap, not a model error.",
+   "verdict": "Pits and dumps are dark here, so the model works well. The Maus border did not cover all the 2019 disturbance, so part of the \"growth\" may not be new. Compare the 2019 and 2026 borders on site."
+  },
+  "omn-04": {
+   "found_all": "Partly. Some grey pits and dumps inside the border are missed, and the share of mine points inside the border fell from 2019 to 2026.",
+   "false_alarms": "Few.",
+   "verdict": "The 2025 image clearly shows a long new dark pit to the south-west and a new plant site to the north-east, so the growth is real. There are few points on the new pit, so the growth may be underestimated. The drop inside the border may be a backfilled old pit or a model error; check it."
+  },
+  "omn-08": {
+   "found_all": "Yes. The line of small pits is found.",
+   "false_alarms": "Very few on reference land.",
+   "verdict": "New dark pits appeared in the centre in 2025, and the model marks that part as mine, so the growth is reasonable. The area is small, so the range of the growth estimate is wide."
+  }
+ }
+}
