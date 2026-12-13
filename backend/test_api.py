@@ -55,6 +55,8 @@ def test_law_search():
     ids = [c["id"] for c in laws.chunks()]
     assert len(ids) == len(set(ids))
     assert laws.search("Оюу толгой 2019 оноос хойш хэр тэлсэн бэ?") == []  # not about rules: no law parts
+    assert not laws.about_rules("Өөрчлөлт хэмжигдээгүй бүсийг шалгах шаардлагагүй юу?")
+    assert laws.about_rules("39.7-д юу гэж заасан бэ?") and laws.about_rules("45 дугаар зүйл юу вэ?")
     first = laws.search("Ашигт малтмалын тухай хуулийн 39 дүгээр зүйлд юу гэж заасан бэ?")[0]["id"]
     assert first.startswith("law_minerals:39")
     found = [c["id"] for c in laws.search("Нөхөн сэргээлтийн баталгааны тусгай данс гэж юу вэ?")]

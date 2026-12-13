@@ -20,11 +20,12 @@ SIZE = 1500
 PER_LAW = 2
 HEADING = 0.5
 # Word starts that show a question is about laws, rules, duties or fines.
+# General words (шаардлага, эрх, хугацаа, тооцоо) are left out: they also appear in questions about our data,
+# e.g. "шалгах шаардлагагүй юу?". An article number ("39 дүгээр зүйл", "39.7") is caught by about_rules below.
 RULE_WORDS = ("хууль", "хуул", "журам", "журм", "тушаал", "торго", "торгу", "зөрчил", "зөрчи", "хариуцлага", "баталгаа",
-              "данс", "үүрэг", "тусгай зөвшөөрөл", "зөвшөөрөл", "заасан", "заалт", "зүйл", "шаардлага", "хаалт", "аргачлал",
-              "стандарт", "эрх", "хугацаа", "буцаа",
+              "данс", "үүрэг", "тусгай зөвшөөрөл", "заасан", "заалт", "хаалт", "аргачлал", "стандарт",
               # practical guides and reports in the knowledge base
-              "зардал", "тооцо", "барьцаа", "бичил", "тарих", "тариа", "гарын авлага", "ОҮИТБС", "EITI", "АХБ", "ADB")
+              "зардал", "барьцаа", "бичил", "тарих", "тариа", "гарын авлага", "ОҮИТБС", "EITI", "АХБ", "ADB")
 
 
 def titles() -> dict[str, str]:
@@ -77,7 +78,7 @@ def index():
 
 def about_rules(question: str) -> bool:
     q = question.lower()
-    return any(w.lower() in q for w in RULE_WORDS)
+    return any(w.lower() in q for w in RULE_WORDS) or bool(ASKED.search(question))
 
 
 def search(question: str, k: int = 4, min_score: float = 0.05) -> list[dict]:
