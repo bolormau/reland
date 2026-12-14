@@ -10,7 +10,7 @@ import PrintButton from "@/components/PrintButton";
 import SheetDate from "@/components/SheetDate";
 import SiteImage from "@/components/SiteImage";
 import { getAreas, newLand, newSpots, readData } from "@/components/data";
-import { NOTES } from "@/lib/expert";
+import { NOTE_CHECKS } from "@/lib/expert";
 import { aimagName, changeText, trendText, coords, groupOf, km2, LAST, rank, title, YEAR } from "@/components/types";
 
 type Props = { params: Promise<{ id: string }> };
@@ -40,8 +40,7 @@ export default async function AreaPage({ params }: Props) {
       ? (l) => t(l, "chkGrowth", km2(a.change_km2!), km2(a.change_range_km2![0]), km2(a.change_range_km2![1]))
       : (l) => t(l, "chkBorder"),
     ...spots.map((p, i) => (l: Lang) => t(l, "chkSpot", i + 1, ll(p))),
-    ...(NOTES[a.id] === "noteExploration" ? [(l: Lang) => t(l, "chkExplore")] : []),
-    ...(NOTES[a.id] === "noteBorderGap" ? [(l: Lang) => t(l, "chkGap")] : []),
+    ...(NOTE_CHECKS[a.id] ? [(l: Lang) => t(l, NOTE_CHECKS[a.id])] : []),
     c && c.in_back_pct > 0 ? (l) => t(l, "chkBack", c.in_back_pct) : (l) => t(l, "chkRestore"),
     (l) => t(l, "chkDumps"),
   ];
