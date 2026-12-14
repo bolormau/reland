@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 import { useLang, useNarrow } from "@/lib/prefs";
 import CountUp from "./CountUp";
 import Explain from "./Explain";
-import { ExpertNote, ExpertTag } from "./Expert";
+import { ExpertNote } from "./Expert";
 import { Icon } from "./Globe";
 import LandChange from "./LandChange";
 import { Both, T } from "./T";
@@ -34,7 +34,6 @@ export default function AreaCard({ area, onClose, comparing, onCompare, playing,
         <button className="icon-button" onClick={onClose} aria-label={t(lang, "close")} title={t(lang, "close")}><Icon d="M4 4l10 10M14 4L4 14" /></button>
       </header>
       <div className="side-body">
-        <ExpertTag id={area.id} />
         {measured ? (
           <>
             <p className="hero">{area.change_km2! > 0 ? "+" : "−"}<CountUp value={Math.abs(area.change_km2!)} digits={2} /><small> <T k="km2" /></small></p>
@@ -62,7 +61,7 @@ export default function AreaCard({ area, onClose, comparing, onCompare, playing,
         )}
       </div>
       <footer className="side-foot">
-        <Explain key={area.id} id={area.id} />
+        <Explain key={area.id} id={area.id} area={area} />
         <Link className="primary" href={`/areas/${area.id}`}><T k="sheet" /></Link>
       </footer>
     </aside>

@@ -2,8 +2,9 @@ import Link from "next/link";
 import CountUp from "@/components/CountUp";
 import Logo from "@/components/Logo";
 import SiteImage from "@/components/SiteImage";
+import Compare from "@/components/Compare";
 import { Both, T } from "@/components/T";
-import { getAreas, readData, type ModelData } from "@/components/data";
+import { getAreas, newLand, readData, type ModelData } from "@/components/data";
 import { byRank, km2, title } from "@/components/types";
 import { CONFIRMED, POLYGONS } from "@/lib/expert";
 import { t, type Key } from "@/lib/i18n";
@@ -24,6 +25,7 @@ export default function Landing() {
   const rings = top ? (readData<Geo>("mines.geojson")?.features ?? []).filter((f) => f.properties.id === top.id)
     .flatMap((f) => (f.geometry.type === "Polygon" ? (f.geometry.coordinates as number[][][]) : (f.geometry.coordinates as number[][][][]).flat())) : [];
   const names = Object.keys(CONFIRMED).length;
+  const marks = top ? newLand(top.id) : [];
 
   return (
     <main className="landing">
@@ -40,8 +42,11 @@ export default function Landing() {
         </div>
         {top && box && (
           <figure className="hero-pair">
-            <div className="pair">{[2019, 2025].map((y) => <SiteImage key={y} id={top.id} year={y} box={box} rings={rings} bbox={top.bbox} />)}</div>
-            <figcaption className="source"><Both f={(l) => t(l, "pairCaption", title(top, l))} /></figcaption>
+            <Compare
+              before={<SiteImage id={top.id} year={2019} box={box} rings={rings} bbox={top.bbox} caption={false} />}
+              after={<SiteImage id={top.id} year={2025} box={box} rings={rings} bbox={top.bbox} marks={marks} caption={false} badge={<Both f={(l) => `+${km2(top.change_km2!)} ${t(l, "km2")}`} />} />}
+            />
+            <figcaption className="source"><Both f={(l) => t(l, "pairCaption", title(top, l), marks.length)} /></figcaption>
           </figure>
         )}
       </section>
@@ -84,11 +89,6 @@ export default function Landing() {
       </section>
 
       <section className="landing-cta">
-        <div className="actions">
-          <Link className="primary" href="/map"><T k="openMap" /></Link>
-          <Link className="secondary" href="/ask"><T k="navAsk" /></Link>
-          <Link className="secondary" href="/method"><T k="navMethod" /></Link>
-        </div>
         <p className="source"><T k="landingFoot" /></p>
       </section>
     </main>

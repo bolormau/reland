@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Explain from "@/components/Explain";
-import { ExpertNote, ExpertTag } from "@/components/Expert";
+import { ExpertNote } from "@/components/Expert";
 import { Both, T } from "@/components/T";
-import { t, type Key, type Lang } from "@/lib/i18n";
+import { t, type Lang } from "@/lib/i18n";
 import Logo from "@/components/Logo";
 import PrintButton from "@/components/PrintButton";
 import SheetDate from "@/components/SheetDate";
 import SiteImage from "@/components/SiteImage";
-import { getAreas, readData } from "@/components/data";
+import { getAreas, newLand, newSpots, readData } from "@/components/data";
+import { NOTES } from "@/lib/expert";
 import { aimagName, changeText, coords, groupOf, km2, LAST, rank, title, YEAR } from "@/components/types";
 
 type Props = { params: Promise<{ id: string }> };
@@ -23,7 +24,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: a ? t("mn", "sheetTitleMeta", title(a)) : "ReLand" };
 }
 
-const CHECKS: Key[] = ["check1", "check2", "check3", "check4", "check5"];
 
 export default async function AreaPage({ params }: Props) {
   const a = find((await params).id);
@@ -32,6 +32,19 @@ export default async function AreaPage({ params }: Props) {
   const rings = (readData<Geo>("mines.geojson")?.features ?? []).filter((f) => f.properties.id === a.id)
     .flatMap((f) => (f.geometry.type === "Polygon" ? (f.geometry.coordinates as number[][][]) : (f.geometry.coordinates as number[][][][]).flat()));
   const c = a.point_change;
+  const marks = newLand(a.id), spots = newSpots(marks);
+  const ll = ([lon, lat]: [number, number]) => `${lat.toFixed(5)}° N, ${lon.toFixed(5)}° E`;
+  // The checks name this area's own numbers and places, so the inspector knows what to look at.
+  const checks: ((l: Lang) => string)[] = [
+    a.change_status === "growth" && a.change_range_km2
+      ? (l) => t(l, "chkGrowth", km2(a.change_km2!), km2(a.change_range_km2![0]), km2(a.change_range_km2![1]))
+      : (l) => t(l, "chkBorder"),
+    ...spots.map((p, i) => (l: Lang) => t(l, "chkSpot", i + 1, ll(p))),
+    ...(NOTES[a.id] === "noteExploration" ? [(l: Lang) => t(l, "chkExplore")] : []),
+    ...(NOTES[a.id] === "noteBorderGap" ? [(l: Lang) => t(l, "chkGap")] : []),
+    c && c.in_back_pct > 0 ? (l) => t(l, "chkBack", c.in_back_pct) : (l) => t(l, "chkRestore"),
+    (l) => t(l, "chkDumps"),
+  ];
   type Row = [(l: Lang) => string, (l: Lang) => string];
   const rows: Row[] = [
     [(l) => t(l, "rArea2019", YEAR), (l) => `${km2(a.area_km2[YEAR])} ${t(l, "km2")}`],
@@ -59,7 +72,7 @@ export default async function AreaPage({ params }: Props) {
         <h1><T k="sheetH1" /></h1>
         <table className="sheet-info">
           <tbody>
-            <tr><th><T k="thArea" /></th><td><Both f={(l) => title(a, l)} /><ExpertTag id={a.id} /></td><th><T k="sheetAimag" /></th><td><Both f={(l) => aimagName(a, l)} /></td></tr>
+            <tr><th><T k="thArea" /></th><td><Both f={(l) => title(a, l)} /></td><th><T k="sheetAimag" /></th><td><Both f={(l) => aimagName(a, l)} /></td></tr>
             <tr><th><T k="sheetCoords" /></th><td>{coords(a)}</td><th><T k="sheetOrder" /></th><td>{rank(a)} (<T k={groupOf(a).name} />)</td></tr>
           </tbody>
         </table>
@@ -67,25 +80,29 @@ export default async function AreaPage({ params }: Props) {
         {box && (
           <section>
             <h2><T k="sheetS1" /></h2>
-            <div className="pair">{[2019, 2025].map((y) => <SiteImage key={y} id={a.id} year={y} box={box} rings={rings} bbox={a.bbox} />)}</div>
+            <div className="pair">{[2019, 2025].map((y) => <SiteImage key={y} id={a.id} year={y} box={box} rings={rings} bbox={a.bbox} marks={y === 2025 ? marks : []} />)}</div>
+            {marks.length > 0 && <p className="new-key"><T k="newLandKey" a={[marks.length]} /></p>}
             <p className="small"><T k="sheetS1Note" /></p>
           </section>
         )}
         <section>
           <h2><T k="sheetS2" /></h2>
-          <table><tbody>{rows.map(([k, v]) => <tr key={k("mn")}><th><Both f={k} /></th><td className="num"><Both f={v} /></td></tr>)}</tbody></table>
+          <table className="measures"><tbody>{rows.map(([k, v]) => <tr key={k("mn")}><th><Both f={k} /></th><td className="num"><Both f={v} /></td></tr>)}</tbody></table>
           <ExpertNote id={a.id} />
         </section>
         <section>
           <h2><T k="sheetS3" /></h2>
           <table className="sheet-checks">
             <thead><tr><th><T k="thNo" /></th><th><T k="sheetItem" /></th><th><T k="sheetYes" /></th><th><T k="sheetNoAns" /></th><th><T k="sheetNote" /></th></tr></thead>
-            <tbody>{CHECKS.map((q, i) => <tr key={q}><td>{i + 1}</td><td><T k={q} /></td><td><i /></td><td><i /></td><td /></tr>)}</tbody>
+            <tbody>{checks.map((q, i) => <tr key={q("en")}><td>{i + 1}</td><td><Both f={q} /></td><td><i /></td><td><i /></td><td /></tr>)}</tbody>
           </table>
+          {spots.length > 0 && <p className="small"><T k="spotsNote" /></p>}
         </section>
         <section>
           <h2><T k="sheetS4" /></h2>
-          <div className="write"><i /><i /><i /></div>
+          <ul className="conclude">{(["concYes", "concNo", "concMore"] as const).map((k) => <li key={k}><i /><T k={k} /></li>)}</ul>
+          <div className="fill">{(["concArea", "concPhotos"] as const).map((k) => <p key={k}><T k={k} />: <span /></p>)}</div>
+          <div className="write"><i /></div>
           <div className="signs">
             {(["signInspector", "signMine"] as const).map((who) => <div key={who}><b><T k={who} /></b><p><span><T k="signName" /></span></p><p><span><T k="signSign" /></span></p></div>)}
           </div>
@@ -93,7 +110,7 @@ export default async function AreaPage({ params }: Props) {
         <footer><T k="sheetFoot" /></footer>
       </article>
 
-      {a.change_status && <section className="panel no-print"><h2><T k="aiExplain" /></h2><Explain id={a.id} /></section>}
+      {a.change_status && <section className="panel no-print"><h2><T k="aiExplain" /></h2><Explain id={a.id} area={a} /></section>}
     </main>
   );
 }
