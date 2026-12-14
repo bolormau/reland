@@ -65,6 +65,17 @@ def ready() -> bool:
     return bool(os.getenv("GEMINI_API_KEY"))
 
 
+def trend_text(a: dict) -> str | None:
+    """The 8-year trend in words. The verdict (steady growth, steady decline, no clear trend) is made here in code."""
+    t = a.get("trend")
+    if not t:
+        return None
+    lo, hi = t["range"]
+    verdict = "тогтвортой тэлж байна" if lo > 0 else "тогтвортой багасч байна" if hi < 0 else "тодорхой хандлагагүй"
+    return (f"{len(t['years'])} жилийн хэмжилтээр жилд дунджаар {abs(t['km2_per_year']):.2f} км² "
+            f"{'нэмэгдсэн' if t['km2_per_year'] >= 0 else 'буурсан'} (90%-ийн хязгаар: доод {lo:.2f}, дээд {hi:.2f}): {verdict}")
+
+
 def facts(a: dict) -> dict:
     """The only values the AI may see and use. The conclusions are made here in code, and the AI only words them.
     The mapped 2019 area and the model's area are never sent together: they are measured differently,
@@ -77,6 +88,8 @@ def facts(a: dict) -> dict:
         f["2019 онд зурагласан талбай"] = f"{a['area_km2']['2019']} км²"
         if status:
             f["өөрчлөлтийн дүгнэлт"] = STATUS[status]
+    if t := trend_text(a):
+        f["2019-2026 оны жил бүрийн хэмжилтийн хандлага"] = t
     if p := a.get("point_change"):
         f["2019 оны хил доторх газар"] = f"цэгийн {p['in_stay_pct']}% нь хөндөгдсөн хэвээр, {p['in_back_pct']}% нь сэргэсэн байж болзошгүй (газар дээр нь батлах шаардлагатай)"
     return f

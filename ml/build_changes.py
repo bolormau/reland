@@ -45,6 +45,7 @@ first, last = years[0], years[-1]
 MID = 2023 if 2023 in years else years[len(years) // 2]
 THREE = [first, MID, last]
 rng = np.random.default_rng(42)
+rng_trend = np.random.default_rng(43)  # its own seed, so adding the trend does not move the change ranges
 
 
 def area(km2_in, km2_out, p_in, p_out, p_ref):
@@ -78,7 +79,7 @@ for mine in mines:
     lo, hi = np.percentile(diff, [5, 95])
     # Trend over every usable year: least-squares slope, with a 90% range from resampling points.
     trend = None
-    if len(used) >= MIN_TREND_YEARS:
+    if mine["area_km2"]["2019"] >= MIN_KM2 and len(used) >= MIN_TREND_YEARS:
         yrs = np.array(used, float)
         arr = {k: tall[k][used].values for k in tall}  # points x years, NaN where cloudy
         def slope(rows):
@@ -86,7 +87,7 @@ for mine in mines:
                 p = {k: np.nanmean(arr[k][rows[k]], axis=0) for k in arr}
             y = area(km2["in"], km2["out"], p["in"], p["out"], p["ref"])
             return float(np.polyfit(yrs, y, 1)[0])
-        boot = [slope({k: rng.integers(0, len(arr[k]), len(arr[k])) for k in arr}) for _ in range(BOOT_TREND)]
+        boot = [slope({k: rng_trend.integers(0, len(arr[k]), len(arr[k])) for k in arr}) for _ in range(BOOT_TREND)]
         trend = {"km2_per_year": round(slope({k: np.arange(len(arr[k])) for k in arr}), 3),
                  "range": [round(float(np.percentile(boot, 5)), 3), round(float(np.percentile(boot, 95)), 3)], "years": [int(y) for y in used]}
     found = float(t["in"][first].mean())  # share of the mapped 2019 mine that the model finds

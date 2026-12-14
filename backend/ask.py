@@ -11,7 +11,7 @@ import json
 import os
 
 import laws
-from explain import MODELS, ROOT, STATUS, CheckFailed, NotReady, network_errors, numbers, ready, save
+from explain import MODELS, ROOT, STATUS, CheckFailed, NotReady, trend_text, network_errors, numbers, ready, save
 
 KB = json.loads((ROOT / "genai/knowledge.json").read_text(encoding="utf-8"))
 PREPARED = json.loads((ROOT / "data/questions.json").read_text(encoding="utf-8"))
@@ -51,6 +51,8 @@ def area_line(a: dict) -> str:
         s += f"2019–2026 онд {abs(a['change_km2'])} км² {'тэлсэн' if a['change_status'] == 'growth' else 'багассан'} (урьдчилсан, 90%-ийн хязгаар {lo}–{hi} км²). "
     else:
         s += f"Дүгнэлт: {STATUS[a['change_status']]}. "
+    if t := trend_text(a):
+        s += f"Жил бүрийн хэмжилт: {t}. "
     if a["change_status"] == "unreliable":
         s += f"Загвар 2019 оны уурхайн {round(100 * a['found_2019'])}%-ийг л таньсан. "
     if p := a.get("point_change"):
