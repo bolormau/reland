@@ -47,9 +47,12 @@ type Props = {
   boxes: Record<string, [number, number, number, number]>; // where each yearly image sits
   onYearLoaded: (year: number | null) => void;
   onYearFailed: () => void;
+  compare: boolean; // 2019 left of a draggable line, 2025 right of it
+  onCompare: (on: boolean) => void;
 };
+const PAIR = [2019, 2025] as const;
 
-export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed }: Props) {
+export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed, compare, onCompare }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const viewer = useRef<CesiumNS.Viewer | null>(null);
   const overlay = useRef<Overlay | null>(null);
@@ -63,6 +66,9 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
   useEffect(() => { now.current = { selectedId, onFocusArea }; });
   const yearLayer = useRef<CesiumNS.ImageryLayer | null>(null);
   const [flat, setFlat] = useState(false);
+  const pair = useRef<CesiumNS.ImageryLayer[]>([]);
+  const [split, setSplit] = useState(0.5);
+  const [pairReady, setPairReady] = useState(false);
   const [heading, setHeading] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const lang = useLang();
@@ -199,6 +205,44 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
     return () => { cancelled = true; clearTimeout(timer); };
   }, [year, selectedId, state, boxes, onYearLoaded, onYearFailed]);
 
+  // Before/after: Cesium draws the 2019 image left of scene.splitPosition and the 2025 image right of it.
+  useEffect(() => {
+    const v = viewer.current, C = window.Cesium;
+    if (state !== "ready" || !v || !C) return;
+    const clear = () => { if (!v.isDestroyed()) pair.current.forEach((l) => v.imageryLayers.remove(l)); pair.current = []; setPairReady(false); };
+    const b = selectedId && boxes[selectedId];
+    if (!compare || !b) { clear(); return; }
+    let cancelled = false;
+    Promise.all(PAIR.map((y) => C.SingleTileImageryProvider.fromUrl(`/data/years/${selectedId}-${y}.webp`, { rectangle: C.Rectangle.fromDegrees(...b) })))
+      .then((providers) => {
+        if (cancelled || v.isDestroyed()) return;
+        clear();
+        pair.current = providers.map((p, i) => {
+          const layer = new C.ImageryLayer(p);
+          layer.splitDirection = i === 0 ? C.SplitDirection.LEFT : C.SplitDirection.RIGHT;
+          v.imageryLayers.add(layer, v.imageryLayers.length - 1); // below the place names
+          return layer;
+        });
+        setPairReady(true);
+      })
+      .catch(() => { if (!cancelled) onCompare(false); });
+    return () => { cancelled = true; clear(); };
+  }, [compare, selectedId, state, boxes, onCompare]);
+  useEffect(() => { const v = viewer.current; if (v && !v.isDestroyed()) v.scene.splitPosition = split; }, [split, state, pairReady]);
+
+  /** Drags the split line; the map under the rest of the screen keeps working. */
+  function drag(e: React.PointerEvent<HTMLElement>) {
+    const el = e.currentTarget, rect = box.current!.getBoundingClientRect();
+    el.setPointerCapture(e.pointerId);
+    const move = (x: number) => setSplit(Math.min(0.98, Math.max(0.02, (x - rect.left) / rect.width)));
+    move(e.clientX);
+    const onMove = (ev: PointerEvent) => move(ev.clientX);
+    const stop = () => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", stop); el.removeEventListener("pointercancel", stop); };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+
   /** Turns or tilts the camera around the point in the middle of the screen. */
   function orbit(next: { heading?: number; pitch?: number; scale?: number }) {
     const v = viewer.current, C = window.Cesium;
@@ -230,6 +274,17 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
       <div ref={card} className="dot-anchor">
         {ai && picked !== null && <DotCard key={`${picked}-${aiYear}`} ai={ai} index={picked} year={aiYear} onClose={() => setPicked(null)} />}
       </div>
+      {compare && pairReady && (
+        <div className="map-split" style={{ left: `${split * 100}%` }}>
+          <span className="compare-tag left">{PAIR[0]}</span>
+          <span className="compare-tag right">{PAIR[1]}</span>
+          <button className="map-split-handle" role="slider" aria-label={t(lang, "compareAria")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)}
+            onPointerDown={drag}
+            onKeyDown={(e) => { const d = e.key === "ArrowLeft" ? -0.05 : e.key === "ArrowRight" ? 0.05 : 0; if (d) { e.preventDefault(); setSplit((s) => Math.min(0.98, Math.max(0.02, s + d))); } }}>
+            <span aria-hidden>‹ ›</span>
+          </button>
+        </div>
+      )}
       <div className="map-tools">
         <div className="glass tool-group">
           <button onClick={() => orbit({ scale: 0.5 })} aria-label={t(lang, "zoomIn")} title={t(lang, "zoomIn")}><Icon d="M9 3v12M3 9h12" /></button>
@@ -242,6 +297,13 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
           </button>
           <button onClick={home} aria-label={t(lang, "home")} title={t(lang, "home")}><Icon d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4" /></button>
         </div>
+        {selectedId && boxes[selectedId] && (
+          <div className="glass tool-group">
+            <button aria-pressed={compare} onClick={() => { setSplit(0.5); onCompare(!compare); }} aria-label={t(lang, compare ? "compareOff" : "compareOn")} title={t(lang, compare ? "compareOff" : "compareOn")}>
+              <Icon d="M9 2v14M3 4h4v10H3zM11 4h4v10h-4z" />
+            </button>
+          </div>
+        )}
       </div>
       {state !== "ready" && (
         <p className="map-status" role="status">{t(lang, state === "loading" ? "mapLoading" : "mapFailed")}</p>

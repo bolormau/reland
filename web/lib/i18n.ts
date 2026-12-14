@@ -62,6 +62,9 @@ const D = {
     mn: (n: number) => `Улаан цэг (${n}): 2019 оны хилээс гадна, 2023 ба 2026 онд хоёуланд нь шинээр хөндөгдсөн гэж AI үзсэн газар.`,
     en: (n: number) => `Red dots (${n}): land outside the 2019 border that the AI marks as newly disturbed in both 2023 and 2026.`,
   },
+  compareOn: { mn: "2019 ба 2025 оныг харьцуулах", en: "Compare 2019 and 2025" },
+  compareOff: { mn: "Харьцуулалтыг хаах", en: "Close the comparison" },
+  splitNote: { mn: "Зүүн: 2019, баруун: 2025 · EOxCloudless by EOX (Copernicus)", en: "Left: 2019, right: 2025 · EOxCloudless by EOX (Copernicus)" },
   compareAria: { mn: "2019 ба 2025 оны зургийг харьцуулах", en: "Compare the 2019 and 2025 images" },
   landingFoot: { mn: "Жагсаалт нь зөвхөн хаанаас эхлэхийг санал болгодог бөгөөд зөрчил илэрсэн гэсэн дүгнэлт биш. Эцсийн шийдвэрийг байцаагч гаргана.", en: "The list only suggests where to start; it is not a finding of a violation. The inspector makes the final decision." },
   // Map page

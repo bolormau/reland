@@ -507,3 +507,12 @@ p.ai-note { display: block; margin: 0; }
 .ask-notice { display: flex; gap: 7px; align-items: flex-start; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 .ask-notice svg { flex-shrink: 0; margin-top: 2px; }
 .trend-line { margin: 2px 0 6px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Before/after on the map: a line at scene.splitPosition with a handle; only the handle takes pointer input. */
+.map-split { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 8px rgba(0, 0, 0, 0.5); pointer-events: none; animation: fade 0.3s ease-out; }
+.map-split .compare-tag { top: 50%; margin-top: 30px; }
+.map-split .compare-tag.left { left: auto; right: 12px; } .map-split .compare-tag.right { right: auto; left: 12px; }
+.map-split-handle { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #23201b; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); font-weight: 600; letter-spacing: 2px; pointer-events: auto; cursor: ew-resize; touch-action: none; }
+.map-split-handle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.tool-group button[aria-pressed="true"] { background: var(--active); color: var(--text); }
+.timeline.splitting .thumb, .timeline.splitting .rail.done { opacity: 0; transition: opacity 0.2s; }

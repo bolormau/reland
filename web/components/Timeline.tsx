@@ -13,9 +13,10 @@ export const stopsFor = (mode: Mode, aiYears: number[] = MEASURED): (number | nu
 type Props = {
   mode: Mode; stop: number | null; loading: boolean; playing: boolean; photo?: Photo; area: Area; aiYears: number[];
   onMode: (m: Mode) => void; onStop: (s: number | null) => void; onPlay: () => void;
+  split?: boolean; // the map shows the 2019/2025 swipe, so no single year is selected
 };
 
-export default function Timeline({ mode, stop, loading, playing, photo, area, aiYears, onMode, onStop, onPlay }: Props) {
+export default function Timeline({ mode, stop, loading, playing, photo, area, aiYears, onMode, onStop, onPlay, split = false }: Props) {
   const stops = stopsFor(mode, aiYears), n = stops.length, at = Math.max(0, stops.indexOf(stop));
   const centre = (i: number) => `${((i + 0.5) / n) * 100}%`;
   const sharp = stop === null || stop === 2026;
@@ -23,7 +24,7 @@ export default function Timeline({ mode, stop, loading, playing, photo, area, ai
   const measuredArea = area.model_area_km2?.[measured];
   const lang = useLang();
   return (
-    <div className="glass timeline">
+    <div className={`glass timeline${split ? " splitting" : ""}`}>
       {mode === "change" && stop !== null && (stop !== measured || measuredArea != null) && (
         <p className="replay" aria-live="polite">
           <b>{stop}</b>
@@ -43,7 +44,7 @@ export default function Timeline({ mode, stop, loading, playing, photo, area, ai
           <span className="rail" style={{ left: centre(0), right: centre(0) }} aria-hidden />
           <span className="rail done" style={{ left: centre(0), width: `${(at / n) * 100}%` }} aria-hidden />
           <span className={`thumb${loading ? " loading" : ""}`} style={{ left: centre(at) }} aria-hidden />
-          {stops.map((s) => <button key={s ?? "sharp"} className={mode === "change" && s !== null && aiYears.includes(s) ? "measured" : undefined} aria-pressed={s === stop} onClick={() => onStop(s)}>{s === null ? <><span className="y-full"><T k="sharpest" /></span><span className="y-short"><T k="sharpestShort" /></span></> : <><span className="y-full">{s}</span><span className="y-short" aria-hidden>’{String(s).slice(2)}</span></>}</button>)}
+          {stops.map((s) => <button key={s ?? "sharp"} className={mode === "change" && s !== null && aiYears.includes(s) ? "measured" : undefined} aria-pressed={!split && s === stop} onClick={() => onStop(s)}>{s === null ? <><span className="y-full"><T k="sharpest" /></span><span className="y-short"><T k="sharpestShort" /></span></> : <><span className="y-full">{s}</span><span className="y-short" aria-hidden>’{String(s).slice(2)}</span></>}</button>)}
         </div>
       </div>
       <div className="legend">
@@ -57,8 +58,9 @@ export default function Timeline({ mode, stop, loading, playing, photo, area, ai
         </ul>
         <p className="legend-src">
           {mode === "ai" && <span className="hint"><T k="tapPoint" /> · </span>}
-          {sharp && photo && <T k="photoDate" a={[photo.date]} />}
-          {!sharp && <>Sentinel-2 · EOxCloudless by EOX (Copernicus {stop})</>}
+          {split && <T k="splitNote" />}
+          {!split && sharp && photo && <T k="photoDate" a={[photo.date]} />}
+          {!split && !sharp && <>Sentinel-2 · EOxCloudless by EOX (Copernicus {stop})</>}
         </p>
       </div>
     </div>

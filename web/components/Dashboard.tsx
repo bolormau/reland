@@ -24,6 +24,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   const [ai, setAi] = useState<{ id: string; data: AiPoints } | null>(null);
   const [loadedYear, setLoadedYear] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [split, setSplit] = useState(false); // the 2019/2025 swipe on the map
   const listRef = useRef<HTMLDivElement>(null);
   const wasSelected = useRef(false);
   const selected = areas.find((a) => a.id === selectedId) ?? null;
@@ -68,16 +69,19 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
     return () => clearTimeout(timer);
   }, [playing, mode, stop, year, loadedYear, stops, aiYears]);
 
-  const pick = useCallback((s: number | null) => { setPlaying(false); setStop(s); }, []);
-  const changeMode = useCallback((m: Mode) => { setPlaying(false); setMode(m); setStop(m === "photo" ? null : 2026); }, []);
+  const pick = useCallback((s: number | null) => { setPlaying(false); setSplit(false); setStop(s); }, []);
+  const changeMode = useCallback((m: Mode) => { setPlaying(false); setSplit(false); setMode(m); setStop(m === "photo" ? null : 2026); }, []);
+  const compare = useCallback((on: boolean) => { setPlaying(false); if (on) { setMode("photo"); setStop(null); } setSplit(on); }, []);
   const yearFailed = useCallback(() => changeMode("photo"), [changeMode]);
   const play = () => {
     if (playing) return setPlaying(false);
+    setSplit(false);
     const numbers = stops.filter((s) => s !== null);
     if (stop === null || stop === numbers.at(-1)) setStop(numbers[0]);
     setPlaying(true);
   };
   const select = useCallback((id: string | null) => {
+    setSplit(false);
     setSelectedId(id);
     changeMode("photo"); // every area opens with the sharpest photo
     setFull(false);
@@ -97,7 +101,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
 
   return (
     <main className={`app${listOpen ? " list-open" : ""}${selected ? " card-open" : ""}${full ? " sheet-full" : ""}`}>
-      <Globe areas={areas} selectedId={selectedId} onSelect={select} onFocusArea={focusArea} year={year} ai={mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={measuredYear(stop ?? 2026, aiYears)} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} />
+      <Globe areas={areas} selectedId={selectedId} onSelect={select} onFocusArea={focusArea} year={split ? null : year} ai={!split && mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={measuredYear(stop ?? 2026, aiYears)} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} compare={split} onCompare={compare} />
 
       {listOpen ? (
         <section className="glass sidebar left" aria-label={t(lang, "listLabel")}>
@@ -133,7 +137,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
       )}
 
       {selected && <AreaCard area={selected} onClose={() => select(null)} comparing={mode === "change"} onCompare={() => { changeMode("change"); setStop(2019); setPlaying(true); setFull(false); }} playing={playing} onPlay={() => { play(); setFull(false); }} full={full} onFull={setFull} />}
-      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} area={selected} aiYears={aiYears} onMode={changeMode} onStop={pick} onPlay={play} />}
+      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} area={selected} aiYears={aiYears} onMode={changeMode} onStop={pick} onPlay={play} split={split} />}
     </main>
   );
 }
