@@ -95,7 +95,7 @@ h1 { font-size: 18px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01
 .thumb.loading { animation: pulse 0.6s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.45; } }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; padding-top: 6px; color: var(--muted); font-size: 12px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .key-line { width: 16px; height: 2px; border-radius: 2px; background: var(--mark); }
 .key-dot { width: 8px; height: 8px; border: 1px solid var(--mark-edge); border-radius: 50%; }
 .key-dot.full { background: var(--mark); }
@@ -257,7 +257,7 @@ td:nth-child(2) a { white-space: nowrap; }
 .sheet-tools { display: flex; justify-content: flex-end; gap: 10px; }
 .sheet { --line: #c9c9cc; background: #fff; color: #1c1c1e; padding: 52px 56px 40px; border-radius: 6px; font-size: 13px; line-height: 1.45; }
 .sheet > header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1.5px solid #1c1c1e; }
-.sheet-brand { display: flex; align-items: center; gap: 12px; } .sheet-brand span { display: grid; font-size: 12px; color: #55555a; } .sheet-brand b { font-size: 17px; line-height: 1.2; color: #1c1c1e; }
+.sheet-brand { display: flex; align-items: center; gap: 12px; } .sheet-brand > span { display: grid; font-size: 12px; color: #55555a; } .sheet-brand b { font-size: 17px; line-height: 1.2; color: #1c1c1e; }
 .sheet header dl div { display: flex; justify-content: flex-end; gap: 10px; } .sheet header dt { color: #55555a; } .sheet header dd { font-weight: 600; min-width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
 .sheet h1 { margin: 24px 0 18px; text-align: center; font-size: 21px; font-weight: 700; }
 .sheet h2 { margin: 22px 0 8px; font-size: 14px; font-weight: 700; letter-spacing: 0; }
@@ -268,7 +268,7 @@ td:nth-child(2) a { white-space: nowrap; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .pair svg { display: block; width: 100%; background: #77716a; } .pair figcaption { padding-top: 5px; font-weight: 600; text-align: center; }
 .small, .sheet > footer { color: #55555a; font-size: 11px; }
 .write i { display: block; height: 28px; border-bottom: 1px solid #8e8e93; }
-.signs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 26px; } .signs p { height: 46px; display: flex; align-items: flex-end; border-bottom: 1px solid #8e8e93; margin-bottom: 18px; position: relative; } .signs span { position: absolute; top: 100%; font-size: 10.5px; color: #55555a; }
+.signs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 26px; } .signs p { height: 46px; display: flex; align-items: flex-end; border-bottom: 1px solid #8e8e93; margin-bottom: 18px; position: relative; } .signs p > span { position: absolute; top: 100%; font-size: 10.5px; color: #55555a; }
 .sheet > footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 
 /* Bits shared by several pages */
@@ -310,7 +310,7 @@ td .tag.expert { margin: 0 0 0 8px; }
 .step-no { grid-row: span 2; width: 28px; height: 28px; border: 1px solid var(--hairline); border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .result { display: flex; flex-direction: column; gap: 8px; }
-.result-big { font-size: 46px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.result .result-big { font-size: 46px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .result-big small { font-size: 20px; letter-spacing: 0; }
 .result h3 { font-size: 16px; line-height: 1.35; font-weight: 600; }
 .result p { font-size: 14.5px; }
@@ -323,6 +323,11 @@ td .tag.expert { margin: 0 0 0 8px; }
   .card-open .timeline { width: min(640px, calc(100% - 432px)); }
   .card-open .sidebar.left, .card-open .open-list { display: none; }
   .list-open .timeline { left: calc(50% + 168px); } .card-open .timeline { left: calc(50% - 200px); }
+}
+/* Below this width the centred nav would cover the side panels, so they start under it. */
+@media (min-width: 801px) and (max-width: 1240px) {
+  .app .sidebar, .app .open-list { top: 72px; }
+  .card-open .y-full { display: none; } .card-open .y-short { display: inline; }
 }
 @media (max-width: 1000px) {
   .nav { left: auto; right: var(--gap); transform: none; } .steps { grid-template-columns: 1fr 1fr; }
@@ -360,7 +365,9 @@ td .tag.expert { margin: 0 0 0 8px; }
   .app .timeline { left: 50%; bottom: 36px; width: calc(100% - 16px); max-width: none; }
   .page { padding: 80px 16px 40px; }
   .steps { grid-template-columns: 1fr; gap: 14px; }
-  .sheet { padding: 24px 16px; } .sheet-brand svg { flex-shrink: 0; } .sheet-brand span { font-size: 0; }
+  .sheet { padding: 24px 16px; } .sheet-brand svg { flex-shrink: 0; } .sheet-brand > span { font-size: 0; }
+  .sheet td .tag.expert { display: table; margin: 4px 0 0; }
+  .sheet-info :is(th, td) { hyphens: auto; }
   .sheet table { font-size: 11px; } .sheet th, .sheet td, .sheet tr:last-child td { padding: 6px; } .sheet-tools .secondary, .sheet-tools .primary { flex: 1; padding: 0 8px; font-size: 13px; }
   .split { flex-wrap: wrap; }
   .timeline-row { flex-wrap: wrap; }
@@ -369,6 +376,14 @@ td .tag.expert { margin: 0 0 0 8px; }
   .legend { gap: 2px 12px; font-size: 11.5px; } .legend .hint { display: none; }
 }
 @media (max-width: 560px) {
+  /* Two rows: logo and toggles on top, all four links below, so none is cut off. */
+  .nav { display: grid; grid-template-columns: auto 1fr auto; row-gap: 2px; border-radius: 22px; }
+  .nav-tools { grid-column: 3; border-left: 0; padding-left: 0; }
+  .nav-links { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .nav-links a { flex: 1 1 auto; min-height: 36px; padding: 0 6px; }
+  .open-list, .app .map-tools { top: 108px; }
+  .page { padding-top: 120px; }
+  .landing { padding-top: 124px; }
   .nav a { padding: 0 9px; }
   .nav-logo { padding: 0 6px 0 10px !important; }
   .switch { flex: 1; } .switch button { flex: 1; padding: 0 8px; }
@@ -394,5 +409,6 @@ td .tag.expert { margin: 0 0 0 8px; }
   .sheet table { font-size: 10.5px; } .sheet th, .sheet td, .sheet tr:last-child td { padding: 3px 8px; }
   .sheet h1 { margin: 12px 0 10px; font-size: 17px; } .sheet h2 { margin: 11px 0 5px; font-size: 12px; } .sheet-checks td { height: 24px; }
   .pair { width: 64%; margin: 0 auto; } .write i { height: 20px; } .write i:last-child { display: none; } .signs { margin-top: 10px; break-inside: avoid; } .signs p { height: 24px; margin-bottom: 14px; }
+  .sheet .expert-note { margin-top: 5px; padding: 4px 8px; font-size: 9.5px; line-height: 1.35; } .sheet td .tag.expert { padding: 0 6px; font-size: 9px; }
   .small, .sheet > footer { font-size: 9px; } .sheet > footer { margin-top: 6px; padding-top: 6px; }
 }

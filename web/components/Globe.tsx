@@ -30,6 +30,8 @@ function loadCesium(): Promise<typeof CesiumNS> {
 }
 
 const REGION: [number, number, number, number] = [99.2, 41.6, 107.9, 45.2];
+/** Cesium's field of view is vertical on a portrait screen, so the wide region needs more distance to fit across a phone. */
+const portrait = (v: CesiumNS.Viewer) => Math.max(1, (0.8 * v.canvas.clientHeight) / v.canvas.clientWidth);
 
 export const Icon = ({ d }: { d: string }) => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
@@ -150,7 +152,7 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
     const a = areas.find((x) => x.id === selectedId);
     const [w, s, e, n] = a ? a.bbox : REGION;
     const sphere = C.BoundingSphere.fromRectangle3D(C.Rectangle.fromDegrees(w, s, e, n));
-    const range = a ? Math.max(sphere.radius * 3.2, 5_000) : sphere.radius * 2.6;
+    const range = a ? Math.max(sphere.radius * 3.2, 5_000) : sphere.radius * 2.6 * portrait(v);
     const offset = new C.HeadingPitchRange(0, C.Math.toRadians(flat ? -90 : a ? -55 : -80), range);
     if (!placed.current || reduce) {
       // The first view is set at once. A flight from Cesium's default position can end up in the wrong place.
@@ -218,7 +220,7 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
     if (!v || !C) return;
     onSelect(null);
     const sphere = C.BoundingSphere.fromRectangle3D(C.Rectangle.fromDegrees(...REGION));
-    v.camera.flyToBoundingSphere(sphere, { duration: 1.2, offset: new C.HeadingPitchRange(0, C.Math.toRadians(flat ? -90 : -80), sphere.radius * 2.6) });
+    v.camera.flyToBoundingSphere(sphere, { duration: 1.2, offset: new C.HeadingPitchRange(0, C.Math.toRadians(flat ? -90 : -80), sphere.radius * 2.6 * portrait(v)) });
   }
 
   return (
