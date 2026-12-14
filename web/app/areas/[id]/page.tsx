@@ -10,6 +10,7 @@ import PrintButton from "@/components/PrintButton";
 import SheetDate from "@/components/SheetDate";
 import SiteImage from "@/components/SiteImage";
 import { getAreas, newLand, newSpots, readData } from "@/components/data";
+import { X } from "@/lib/report-text";
 import { NOTE_CHECKS } from "@/lib/expert";
 import { aimagName, changeText, trendText, coords, groupOf, km2, LAST, rank, title, YEAR } from "@/components/types";
 
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AreaPage({ params }: Props) {
   const a = find((await params).id);
   if (!a) notFound();
+  const hasReport = readData(`reports/${a.id}.json`) !== null;
   const box = readData<Record<string, [number, number, number, number]>>("year_boxes.json")?.[a.id];
   const rings = (readData<Geo>("mines.geojson")?.features ?? []).filter((f) => f.properties.id === a.id)
     .flatMap((f) => (f.geometry.type === "Polygon" ? (f.geometry.coordinates as number[][][]) : (f.geometry.coordinates as number[][][][]).flat()));
@@ -61,6 +63,7 @@ export default async function AreaPage({ params }: Props) {
       <div className="sheet-tools no-print">
         <Link className="secondary" href={`/map#${a.id}`}><T k="navMap" /></Link>
         <a className="secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lon}`}><T k="directions" /></a>
+        {hasReport && <Link className="secondary" href={`/areas/${a.id}/report`}><Both f={(l) => X.open[l]} /></Link>}
         <PrintButton />
       </div>
 
