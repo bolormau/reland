@@ -577,3 +577,8 @@ p.ai-note { display: block; margin: 0; }
   .sidebar.right { animation-name: sheet-in; }
   @keyframes sheet-in { from { opacity: 0; transform: translateY(40px); } }
 }
+/* The sheet is always white paper, so its caption keeps dark text in both themes. */
+.sheet .new-key { color: #55555a; }
+.sheet-tools > * { white-space: nowrap; }
+@media (max-width: 420px) { .sheet-tools { gap: 6px; } .sheet-tools .secondary, .sheet-tools .primary { min-width: 0; padding: 0 6px; font-size: 12.5px; } }
+@media screen and (max-width: 560px) { .fill { grid-template-columns: 1fr; } }

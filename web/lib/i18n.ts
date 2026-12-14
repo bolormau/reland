@@ -165,7 +165,7 @@ const D = {
   vChange: { mn: "Өөрчлөлт", en: "Change" },
   playYears: { mn: "Жил жилээр тоглуулах", en: "Play year by year" },
   year: { mn: "Он", en: "Year" },
-  sharpest: { mn: "Тод зураг", en: "Sharpest" },
+  sharpest: { mn: "Тод", en: "Sharp" },
   sharpestShort: { mn: "Тод", en: "Best" },
   border2019: { mn: "2019 оны хил", en: "2019 border" },
   aiMine: { mn: "Уурхай гэж үзсэн", en: "Mine (AI)" },
