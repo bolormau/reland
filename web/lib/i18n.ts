@@ -235,6 +235,7 @@ const D = {
   askCopied: { mn: "Хуулсан", en: "Copied" },
   askAgain: { mn: "Дахин асуух", en: "Ask again" },
   askNoAnswer: { mn: "Эх сурвалжид хариулт олдсонгүй", en: "No answer in the sources" },
+  tooMany: { mn: "Хэт олон хүсэлт ирлээ. Нэг минут хүлээгээд дахин оролдоно уу.", en: "Too many requests. Please wait a minute and try again." },
   askSources: { mn: "Эх сурвалж", en: "Sources" },
   askChecked: { mn: "Шалгасан эх сурвалж", en: "Sources checked" },
   askMongolian: { mn: "", en: "The AI works best with questions in Mongolian; its answers are in Mongolian." },

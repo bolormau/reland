@@ -5,7 +5,7 @@ import { useLang } from "@/lib/prefs";
 import { AiInMongolian, Both, T } from "./T";
 import { changeText, type Area } from "./types";
 
-type State = { s: "idle" | "loading" | "error" } | { s: "done"; text: string };
+type State = { s: "idle" | "loading" | "error" | "busy" } | { s: "done"; text: string };
 // The prompt (backend/explain.py) asks for three sentences in this order.
 const PARTS = ["exObserved", "exWhy", "exCheck"] as const;
 
@@ -26,6 +26,7 @@ export default function Explain({ id, area }: { id: string; area?: Area }) {
     setState({ s: "loading" });
     try {
       const r = await fetch(`/api/explain/${id}`, { method: "POST" });
+      if (r.status === 429) return setState({ s: "busy" });
       if (!r.ok) throw new Error(String(r.status));
       setState({ s: "done", text: (await r.json()).text });
     } catch {
@@ -54,8 +55,8 @@ export default function Explain({ id, area }: { id: string; area?: Area }) {
         <div className="skeleton" aria-label={t(lang, "writing")}><i /><i /><i /></div>
       ) : (
         <>
-          <button className="secondary" onClick={load}><T k={state.s === "error" ? "retry" : "getExplain"} /></button>
-          <p className="source"><T k={state.s === "error" ? "explainFailed" : "exWhat"} /></p>
+          <button className="secondary" onClick={load}><T k={state.s === "error" || state.s === "busy" ? "retry" : "getExplain"} /></button>
+          <p className="source"><T k={state.s === "error" ? "explainFailed" : state.s === "busy" ? "tooMany" : "exWhat"} /></p>
         </>
       )}
     </div>

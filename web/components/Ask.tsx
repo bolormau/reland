@@ -7,7 +7,7 @@ import { useLang } from "@/lib/prefs";
 import { AiInMongolian, Both, T } from "./T";
 
 type Reply = { answer: string; answered: boolean; sources: { id: string; title: string }[] };
-type Item = { id: number; q: string; reply: Reply | "error" | "unchecked" | null };
+type Item = { id: number; q: string; reply: Reply | "error" | "unchecked" | "busy" | null };
 const link = (id: string) => (id.startsWith("omn-") ? `/areas/${id}` : id === "summary" || id === "order" ? "/areas" : "/method");
 
 export default function Ask({ prepared }: { prepared: string[] }) {
@@ -33,7 +33,7 @@ export default function Ask({ prepared }: { prepared: string[] }) {
     setText("");
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
-      done(r.ok ? await r.json() : r.status === 502 ? "unchecked" : "error");
+      done(r.ok ? await r.json() : r.status === 502 ? "unchecked" : r.status === 429 ? "busy" : "error");
     } catch {
       done("error");
     }
@@ -70,9 +70,9 @@ export default function Ask({ prepared }: { prepared: string[] }) {
           <article className={`panel answer-card${i.reply === null ? " is-loading" : ""}`} key={i.id}>
             <p className="ask-q">{i.q}</p>
             {i.reply === null && <div className="skeleton" aria-label={t(lang, "askThinking")}><i /><i /><i /></div>}
-            {(i.reply === "error" || i.reply === "unchecked") && (
+            {(i.reply === "error" || i.reply === "unchecked" || i.reply === "busy") && (
               <div className="ask-fail">
-                <p><T k={i.reply === "error" ? "askError" : "askUnchecked"} /></p>
+                <p><T k={i.reply === "error" ? "askError" : i.reply === "busy" ? "tooMany" : "askUnchecked"} /></p>
                 <button className="secondary" disabled={busy} onClick={() => send(i.q)}><T k="askAgain" /></button>
               </div>
             )}
