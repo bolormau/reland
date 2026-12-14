@@ -200,8 +200,8 @@ const D = {
   explainFailed: { mn: "AI тайлбар одоогоор бэлэн биш байна.", en: "The AI explanation is not available right now." },
   aiExplain: { mn: "AI тайлбар", en: "AI explanation" },
   exWhat: {
-    mn: "AI энэ бүсийн хэмжилтийг уншиж, юу ажиглагдсан, яагаад нягтлах, газар дээр юуг шалгахыг 3 өгүүлбэрээр тайлбарлана.",
-    en: "The AI reads this area's measurements and explains in 3 sentences what was seen, why to check it, and what to look at on site.",
+    mn: "AI энэ бүсийн хэмжилтийг уншиж, юу ажиглагдсан, яагаад нягтлах, газар дээр юуг шалгахыг 3 хэсэгт хувааж тайлбарлана.",
+    en: "The AI reads this area's measurements and explains in 3 parts what was seen, why to check it, and what to look at on site.",
   },
   exObserved: { mn: "Юу ажиглагдсан", en: "What was seen" },
   exWhy: { mn: "Яагаад нягтлах", en: "Why check it" },
