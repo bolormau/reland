@@ -30,10 +30,26 @@ The worst site scored an F1 of 0.09. Logistic Regression (0.668) and XGBoost (0.
 2. The area is measured with a model trained **without** that area. A model that had seen it found more mine in 2019 than in other years and showed false decreases.
 3. The false-alarm share on the reference land is subtracted from the share outside the border.
 4. A change is shown only if its 90% bootstrap range excludes zero.
+5. Growth compares the model with itself (its 2019 result and its 2026 result), not the model with the 2019 border. Old
+   disturbance that the 2019 border missed is therefore already in the 2019 baseline. Example, Nariin Sukhait: the model
+   marks 37% of the land within 1 km outside the border as mine in 2019 and 56% in 2026; only the rise counts as growth.
+
+## Experiments that did not change the model
+| Date | Idea | Result | Decision |
+|---|---|---|---|
+| 12/14 | Add 2,300 undisturbed points near mines as extra "not mine" examples (`docs/experiments/hard_negatives.md`) | False alarms on reference land 12.6% → 10.4%, but mean site F1 0.675 → 0.666 and worst site 0.091 → 0.056 | Kept the current model (rule fixed in advance: highest mean site F1) |
+
+## Expert review (preliminary)
+A mining geotechnical engineer checked the names, 20 sample borders and 5 areas on 10 m images (`docs/expert/EXPERT_REVIEW.md`):
+3 names confirmed (Tavan Tolgoi, Oyu Tolgoi, Nariin Sukhait), 8 of 20 sampled borders clearly show a mine, the "unreliable"
+verdict for Tavan Tolgoi is right, and Oyu Tolgoi has the most false alarms on reddish soil and roads. Not yet checked on site
+or on high-resolution images.
 
 ## Known limits
 - No labels exist after about 2019, so results for 2023 and 2026 have not been checked against real borders.
 - The model finds only 41% of the mapped mine at Tavan Tolgoi, so no change is shown there.
-- Dark coal, bare rock and dry riverbeds may be confused with each other (to check).
+- Dark coal pit floors and grey dumps are often missed (expert review, Tavan Tolgoi); reddish soil and roads cause false alarms (Oyu Tolgoi).
+- Growth more than 1 km outside the 2019 border is not measured, so large expansions may be underestimated (expert review, area 04).
+- Two 2019 borders (areas 06 and 07) may be exploration sites, not mines.
 - "Possibly recovered" can also be levelled bare ground. It is a reason to visit, not proof.
 - The app's live prediction uses one model trained on all sites. It agrees with the measuring models on 94.4% of 31,050 results.
