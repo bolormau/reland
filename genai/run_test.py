@@ -1,6 +1,6 @@
 """Runs the 20 test questions against the live AI and writes the first score.
 
-Usage, from the repo root:  python genai/run_test.py <run name>
+Usage, from the repo root:  python genai/run_test.py <run name> [questions file, default genai/questions.json]
 Automatic score: the expected fact is in the answer, or the AI says it has no data. An answer that fails our own check counts as wrong.
 The three criteria that need a person (numbers right, only our data, formal Mongolian) are left empty in the table for the team.
 """
@@ -15,7 +15,8 @@ import ask  # noqa: E402
 
 areas = json.loads((ROOT / "data/mines.json").read_text(encoding="utf-8"))
 rows = []
-for q in json.loads((ROOT / "genai/questions.json").read_text(encoding="utf-8")):
+QUESTIONS = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "genai/questions.json"
+for q in json.loads(QUESTIONS.read_text(encoding="utf-8")):
     r, error = None, None
     for wait in (4, 20, 40):
         time.sleep(wait)
