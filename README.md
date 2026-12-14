@@ -42,10 +42,9 @@ We also show what does not work: the model is not reliable at 5 areas, including
 | Feature | What the inspector gets |
 |---|---|
 | **3D map and yearly replay** | A satellite image for each year from 2019 to 2025 |
-| **Before and after** | A slider on the map and on the start page: 2019 on the left, 2025 on the right |
 | **Change view** | Points that are newly disturbed, still disturbed, or possibly recovered (measured in 2019, 2023 and 2026) |
-| **Yearly trend** | Growth in km² per year with a 90% range, where every summer could be measured |
 | **Live model** | Click a point and the trained model calculates the probability of a mine |
+| **Before and after** | A slider on the map and on the start page: 2019 on the left, 2025 on the right |
 | **Inspection list** | Four clear groups and no hidden weights: expanded, needs a visual check, no clear change, too small |
 | **Inspection sheet** | One printable A4 page: 2019 and 2025 images with newly disturbed points in red, up to 3 GPS points to visit, a checklist for that area, conclusions and signatures |
 | **AI explanation** | What was seen, why to check it and what to check on site, next to the measurements the AI was given |
