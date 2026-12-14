@@ -10,7 +10,7 @@ import PrintButton from "@/components/PrintButton";
 import SheetDate from "@/components/SheetDate";
 import SiteImage from "@/components/SiteImage";
 import { getAreas, readData } from "@/components/data";
-import { changeText, coords, groupOf, km2, LAST, rank, title, YEAR } from "@/components/types";
+import { aimagName, changeText, coords, groupOf, km2, LAST, rank, title, YEAR } from "@/components/types";
 
 type Props = { params: Promise<{ id: string }> };
 type Geo = { features: { properties: { id: string }; geometry: { type: string; coordinates: number[][][] | number[][][][] } }[] };
@@ -59,7 +59,7 @@ export default async function AreaPage({ params }: Props) {
         <h1><T k="sheetH1" /></h1>
         <table className="sheet-info">
           <tbody>
-            <tr><th><T k="thArea" /></th><td><Both f={(l) => title(a, l)} /><ExpertTag id={a.id} /></td><th><T k="sheetAimag" /></th><td>{a.aimag}</td></tr>
+            <tr><th><T k="thArea" /></th><td><Both f={(l) => title(a, l)} /><ExpertTag id={a.id} /></td><th><T k="sheetAimag" /></th><td><Both f={(l) => aimagName(a, l)} /></td></tr>
             <tr><th><T k="sheetCoords" /></th><td>{coords(a)}</td><th><T k="sheetOrder" /></th><td>{rank(a)} (<T k={groupOf(a).name} />)</td></tr>
           </tbody>
         </table>

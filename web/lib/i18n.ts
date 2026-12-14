@@ -116,10 +116,10 @@ const D = {
     mn: "Нэрийг уул уурхайн геотехникийн инженер 2026-12-08-нд хиймэл дагуулын зургаар шалгаж баталсан.",
     en: "The name was checked on satellite images by a mining geotechnical engineer on 8 December 2026.",
   },
-  expertNote: { mn: "Шинжээчийн тэмдэглэл", en: "Expert note" },
+  expertNote: { mn: "Шинжээч", en: "Expert" },
   noteBorderGap: {
-    mn: "2019 онд хөндөгдсөн газрын нэг хэсэг Maus хилд ороогүй. Тиймээс «тэлэлт»-ийн зарим нь шинэ биш байж болзошгүй.",
-    en: "Part of the land disturbed by 2019 is missing from the Maus border, so some of the “growth” may not be new.",
+    mn: "2019 оны хөндөгдсөн газрын нэг хэсэг Maus-ийн хилд ороогүй. ReLand өсөлтийг загварын 2019 ба 2026 оны хэмжилтийг хооронд нь харьцуулж тооцдог тул тэр хэсэг 2019 оны суурь дүнд аль хэдийн орсон. Газар дээр нь хилийг шалгана уу.",
+    en: "Part of the land disturbed by 2019 is missing from the Maus border. ReLand measures growth by comparing the model's own 2019 and 2026 results, so that land is already in the 2019 baseline. Check the border on the ground.",
   },
   noteExploration: {
     mn: "Тод ил уурхай харагдахгүй, зөвхөн бүдэг тор хэлбэрийн ул мөр бий. 2019 оны хил нь хайгуулын талбай байж болзошгүй.",
@@ -315,8 +315,8 @@ const D = {
       `A mining geotechnical engineer checked the 2019 and 2025 Sentinel-2 images on 8 December 2026. Confirmed names: ${names}. ${yes} of ${all} sampled borders clearly show a mine.`,
   },
   expertLimit: {
-    mn: "Урьдчилсан үнэлгээ: газар дээр нь биш, 10 м-ийн зургаар хийсэн. Нарийн сухайтын «тэлэлт»-ийн нэг хэсэг нь 2019 оны хилд ороогүй хуучин хөндөлт байж болзошгүй. Бүс 06, 07-ийн хил нь хайгуулын талбай байж магадгүй.",
-    en: "Preliminary review: done on 10 m images, not on site. Part of the “growth” at Nariin Sukhait may be older disturbance missing from the 2019 border. The borders of Areas 06 and 07 may be exploration sites.",
+    mn: "Урьдчилсан үнэлгээ: газар дээр нь биш, 10 м-ийн зургаар хийсэн. Нарийн сухайтад 2019 оны хөндөгдсөн газрын нэг хэсэг Maus-ийн хилд ороогүй ч загварын 2019 оны суурь дүнд орсон тул тэлэлтэд нөлөөлөхгүй. Бүс 06, 07-ийн хил нь хайгуулын талбай байж магадгүй.",
+    en: "Preliminary review: done on 10 m images, not on site. At Nariin Sukhait, part of the land disturbed by 2019 is missing from the Maus border, but it is already in the model's 2019 baseline, so it does not count as growth. The borders of Areas 06 and 07 may be exploration sites.",
   },
   limitsTitle: { mn: "Хязгаарлалт", en: "Limitations" },
   lim1: { mn: "2019 оноос хойших бодит хилийн өгөгдөл байхгүй. Тиймээс бүх өөрчлөлт урьдчилсан.", en: "There is no ground-truth border data after 2019, so every change is preliminary." },

@@ -29,6 +29,9 @@ export const km2 = (v: number) => v.toLocaleString("en-US", { minimumFractionDig
 /** Unnamed areas get a neutral label. We never guess a name. English names come from the expert review. */
 export const title = (a: Area, lang: Lang = "mn") =>
   lang === "en" ? CONFIRMED[a.id] ?? t("en", "areaName", a.id.slice(-2)) : a.name ?? t("mn", "areaName", a.id.slice(-2));
+/** Province names come from the data in Mongolian. */
+const AIMAG_EN: Record<string, string> = { "Өмнөговь": "Ömnögovi" };
+export const aimagName = (a: Area, lang: Lang) => (lang === "en" ? AIMAG_EN[a.aimag] ?? a.aimag : a.aimag);
 export const coords = (a: Area) => `${a.lat.toFixed(3)}° N, ${a.lon.toFixed(3)}° E`;
 export const rank = (a: Area) => a.priority_rank ?? a.rank_2019_area;
 export const byRank = (areas: Area[]) => [...areas].sort((a, b) => rank(a) - rank(b));
