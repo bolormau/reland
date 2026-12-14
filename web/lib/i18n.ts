@@ -118,15 +118,6 @@ const D = {
   seeChange: { mn: "Өөрчлөлтийг жил жилээр харах", en: "View the change year by year" },
   sheet: { mn: "Шалгалтын хуудас", en: "Inspection sheet" },
   expertNote: { mn: "Шинжээч", en: "Expert" },
-  noteBorderGap: {
-    mn: "2019 оны хөндөгдсөн газрын нэг хэсэг Maus-ийн хилд ороогүй. ReLand өсөлтийг загварын 2019 ба 2026 оны хэмжилтийг хооронд нь харьцуулж тооцдог тул тэр хэсэг 2019 оны суурь дүнд аль хэдийн орсон. Газар дээр нь хилийг шалгана уу.",
-    en: "Part of the land disturbed by 2019 is missing from the Maus border. ReLand measures growth by comparing the model's own 2019 and 2026 results, so that land is already in the 2019 baseline. Check the border on the ground.",
-  },
-  noteExploration: {
-    mn: "Тод ил уурхай харагдахгүй, зөвхөн бүдэг тор хэлбэрийн ул мөр бий. 2019 оны хил нь хайгуулын талбай байж болзошгүй.",
-    en: "No clear pit is visible, only a faint grid pattern. The 2019 border may mark an exploration site.",
-  },
-
   // Groups
   g_growth: { mn: "Тэлсэн", en: "Grew" },
   g_growth_why: { mn: "Тэлэлт нь тодорхой хэмжигдсэн тул эхэлж шалгах шаардлагатай.", en: "Clear growth was measured, so check these first." },
@@ -231,6 +222,9 @@ const D = {
   askSend: { mn: "Асуух", en: "Ask" },
   askThinking: { mn: "Эх сурвалжаас хайж байна…", en: "Searching the sources…" },
   askError: { mn: "AI одоогоор хариулах боломжгүй байна. Дахин оролдоно уу.", en: "The AI cannot answer right now. Please try again." },
+  heldNumbers: { mn: "Хариултад эх сурвалжид байхгүй тоо орсон тул харуулаагүй.", en: "Held back: the answer had numbers not in our data." },
+  heldSources: { mn: "Хариултын эх сурвалж буруу байсан тул харуулаагүй.", en: "Held back: the answer cited the wrong sources." },
+  heldEmpty: { mn: "Хариулт хоосон ирсэн. Дахин оролдоно уу.", en: "The answer came back empty. Please try again." },
   askUnchecked: { mn: "Хариулт шалгалтад тэнцээгүй тул харуулахгүй байна. Асуултаа өөрөөр томъёолж үзнэ үү.", en: "The answer did not pass our checks, so it is not shown. Try asking another way." },
   askCan: { mn: "Асууж болох зүйл", en: "What you can ask" },
   askCanText: {

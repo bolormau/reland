@@ -1,13 +1,20 @@
 "use client";
 import { useState } from "react";
-import { t, type Lang } from "@/lib/i18n";
+import { failKey } from "@/lib/api";
+import { t, type Key, type Lang } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import { AiInMongolian, Both, T } from "./T";
 import { changeText, type Area } from "./types";
 
-type State = { s: "idle" | "loading" | "error" | "busy" } | { s: "done"; text: string };
-// The prompt (backend/explain.py) asks for three sentences in this order.
-const PARTS = ["exObserved", "exWhy", "exCheck"] as const;
+type Parts = { observed: string; why: string; check: string };
+type State = { s: "idle" | "loading" } | { s: "failed"; key: Key } | { s: "done"; text: string; parts?: Parts };
+// The API returns the three parts (backend/explain.py); older APIs return only the text, which is split into sentences.
+const LABELS = ["exObserved", "exWhy", "exCheck"] as const;
+function partsOf(s: { text: string; parts?: Parts }): string[] | null {
+  if (s.parts && s.parts.observed && s.parts.why && s.parts.check) return [s.parts.observed, s.parts.why, s.parts.check];
+  const p = s.text.split(/(?<=[.!?])\s+(?=\S)/).filter(Boolean);
+  return p.length === LABELS.length ? p : null;
+}
 
 /** The measured values the AI was given, so a reader can check its numbers against them. */
 function facts(a: Area): ((l: Lang) => string)[] {
@@ -26,21 +33,21 @@ export default function Explain({ id, area }: { id: string; area?: Area }) {
     setState({ s: "loading" });
     try {
       const r = await fetch(`/api/explain/${id}`, { method: "POST" });
-      if (r.status === 429) return setState({ s: "busy" });
-      if (!r.ok) throw new Error(String(r.status));
-      setState({ s: "done", text: (await r.json()).text });
+      if (!r.ok) return setState({ s: "failed", key: await failKey(r, "explainFailed", "explainFailed") });
+      const b = await r.json();
+      setState({ s: "done", text: b.text, parts: b.parts ?? undefined });
     } catch {
-      setState({ s: "error" });
+      setState({ s: "failed", key: "explainFailed" });
     }
   }
-  const parts = state.s === "done" ? state.text.split(/(?<=[.!?])\s+(?=\S)/).filter(Boolean) : [];
+  const parts = state.s === "done" ? partsOf(state) : null;
   return (
     <div className="explain" aria-live="polite">
       {state.s === "done" ? (
         <>
-          {parts.length === PARTS.length ? (
+          {parts ? (
             <ol className="ex-parts">
-              {parts.map((p, i) => <li key={i}><b><T k={PARTS[i]} /></b><p lang="mn">{p}</p></li>)}
+              {parts.map((p, i) => <li key={i}><b><T k={LABELS[i]} /></b><p lang="mn">{p}</p></li>)}
             </ol>
           ) : <p lang="mn">{state.text}</p>}
           {area && (
@@ -55,8 +62,8 @@ export default function Explain({ id, area }: { id: string; area?: Area }) {
         <div className="skeleton" aria-label={t(lang, "writing")}><i /><i /><i /></div>
       ) : (
         <>
-          <button className="secondary" onClick={load}><T k={state.s === "error" || state.s === "busy" ? "retry" : "getExplain"} /></button>
-          <p className="source"><T k={state.s === "error" ? "explainFailed" : state.s === "busy" ? "tooMany" : "exWhat"} /></p>
+          <button className="secondary" onClick={load}><T k={state.s === "failed" ? "retry" : "getExplain"} /></button>
+          <p className="source"><T k={state.s === "failed" ? state.key : "exWhat"} /></p>
         </>
       )}
     </div>

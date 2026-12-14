@@ -2,12 +2,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { TOPICS } from "@/lib/ask-questions";
-import { t } from "@/lib/i18n";
+import { failKey } from "@/lib/api";
+import { t, type Key } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import { AiInMongolian, Both, T } from "./T";
 
 type Reply = { answer: string; answered: boolean; sources: { id: string; title: string }[]; notice?: string };
-type Item = { id: number; q: string; reply: Reply | "error" | "unchecked" | "busy" | null };
+type Item = { id: number; q: string; reply: Reply | { fail: Key } | null };
+const isReply = (r: Item["reply"]): r is Reply => !!r && "answer" in r;
 const link = (id: string) => (id.startsWith("omn-") ? `/areas/${id}` : id === "summary" || id === "order" ? "/areas" : "/method");
 
 export default function Ask({ prepared }: { prepared: string[] }) {
@@ -33,13 +35,13 @@ export default function Ask({ prepared }: { prepared: string[] }) {
     setText("");
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
-      done(r.ok ? await r.json() : r.status === 502 ? "unchecked" : r.status === 429 ? "busy" : "error");
+      done(r.ok ? await r.json() : { fail: await failKey(r, "askUnchecked", "askError") });
     } catch {
-      done("error");
+      done({ fail: "askError" });
     }
   }
   const copy = (i: Item) => {
-    if (!i.reply || typeof i.reply !== "object") return;
+    if (!isReply(i.reply)) return;
     navigator.clipboard?.writeText(`${i.q}\n\n${i.reply.answer}\n\n${i.reply.sources.map((s) => s.title).join(", ")}`);
     setCopied(i.id);
     setTimeout(() => setCopied(null), 1500);
@@ -71,13 +73,13 @@ export default function Ask({ prepared }: { prepared: string[] }) {
           <article className={`panel answer-card${i.reply === null ? " is-loading" : ""}`} key={i.id}>
             <p className="ask-q">{i.q}</p>
             {i.reply === null && <div className="skeleton" aria-label={t(lang, "askThinking")}><i /><i /><i /></div>}
-            {(i.reply === "error" || i.reply === "unchecked" || i.reply === "busy") && (
+            {i.reply && "fail" in i.reply && (
               <div className="ask-fail">
-                <p><T k={i.reply === "error" ? "askError" : i.reply === "busy" ? "tooMany" : "askUnchecked"} /></p>
+                <p><T k={i.reply.fail} /></p>
                 <button className="secondary" disabled={busy} onClick={() => send(i.q)}><T k="askAgain" /></button>
               </div>
             )}
-            {i.reply && typeof i.reply === "object" && (
+            {isReply(i.reply) && (
               <>
                 {!i.reply.answered && <p className="tag warn"><T k="askNoAnswer" /></p>}
                 <p className="answer" lang="mn">{i.reply.answer}</p>
