@@ -21,25 +21,19 @@ const D = {
   // Landing page
   brandLine: { mn: "Өмнөговийн уурхайн хяналт", en: "Mine monitoring in Ömnögovi" },
   heroTitle: { mn: "Өмнөговийн уурхай хаана тэлж байна вэ?", en: "Where are the mines in Ömnögovi growing?" },
-  heroLead: {
-    mn: "ReLand хиймэл дагуулын зураг, AI ашиглан уурхайн тэлэлтийг илрүүлж, байгаль орчны байцаагчид хаанаас эхэлж шалгахыг санал болгоно.",
-    en: "ReLand uses satellite images and AI to detect where mines have grown, and suggests where environmental inspectors should start checking.",
-  },
+  heroLead: { mn: "ReLand хиймэл дагуулын зураг, хиймэл оюуныг ашиглан уурхайн тэлэлтийг илрүүлж, байгаль орчны байцаагч шалгалтаа хаанаас эхлэхийг санал болгодог.", en: "ReLand uses satellite images and AI to find where mines have grown, and suggests where environmental inspectors should start." },
   openMap: { mn: "Газрын зураг нээх", en: "Open map" },
   problemTitle: { mn: "Асуудал", en: "The problem" },
-  problemText: {
-    mn: "Өмнөговийн уурхайнууд том, бие биеэсээ хол тул бүгдийг нь жил бүр газар дээр нь шалгахад хэцүү. Уурхайн хилийн нээлттэй өгөгдөл 2019 оных бөгөөд түүнээс хойш хаана тэлснийг харуулдаггүй.",
-    en: "The mines in Ömnögovi are large and far apart, so checking each one on the ground every year is hard. The open map of mine borders is from 2019, so it does not show where mines have grown since.",
-  },
+  problemText: { mn: "Өмнөговийн уурхайнууд өргөн уудам нутагт тархсан тул бүгдийг жил бүр газар дээр нь очиж шалгах боломжгүй. Уурхайн хилийн нээлттэй мэдээлэл 2019 оных тул түүнээс хойш хаана тэлснийг харуулдаггүй.", en: "Ömnögovi's mines are spread over a vast area, so inspectors cannot visit every one each year. The open map of mine borders dates from 2019, so it does not show where mines have grown since." },
   doesTitle: { mn: "ReLand юу хийдэг вэ?", en: "What ReLand does" },
   step1Title: { mn: "Хиймэл дагуул", en: "Satellite" },
-  step1Text: { mn: "Sentinel-2 уурхай бүрийг жил бүр дээрээс нь харна.", en: "Sentinel-2 images every mine from above, every year." },
+  step1Text: { mn: "Sentinel-2 хиймэл дагуул уурхай бүрийг жил бүр зурагладаг.", en: "The Sentinel-2 satellite photographs every mine every year." },
   step2Title: { mn: "AI", en: "AI" },
-  step2Text: { mn: "Сургасан загвар уурхайн газрыг таньж, тэлэлтийг тооцно.", en: "A trained model recognises mine land and estimates how much it grew." },
+  step2Text: { mn: "Сургасан загвар уурхайн газрыг бусдаас ялгаж, хэр тэлснийг тооцоолно.", en: "A trained model separates mine land from other land and estimates how much it grew." },
   step3Title: { mn: "Байцаагч", en: "Inspector" },
-  step3Text: { mn: "Жагсаалтын эхнээс газар дээр нь очиж шалгана.", en: "Inspectors start at the top of the list and check on the ground." },
+  step3Text: { mn: "Байцаагч жагсаалтын эхнээс нь газар дээр очиж шалгана.", en: "Inspectors work down the list and check each site on the ground." },
   resultsTitle: { mn: "Гол үр дүн", en: "Key results" },
-  resultGrowth: { mn: "бүсэд тодорхой тэлэлт илэрсэн", en: "areas show clear growth" },
+  resultGrowth: { mn: "бүсэд тэлэлт тодорхой илэрсэн", en: "areas show clear growth" },
   resultGrowthTop: {
     mn: (name: string, v: string, lo: string, hi: string) => `Хамгийн их нь ${name}: +${v} км² (90%-ийн хязгаар ${lo}–${hi}).`,
     en: (name: string, v: string, lo: string, hi: string) => `The largest is ${name}: +${v} km² (90% range ${lo}–${hi}).`,
@@ -51,33 +45,31 @@ const D = {
     en: (n: number) => `Tested on ${n} areas the model never saw in training.`,
   },
   resultModelCaveat: {
-    mn: (worst: string, n: number) => `Хамгийн муу бүсийн оноо ${worst}: загвар бүх газарт адил сайн ажилладаггүй. Тиймээс ${n} бүсийг нүдээр шалгана.`,
-    en: (worst: string, n: number) => `The worst area scores ${worst}: the model does not work equally well everywhere, so ${n} areas must be checked by eye.`,
+    mn: (worst: string, n: number) => `Хамгийн сул бүсийн оноо ${worst}, өөрөөр хэлбэл загвар бүх газарт адил сайн ажилладаггүй. Тиймээс ${n} бүсийг зургаар нь нүдээр шалгана.`,
+    en: (worst: string, n: number) => `The weakest area scores ${worst}: the model does not work equally well everywhere, so ${n} areas are checked by eye.`,
   },
-  resultExpert: { mn: "уурхайн нэрийг уул уурхайн инженер баталсан", en: "mine names confirmed by a mining engineer" },
+  resultExpert: { mn: "уурхайн нэрийг салбарын мэргэжилтэн шалгасан", en: "mine names checked by a mining specialist" },
   resultExpertText: {
-    mn: (yes: number, all: number) => `Түүвэрлэсэн ${all} хилийн ${yes}-д нь уурхай тод харагдсан.`,
+    mn: (yes: number, all: number) => `Түүвэрлэсэн ${all} хилээс ${yes}-д нь уурхай тод харагдсан.`,
     en: (yes: number, all: number) => `${yes} of ${all} sampled borders clearly show a mine.`,
   },
-  resultExpertCaveat: {
-    mn: "Урьдчилсан: 10 м-ийн хиймэл дагуулын зургаар шалгасан, газар дээр нь биш. Зарим жижиг хил энэ зурагт харагдахгүй.",
-    en: "Preliminary: checked on 10 m satellite images, not on site. Some small borders are too small to see on them.",
-  },
+  resultExpertCaveat: { mn: "Урьдчилсан үнэлгээ: газар дээр биш, 10 м-ийн нягтралтай зургаар шалгасан. Зарим жижиг хил энэ зурагт ялгарахгүй.", en: "Preliminary: checked on 10 m satellite images, not on site. Some small borders are too small to see on them." },
   pairCaption: {
-    mn: (name: string) => `${name}, 2019 ба 2025. Цагаан шугам: 2019 оны хил.`,
-    en: (name: string) => `${name}, 2019 and 2025. White line: the 2019 border.`,
+    mn: (name: string, n: number) => `${name}, 2019 ба 2025. Цагаан шугам: 2019 оны хил. Улаан цэг (${n}): хилээс гадна шинээр хөндөгдсөн гэж AI үзсэн газар. Шугамыг чирж харьцуулна уу.`,
+    en: (name: string, n: number) => `${name}, 2019 and 2025. White line: the 2019 border. Red dots (${n}): land outside the border the AI marks as newly disturbed. Drag the handle to compare.`,
   },
-  landingFoot: {
-    mn: "Жагсаалт нь хаанаас эхлэхийг санал болгоно. Зөрчил гарсан гэсэн дүгнэлт биш. Эцсийн шийдвэрийг байцаагч гаргана.",
-    en: "The list suggests where to start. It is not a finding of a violation. The inspector makes the final decision.",
+  newLandKey: {
+    mn: (n: number) => `Улаан цэг (${n}): 2019 оны хилээс гадна, 2023 ба 2026 онд хоёуланд нь шинээр хөндөгдсөн гэж AI үзсэн газар.`,
+    en: (n: number) => `Red dots (${n}): land outside the 2019 border that the AI marks as newly disturbed in both 2023 and 2026.`,
   },
-
+  compareAria: { mn: "2019 ба 2025 оны зургийг харьцуулах", en: "Compare the 2019 and 2025 images" },
+  landingFoot: { mn: "Жагсаалт нь зөвхөн хаанаас эхлэхийг санал болгодог бөгөөд зөрчил илэрсэн гэсэн дүгнэлт биш. Эцсийн шийдвэрийг байцаагч гаргана.", en: "The list only suggests where to start; it is not a finding of a violation. The inspector makes the final decision." },
   // Map page
   listLabel: { mn: "Уурхайн бүсийн жагсаалт", en: "List of mine areas" },
   listTitle: { mn: "Хаана түрүүлж шалгах вэ?", en: "Where to inspect first?" },
   closeList: { mn: "Жагсаалтыг хаах", en: "Close the list" },
   search: { mn: "Бүс хайх", en: "Search areas" },
-  empty: { mn: "Ийм нэртэй бүс алга.", en: "No area with this name." },
+  empty: { mn: "Ийм нэртэй бүс олдсонгүй.", en: "No area matches this name." },
   about: { mn: "ReLand гэж юу вэ?", en: "What is ReLand?" },
   openList: { mn: "Жагсаалт", en: "List" },
   close: { mn: "Хаах", en: "Close" },
@@ -90,19 +82,21 @@ const D = {
   north: { mn: "Хойд зүг рүү эргүүлэх", en: "Turn to face north" },
   home: { mn: "Өмнөговийг бүтнээр харах", en: "Show all of Ömnögovi" },
   mapLoading: { mn: "Газрын зургийг ачаалж байна", en: "Loading the map" },
-  mapFailed: { mn: "Газрын зураг ачаалсангүй. Хуудсаа дахин ачаална уу.", en: "The map did not load. Please reload the page." },
-
+  mapFailed: { mn: "Газрын зураг ачааллагдсангүй. Хуудсаа дахин ачаалж үзнэ үү.", en: "The map did not load. Please reload the page." },
   // Area card
   grew: { mn: "тэлсэн", en: "grew" },
   shrank: { mn: "багассан", en: "shrank" },
   inYears: { mn: (a: string, b: string, verb: string) => `${a}–${b} онд ${verb}`, en: (a: string, b: string, verb: string) => `${verb} in ${a}–${b}` },
-  unconfirmed: { mn: "Батлаагүй", en: "Not confirmed" },
-  unconfirmedTip: { mn: "Хиймэл дагуулын зургаас тооцсон. Газар дээр нь батлаагүй.", en: "Estimated from satellite images. Not confirmed on the ground." },
+  unconfirmed: { mn: "Газар дээр шалгаагүй", en: "Not checked on site" },
+  unconfirmedTip: { mn: "Хиймэл дагуулын зургаас тооцсон дүн. Газар дээр нь хараахан шалгаагүй.", en: "Estimated from satellite images. Not yet checked on the ground." },
   areaIn: { mn: (y: string) => `${y} оны талбай`, en: (y: string) => `Area in ${y}` },
-  rankNo: { mn: (n: number) => `Дугаар ${n}.`, en: (n: number) => `No. ${n}.` },
+  rankNo: {
+    mn: (n: number) => `Шалгах дараалал: ${n}.`,
+    en: (n: number) => `Inspection order: ${n}.`,
+  },
   foundOnly: {
-    mn: (p: number) => ` 2019 оны уурхайн ${p}%-ийг л таньсан.`,
-    en: (p: number) => ` It recognised only ${p}% of the 2019 mine.`,
+    mn: (p: number) => ` Загвар 2019 оны уурхайн дөнгөж ${p}%-ийг таньсан.`,
+    en: (p: number) => ` The model recognised only ${p}% of the 2019 mine.`,
   },
   trendTitle: { mn: "Уурхайн талбай", en: "Mine area" },
   trendNote: { mn: "км², 90%-ийн хязгаартай", en: "km², with 90% range" },
@@ -111,11 +105,6 @@ const D = {
   seePhotos: { mn: "2019–2025 оны зургийг харах", en: "View the 2019–2025 images" },
   seeChange: { mn: "Өөрчлөлтийг жил жилээр харах", en: "View the change year by year" },
   sheet: { mn: "Шалгалтын хуудас", en: "Inspection sheet" },
-  expertConfirmed: { mn: "Шинжээч баталсан", en: "Expert-confirmed" },
-  expertTip: {
-    mn: "Нэрийг уул уурхайн геотехникийн инженер 2026-12-08-нд хиймэл дагуулын зургаар шалгаж баталсан.",
-    en: "The name was checked on satellite images by a mining geotechnical engineer on 8 December 2026.",
-  },
   expertNote: { mn: "Шинжээч", en: "Expert" },
   noteBorderGap: {
     mn: "2019 оны хөндөгдсөн газрын нэг хэсэг Maus-ийн хилд ороогүй. ReLand өсөлтийг загварын 2019 ба 2026 оны хэмжилтийг хооронд нь харьцуулж тооцдог тул тэр хэсэг 2019 оны суурь дүнд аль хэдийн орсон. Газар дээр нь хилийг шалгана уу.",
@@ -134,16 +123,13 @@ const D = {
   g_decline_why: { mn: "Талбай нь тодорхой багассан.", en: "The area clearly shrank." },
   g_decline_col: { mn: "өөрчлөлт, км²", en: "change, km²" },
   g_unreliable: { mn: "Нүдээр шалгах", en: "Check by eye" },
-  g_unreliable_why: {
-    mn: "AI энд уурхайг сайн таниагүй тул хүн зургаар болон газар дээр нь шалгах шаардлагатай.",
-    en: "The AI did not recognise the mine well here, so a person must check the images and the site.",
-  },
+  g_unreliable_why: { mn: "AI энэ бүсэд уурхайг сайн таньж чадаагүй тул зургийг нь болон газар дээр нь хүн шалгана.", en: "The AI did not recognise the mine well here, so a person checks the images and the site." },
   g_unreliable_col: { mn: "2019 он, км²", en: "2019, km²" },
   g_unclear: { mn: "Тодорхой өөрчлөлтгүй", en: "No clear change" },
-  g_unclear_why: { mn: "Хэмжсэн, гэхдээ алдааны хязгаараас давсан өөрчлөлт илрээгүй.", en: "Measured, but no change larger than the error range was found." },
+  g_unclear_why: { mn: "Хэмжсэн боловч алдааны хязгаараас давсан өөрчлөлт илрээгүй.", en: "Measured, but no change larger than the error range was found." },
   g_unclear_col: { mn: "2019 он, км²", en: "2019, km²" },
   g_too_small: { mn: "Хэт жижиг", en: "Too small" },
-  g_too_small_why: { mn: "0.5 км²-ээс жижиг тул өөрчлөлтийг найдвартай хэмжих боломжгүй.", en: "Smaller than 0.5 km², so the change cannot be measured reliably." },
+  g_too_small_why: { mn: "0.5 км²-ээс бага тул өөрчлөлтийг найдвартай хэмжих боломжгүй.", en: "Smaller than 0.5 km², so the change cannot be measured reliably." },
   g_too_small_col: { mn: "2019 он, км²", en: "2019, km²" },
 
   // Change texts
@@ -163,16 +149,16 @@ const D = {
   },
   view: { mn: "Харагдац", en: "View" },
   vPhoto: { mn: "Зураг", en: "Image" },
-  vAi: { mn: "AI харах", en: "AI view" },
+  vAi: { mn: "AI илрүүлэлт", en: "AI detection" },
   vChange: { mn: "Өөрчлөлт", en: "Change" },
   playYears: { mn: "Жил жилээр тоглуулах", en: "Play year by year" },
   year: { mn: "Он", en: "Year" },
   sharpest: { mn: "Тод зураг", en: "Sharpest" },
   sharpestShort: { mn: "Тод", en: "Best" },
   border2019: { mn: "2019 оны хил", en: "2019 border" },
-  aiMine: { mn: "AI: уурхай", en: "AI: mine" },
-  aiNotMine: { mn: "AI: уурхай биш", en: "AI: not mine" },
-  tapPoint: { mn: "Цэг дээр дарж үзээрэй", en: "Tap a point for details" },
+  aiMine: { mn: "Уурхай гэж үзсэн", en: "Mine (AI)" },
+  aiNotMine: { mn: "Уурхай биш гэж үзсэн", en: "Not mine (AI)" },
+  tapPoint: { mn: "Цэг дээр дарж дэлгэрэнгүйг харна уу", en: "Tap a point for details" },
   kStay: { mn: "Хөндөгдсөн хэвээр", en: "Still disturbed" },
   kNew: { mn: "Шинээр хөндөгдсөн", en: "Newly disturbed" },
   kBack: { mn: "Сэргэсэн байж болзошгүй", en: "Possibly restored" },
@@ -181,67 +167,81 @@ const D = {
   photoDate: { mn: (d: string) => `Зураг: ${d}`, en: (d: string) => `Image: ${d}` },
 
   // Point card
-  probMine: { mn: (y: number) => `Уурхай байх магадлал, ${y}`, en: (y: number) => `Probability of mine, ${y}` },
-  noServer: { mn: "Загварын серверт холбогдсонгүй.", en: "Could not reach the model server." },
+  probMine: {
+    mn: (y: number) => `${y} онд уурхай байх магадлал`,
+    en: (y: number) => `Chance this is mine land, ${y}`,
+  },
+  noServer: { mn: "Загварын сервер одоогоор холбогдохгүй байна. Урьдчилан тооцсон дүнг харуулав.", en: "The model server is not reachable right now. Showing the stored value." },
   whereIn: { mn: "2019 оны хил дотор", en: "Inside the 2019 border" },
   whereOut: { mn: "Хилээс гадна, 1 км дотор", en: "Outside the border, within 1 km" },
   whereRef: { mn: "Уурхайгаас хол, жишиг газар", en: "Far from mines, reference land" },
   unseenModel: {
-    mn: (p: number) => `Энэ бүсийг огт үзээгүй загвар ${p}% гэж өгсөн. Цэг үүнийг харуулж байна.`,
-    en: (p: number) => `A model that never saw this area gave ${p}%. The point shows that value.`,
+    mn: (p: number) => `Энэ бүсийг сургалтдаа үзээгүй загварын дүн ${p}%. Цэгийн өнгө үүнийг харуулна.`,
+    en: (p: number) => `A model that never saw this area gave ${p}%. The point's colour shows that value.`,
   },
-
   // Land change
   landBackQ: { mn: "Газар сэргэсэн үү?", en: "Has the land recovered?" },
   landIn: { mn: "2019 оны хил дотор", en: "inside the 2019 border" },
   landNewQ: { mn: "Шинэ газар хөндсөн үү?", en: "Was new land disturbed?" },
   landOut: { mn: "хилийн гадна 1 км", en: "1 km outside the border" },
-  landNone: { mn: "2023, 2026 онд хоёуланд нь шинэ гэж гарсан цэг алга.", en: "No point was new in both 2023 and 2026." },
+  landNone: { mn: "2023, 2026 оны аль алинд нь шинэ гэж гарсан цэг алга.", en: "No point was new in both 2023 and 2026." },
   landRef: {
-    mn: (r: string, more: boolean) => `Хэн ч хөндөөгүй газарт AI ${r}-ийг шинэ гэж андуурсан. Энд гарсан хувь ${more ? "үүнээс их" : "үүнтэй ойролцоо тул найдвартай биш"}.`,
-    en: (r: string, more: boolean) => `On untouched land the AI wrongly marked ${r} as new. The share here is ${more ? "higher than that" : "close to that, so it is not reliable"}.`,
+    mn: (r: string, more: boolean) => `Харьцуулбал: уурхайгаас хол, хөндөөгүй газрын ${r}-ийг AI андуурч «шинэ» гэж үзсэн. Энэ бүсийн хувь ${more ? "үүнээс илт их тул тэлэлт бодит байх магадлалтай" : "үүнтэй ойролцоо тул хуурамч дохио байж болзошгүй"}.`,
+    en: (r: string, more: boolean) => `For comparison: on untouched land far from mines, the AI wrongly marks ${r} as new. The share here is ${more ? "clearly higher, so the growth is likely real" : "close to that, so it may be a false alarm"}.`,
   },
-
   // AI explanation
-  aiWrote: {
-    mn: "AI бичсэн. Текст дэх тоо бүрийг хэмжилтийн өгөгдөлтэй автоматаар тулгасан.",
-    en: "Written by AI. Every number in the text was checked automatically against the measurements.",
-  },
+  aiWrote: { mn: "AI бичсэн. Тоо бүрийг хэмжилтийн өгөгдөлтэй автоматаар тулгаж шалгасан.", en: "Written by AI. Every number was checked automatically against the measurements." },
   writing: { mn: "Бичиж байна…", en: "Writing…" },
   retry: { mn: "Дахин оролдох", en: "Try again" },
   getExplain: { mn: "AI тайлбар авах", en: "Get an AI explanation" },
   explainFailed: { mn: "AI тайлбар одоогоор бэлэн биш байна.", en: "The AI explanation is not available right now." },
   aiExplain: { mn: "AI тайлбар", en: "AI explanation" },
+  exWhat: {
+    mn: "AI энэ бүсийн хэмжилтийг уншиж, юу ажиглагдсан, яагаад нягтлах, газар дээр юуг шалгахыг 3 өгүүлбэрээр тайлбарлана.",
+    en: "The AI reads this area's measurements and explains in 3 sentences what was seen, why to check it, and what to look at on site.",
+  },
+  exObserved: { mn: "Юу ажиглагдсан", en: "What was seen" },
+  exWhy: { mn: "Яагаад нягтлах", en: "Why check it" },
+  exCheck: { mn: "Газар дээр юуг шалгах", en: "What to check on site" },
+  exFacts: { mn: "AI-д өгсөн хэмжилт", en: "Measurements given to the AI" },
+  exRange: { mn: (a: string, b: string) => `90%-ийн хязгаар ${a}–${b} км²`, en: (a: string, b: string) => `90% range ${a}–${b} km²` },
+  exNew: {
+    mn: (p: number, r: number) => `Хилээс гадна шинэ хөндөлт ${p}% (жишиг газарт ${r}%)`,
+    en: (p: number, r: number) => `New disturbance outside the border ${p}% (reference land ${r}%)`,
+  },
+  exStay: { mn: (p: number) => `Хил дотор хөндөгдсөн хэвээр ${p}%`, en: (p: number) => `Still disturbed inside the border ${p}%` },
 
   // Ask
   askTitle: { mn: "ReLand-аас асуух", en: "Ask ReLand" },
-  askLead: {
-    mn: "AI зөвхөн манай хэмжилт, арга зүйд үндэслэж хариулна. Хариулт нь байхгүй бол байхгүй гэж хэлнэ.",
-    en: "The AI answers only from our measurements and method. If the answer is not there, it says so.",
-  },
+  askLead: { mn: "AI зөвхөн ReLand-ийн хэмжилт, арга зүй, холбогдох хууль тогтоомжид үндэслэж хариулна. Тиймээс зарим асуултад хариулах боломжгүй.", en: "The AI answers only from ReLand's measurements, method and the related laws, so it cannot answer some questions." },
   askPlaceholder: { mn: "Асуултаа бичнэ үү", en: "Type your question" },
   askQuestion: { mn: "Асуулт", en: "Question" },
   askSend: { mn: "Асуух", en: "Ask" },
-  askThinking: { mn: "Өгөгдлөөс хайж байна…", en: "Searching the data…" },
+  askThinking: { mn: "Эх сурвалжаас хайж байна…", en: "Searching the sources…" },
   askError: { mn: "AI одоогоор хариулах боломжгүй байна. Дахин оролдоно уу.", en: "The AI cannot answer right now. Please try again." },
-  askUnchecked: {
-    mn: "Хариулт манай шалгалтад тэнцээгүй тул харуулсангүй. Асуултаа өөрөөр бичээд үзээрэй.",
-    en: "The answer did not pass our checks, so it is not shown. Try asking in another way.",
+  askUnchecked: { mn: "Хариулт шалгалтад тэнцээгүй тул харуулахгүй байна. Асуултаа өөрөөр томъёолж үзнэ үү.", en: "The answer did not pass our checks, so it is not shown. Try asking another way." },
+  askCan: { mn: "Асууж болох зүйл", en: "What you can ask" },
+  askCanText: {
+    mn: "23 бүсийн тэлэлт, шалгах дараалал, загварын нарийвчлал, хязгаарлалт, мөн нөхөн сэргээлтийн хууль, журам.",
+    en: "Growth and inspection order of the 23 areas, model accuracy and limits, and the laws and rules on restoration.",
   },
+  askCannot: { mn: "Хариулж чадахгүй зүйл", en: "What it cannot answer" },
+  askCannotText: {
+    mn: "Ирээдүйн таамаг, аль компани хууль зөрчсөн тухай дүгнэлт, ус, агаарын бохирдол, Өмнөговиос бусад аймаг.",
+    en: "Forecasts, judgements on which company broke the law, water or air pollution, and provinces other than Ömnögovi.",
+  },
+  askTry: { mn: "Жишээ асуултууд", en: "Example questions" },
+  askCopy: { mn: "Хуулах", en: "Copy" },
+  askCopied: { mn: "Хуулсан", en: "Copied" },
+  askAgain: { mn: "Дахин асуух", en: "Ask again" },
+  askNoAnswer: { mn: "Эх сурвалжид хариулт олдсонгүй", en: "No answer in the sources" },
   askSources: { mn: "Эх сурвалж", en: "Sources" },
   askChecked: { mn: "Шалгасан эх сурвалж", en: "Sources checked" },
   askMongolian: { mn: "", en: "The AI works best with questions in Mongolian; its answers are in Mongolian." },
-  askNote: {
-    mn: "Хариулт дахь тоо бүрийг эх сурвалжтай нь автоматаар тулгадаг. Гэхдээ AI алдаж болно, шийдвэр гаргахын өмнө эх сурвалжийг шалгаарай. Асуултыг Google Gemini боловсруулдаг тул хувийн мэдээлэл бүү бичээрэй.",
-    en: "Every number in an answer is checked automatically against its source. The AI can still make mistakes, so check the sources before you decide. Google Gemini processes the questions, so do not include personal information.",
-  },
-
+  askNote: { mn: "Хариултын тоо бүрийг эх сурвалжтай нь автоматаар тулгадаг. Гэсэн ч AI алдаа гаргаж болзошгүй тул шийдвэр гаргахаасаа өмнө эх сурвалжийг нягтална уу. Асуултыг Google Gemini боловсруулдаг тул хувийн мэдээлэл бүү оруулаарай.", en: "Every number in an answer is checked automatically against its source. The AI can still make mistakes, so check the sources before you decide. Google Gemini processes the questions, so do not include personal information." },
   // Areas page
   areasTitle: { mn: (n: number) => `Уурхайн ${n} бүс`, en: (n: number) => `${n} mine areas` },
-  areasLead: {
-    mn: "Шалгах дарааллаар нь бүлэглэсэн. Бие биеэсээ 2 км орчмын дотор байрлах талбайг нэг бүс гэж үзсэн.",
-    en: "Grouped in inspection order. Mine sites within about 2 km of each other count as one area.",
-  },
+  areasLead: { mn: "Шалгах дарааллаар нь бүлэглэв. Хоорондоо 2 км орчим зайтай уурхайн талбайнуудыг нэг бүс гэж тооцсон.", en: "Grouped in inspection order. Mine sites within about 2 km of each other count as one area." },
   thNo: { mn: "№", en: "No." },
   thArea: { mn: "Бүс", en: "Area" },
   thArea2019: { mn: (y: string) => `${y} оны талбай, км²`, en: (y: string) => `Area in ${y}, km²` },
@@ -255,27 +255,18 @@ const D = {
 
   // Method page
   methodTitle: { mn: "Арга зүй ба үр дүн", en: "Method and results" },
-  methodLead: { mn: "ReLand хэрхэн ажилладаг, хэр зөв хэмждэг, юуг хийж чаддаггүй вэ.", en: "How ReLand works, how accurate it is, and what it cannot do." },
+  methodLead: { mn: "ReLand хэрхэн ажилладаг, хэр нарийвчлалтай, юуг хийж чадахгүй вэ.", en: "How ReLand works, how accurate it is, and what it cannot do." },
   mStep1: { mn: "Зураг", en: "Images" },
   mStep1Text: {
     mn: "Sentinel-2 хиймэл дагуулын 6–9-р сарын үүлгүй зургуудыг нэгтгэнэ. Нэг цэг нь 10 × 10 м.",
     en: "Cloud-free Sentinel-2 images from June to September are combined. One pixel is 10 × 10 m.",
   },
   mStep2: { mn: "Сургалт", en: "Training" },
-  mStep2Text: {
-    mn: "Говийн 54 бүсийн цэгээр загварт уурхай, уурхай биш газрыг ялгахыг заана. Хилийн эх сурвалж нь Maus et al. (2022).",
-    en: "Points from 54 sites in the Gobi teach the model to tell mine land from other land. The borders come from Maus et al. (2022).",
-  },
+  mStep2Text: { mn: "Говийн 54 бүсийн цэгүүдээр загварыг уурхайн болон бусад газрыг ялгахад сургасан. Уурхайн хилийг Maus et al. (2022)-оос авсан.", en: "Points from 54 sites in the Gobi teach the model to tell mine land from other land. The borders come from Maus et al. (2022)." },
   mStep3: { mn: "Хэмжилт", en: "Measuring" },
-  mStep3Text: {
-    mn: "Ижил цэгүүдийг 2019, 2023, 2026 онд харьцуулна. Бүс бүрийг тухайн бүсийг огт үзээгүй загвараар хэмждэг.",
-    en: "The same points are compared in 2019, 2023 and 2026. Each area is measured by a model that never saw that area.",
-  },
+  mStep3Text: { mn: "Ижил цэгүүдийг 2019, 2023, 2026 онд харьцуулна. Бүс бүрийг тухайн бүсийг сургалтдаа огт ашиглаагүй загвараар хэмждэг.", en: "The same points are compared in 2019, 2023 and 2026. Each area is measured by a model that never saw that area in training." },
   mStep4: { mn: "Эрэмбэ", en: "Ranking" },
-  mStep4Text: {
-    mn: "Эхэнд тэлсэн бүс, дараа нь AI хэмжиж чадаагүй бүс. Бүлэг дотроо тэлэлт эсвэл талбайгаар эрэмбэлнэ.",
-    en: "Areas that grew come first, then areas the AI could not measure. Within each group, areas are ranked by growth or by size.",
-  },
+  mStep4Text: { mn: "Эхэнд тэлсэн бүсүүд, дараа нь AI хэмжиж чадаагүй бүсүүд орно. Бүлэг дотор тэлэлт эсвэл талбайн хэмжээгээр эрэмбэлнэ.", en: "Areas that grew come first, then areas the AI could not measure. Within each group, areas are ranked by growth or by size." },
   scoresTitle: { mn: "Загварын оноо", en: "Model scores" },
   scoresText: {
     mn: (n: number, model: string, f1: string, base: string, worst: string) =>
@@ -309,10 +300,8 @@ const D = {
   cTooSmall: { mn: "Хэмжихэд хэт жижиг", en: "Too small to measure" },
   expertTitle: { mn: "Шинжээчийн үнэлгээ", en: "Expert review" },
   expertText: {
-    mn: (names: string, yes: number, all: number) =>
-      `Уул уурхайн геотехникийн инженер 2026-12-08-нд 2019, 2025 оны Sentinel-2 зургаар шалгасан. Баталсан нэрс: ${names}. Түүвэрлэсэн ${all} хилийн ${yes}-д нь уурхай тод харагдсан.`,
-    en: (names: string, yes: number, all: number) =>
-      `A mining geotechnical engineer checked the 2019 and 2025 Sentinel-2 images on 8 December 2026. Confirmed names: ${names}. ${yes} of ${all} sampled borders clearly show a mine.`,
+    mn: (names: string, yes: number, all: number) => `Уул уурхайн салбарын мэргэжилтэн 2026-12-08-нд 2019, 2025 оны Sentinel-2 зургийг шалгасан. Нэрийг нь шалгасан уурхай: ${names}. Түүвэрлэсэн ${all} хилээс ${yes}-д нь уурхай тод харагдсан.`,
+    en: (names: string, yes: number, all: number) => `A mining specialist reviewed the 2019 and 2025 Sentinel-2 images on 8 December 2026. Names checked: ${names}. ${yes} of ${all} sampled borders clearly show a mine.`,
   },
   expertLimit: {
     mn: "Урьдчилсан үнэлгээ: газар дээр нь биш, 10 м-ийн зургаар хийсэн. Нарийн сухайтад 2019 оны хөндөгдсөн газрын нэг хэсэг Maus-ийн хилд ороогүй ч загварын 2019 оны суурь дүнд орсон тул тэлэлтэд нөлөөлөхгүй. Бүс 06, 07-ийн хил нь хайгуулын талбай байж магадгүй.",
@@ -347,7 +336,7 @@ const D = {
 
   // Inspection sheet
   sheetTitleMeta: { mn: (n: string) => `Шалгалтын хуудас, ${n}`, en: (n: string) => `Inspection sheet, ${n}` },
-  directions: { mn: "Очих чиглэл", en: "Directions" },
+  directions: { mn: "Байршил харах", en: "View location" },
   print: { mn: "Хэвлэх", en: "Print" },
   sheetBrand: { mn: "Уурхайн газрын өөрчлөлтийн хяналт", en: "Monitoring of mine land change" },
   sheetNo: { mn: "Дугаар", en: "No." },
@@ -377,19 +366,34 @@ const D = {
   rNew: { mn: "Хилээс гадна 1 км дотор: шинээр хөндөгдсөн", en: "Within 1 km outside the border: newly disturbed" },
   rRef: { mn: "Харьцуулах нь: хөндөөгүй газрыг AI шинэ гэж андуурсан", en: "For comparison: untouched land the AI wrongly marked as new" },
   rFound: { mn: (y: string) => `${y} оны уурхайгаас AI таньсан хувь`, en: (y: string) => `Share of the ${y} mine recognised by AI` },
-  check1: { mn: "Уурхайн хил 2019 оны хилээс хэтэрсэн", en: "The mine extends beyond its 2019 border" },
-  check2: { mn: "Хилээс гадна шинээр хөндсөн газар байгаа", en: "There is newly disturbed land outside the border" },
-  check3: { mn: "Техникийн нөхөн сэргээлт хийсэн (тэгшилсэн, шимт хөрс хучсан)", en: "Technical restoration done (levelled, topsoil spread)" },
-  check4: { mn: "Биологийн нөхөн сэргээлт хийсэн (тарьсан, ургасан ургамалтай)", en: "Biological restoration done (planted or growing vegetation)" },
-  check5: { mn: "Овоолго, тоосжилт, усны цөөрөм хэвийн байдалтай", en: "Dumps, dust and water ponds are in normal condition" },
+  chkGrowth: {
+    mn: (v: string, lo: string, hi: string) => `Уурхай 2019 оны хилээс хэтэрч тэлсэн эсэх (AI: +${v} км², 90%-ийн хязгаар ${lo}–${hi})`,
+    en: (v: string, lo: string, hi: string) => `Has the mine grown beyond its 2019 border? (AI: +${v} km², 90% range ${lo}–${hi})`,
+  },
+  chkBorder: { mn: "Уурхай 2019 оны хилээс хэтэрч тэлсэн эсэх", en: "Has the mine grown beyond its 2019 border?" },
+  chkSpot: {
+    mn: (n: number, c: string) => `Цэг ${n}: ${c}. Шинээр хөндсөн газар (овоолго, зам, ухмал) байгаа эсэх`,
+    en: (n: number, c: string) => `Point ${n}: ${c}. Is there newly disturbed land (dumps, roads, pits)?`,
+  },
+  chkBack: {
+    mn: (p: number) => `Хил дотор сэргэсэн байж болзошгүй хэсэг (AI: цэгийн ${p}%): техникийн эсвэл биологийн нөхөн сэргээлт хийсэн эсэх`,
+    en: (p: number) => `Possibly restored land inside the border (AI: ${p}% of points): was technical or biological restoration done?`,
+  },
+  chkRestore: { mn: "Нөхөн сэргээлт хийсэн эсэх: □ техникийн (тэгшилсэн, шимт хөрс хучсан) □ биологийн (ургамал тарьсан)", en: "Was restoration done? □ technical (levelled, topsoil) □ biological (planted)" },
+  chkExplore: { mn: "2019 оны хил нь ашиглалтын уурхай уу, хайгуулын талбай уу", en: "Is the 2019 border a working mine or an exploration site?" },
+  chkGap: { mn: "2019 оны Maus-ийн хилд ороогүй хуучин хөндөлт байгаа эсэх, хилийн аль хэсэгт", en: "Is there older disturbance missing from the 2019 Maus border, and where?" },
+  chkDumps: { mn: "Овоолго, тоосжилт, усны цөөрөм хэвийн байгаа эсэх", en: "Are dumps, dust and water ponds in normal condition?" },
+  spotsNote: { mn: "Цэгүүдийг AI шинэ хөндөлт гэж үзсэн газраас сонгов. Утсан дээрх газрын зурагт солбицлыг оруулж очно.", en: "The points are where the AI found new disturbance. Enter the coordinates in a phone map to get there." },
+  concYes: { mn: "Тэлэлт батлагдсан", en: "Growth confirmed" },
+  concNo: { mn: "Тэлэлт батлагдаагүй", en: "Growth not confirmed" },
+  concMore: { mn: "Нэмэлт шалгалт шаардлагатай", en: "Further inspection needed" },
+  concArea: { mn: "Газар дээр тогтоосон шинэ хөндөлт, га", en: "New disturbance found on site, ha" },
+  concPhotos: { mn: "Авсан зургийн тоо", en: "Photos taken" },
   signInspector: { mn: "Шалгалт хийсэн", en: "Inspected by" },
   signMine: { mn: "Уурхайн төлөөлөгч", en: "Mine representative" },
   signName: { mn: "Нэр, албан тушаал", en: "Name, position" },
   signSign: { mn: "Гарын үсэг, огноо", en: "Signature, date" },
-  sheetFoot: {
-    mn: "Туслах баримт. Төрийн байгууллагын албан ёсны маягт биш. Хэмжилтийг хиймэл дагуулын зургаас AI загвараар тооцсон тул зөрчлийн нотолгоо болохгүй, газар дээр нь баталгаажуулна.",
-    en: "A supporting document, not an official government form. The measurements were estimated by an AI model from satellite images, so they are not evidence of a violation and must be confirmed on the ground.",
-  },
+  sheetFoot: { mn: "Туслах баримт бөгөөд төрийн байгууллагын албан ёсны маягт биш. Хэмжилтийг хиймэл дагуулын зургаас AI загвараар тооцсон тул зөрчлийн нотолгоо болохгүй, газар дээр нь баталгаажуулна.", en: "A supporting document, not an official government form. The measurements were estimated by an AI model from satellite images, so they are not evidence of a violation and must be confirmed on the ground." },
   yearLabel: { mn: (y: number) => `${y} он`, en: (y: number) => `${y}` },
 } as const;
 

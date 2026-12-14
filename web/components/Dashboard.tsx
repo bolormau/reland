@@ -8,7 +8,6 @@ import AreaCard from "./AreaCard";
 import { T } from "./T";
 import { Icon } from "./Globe";
 import Timeline, { stopsFor, type Mode } from "./Timeline";
-import { isConfirmed } from "@/lib/expert";
 import { byRank, inGroups, mainValue, MEASURED, measuredYear, rank, title, type AiPoints, type Area, type Photo } from "./types";
 
 const Globe = dynamic(() => import("./Globe"), { ssr: false });
@@ -116,7 +115,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
                     <li key={a.id}>
                       <button data-id={a.id} className={`row ${g.status}`} title={t(lang, g.why)} aria-pressed={a.id === selectedId} onClick={() => select(a.id === selectedId ? null : a.id)}>
                         <span className="rank">{rank(a)}</span>
-                        <span className="row-title">{title(a, lang)}{isConfirmed(a.id) && <span className="check" title={t(lang, "expertConfirmed")} aria-label={t(lang, "expertConfirmed")}>✓</span>}</span>
+                        <span className="row-title">{title(a, lang)}</span>
                         <span className="row-value">{mainValue(a)}</span>
                         {g.status === "growth" && <span className="bar" aria-hidden><i style={{ width: `${(100 * a.change_km2!) / most}%` }} /></span>}
                       </button>

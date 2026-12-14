@@ -46,16 +46,21 @@ export default function Timeline({ mode, stop, loading, playing, photo, area, ai
           {stops.map((s) => <button key={s ?? "sharp"} className={mode === "change" && s !== null && aiYears.includes(s) ? "measured" : undefined} aria-pressed={s === stop} onClick={() => onStop(s)}>{s === null ? <><span className="y-full"><T k="sharpest" /></span><span className="y-short"><T k="sharpestShort" /></span></> : <><span className="y-full">{s}</span><span className="y-short" aria-hidden>’{String(s).slice(2)}</span></>}</button>)}
         </div>
       </div>
-      <p className="legend">
-        <span><i className="key-line" /><T k="border2019" /></span>
-        {mode === "ai" && <><span><i className="key-dot full" /><T k="aiMine" /></span><span><i className="key-dot" /><T k="aiNotMine" /></span><span className="hint"><T k="tapPoint" /></span></>}
-        {mode === "change" && <>
-          <span><i className="key-dot stay" /><T k="kStay" /></span><span><i className="key-dot new" /><T k="kNew" /></span>
-          <span><i className="key-dot back" /><T k="kBack" /></span><span><i className="key-plus" /><T k="kOnce" /></span>
-        </>}
-        {sharp && photo && <span><T k="photoDate" a={[photo.date]} /></span>}
-        {!sharp && <span>Sentinel-2 · EOxCloudless by EOX (Copernicus {stop})</span>}
-      </p>
+      <div className="legend">
+        <ul className="legend-keys">
+          <li><i className="sw"><i className="key-line" /></i><T k="border2019" /></li>
+          {mode === "ai" && <><li><i className="sw"><i className="key-dot full" /></i><T k="aiMine" /></li><li><i className="sw"><i className="key-dot" /></i><T k="aiNotMine" /></li></>}
+          {mode === "change" && <>
+            <li><i className="sw"><i className="key-dot new" /></i><T k="kNew" /></li><li><i className="sw"><i className="key-dot stay" /></i><T k="kStay" /></li>
+            <li><i className="sw"><i className="key-dot back" /></i><T k="kBack" /></li><li><i className="sw"><i className="key-plus" /></i><T k="kOnce" /></li>
+          </>}
+        </ul>
+        <p className="legend-src">
+          {mode === "ai" && <span className="hint"><T k="tapPoint" /> · </span>}
+          {sharp && photo && <T k="photoDate" a={[photo.date]} />}
+          {!sharp && <>Sentinel-2 · EOxCloudless by EOX (Copernicus {stop})</>}
+        </p>
+      </div>
     </div>
   );
 }

@@ -30,17 +30,19 @@ export default function DotCard({ ai, index, year, onClose }: { ai: AiPoints; in
       <button className="dot-close" onClick={onClose} aria-label={t(lang, "close")}>×</button>
       <p className="muted"><T k="probMine" a={[year]} /></p>
       {result === null && <p className="hero">…</p>}
-      {result === "error" && <p><T k="noServer" /></p>}
-      {result && result !== "error" && (
-        <>
-          <p className="hero"><CountUp value={100 * result.probability} digits={0} /><small>%</small></p>
-          <span className="bar" aria-hidden><i style={{ width: `${100 * result.probability}%` }} /></span>
-          <p className="muted"><T k={WHERE[point.part]} /></p>
-          {result.is_mine !== dotSays && (
-            <p className="muted"><T k="unseenModel" a={[Math.round(100 * point.p[k])]} /></p>
-          )}
-        </>
-      )}
+      {result !== null && (() => {
+        // When the live model cannot be reached, show the value stored with the point.
+        const live = result !== "error", prob = live ? result.probability : point.p[k];
+        return (
+          <>
+            <p className="hero"><CountUp value={100 * prob} digits={0} /><small>%</small></p>
+            <span className="bar" aria-hidden><i style={{ width: `${100 * prob}%` }} /></span>
+            <p className="muted"><T k={WHERE[point.part]} /></p>
+            {!live && <p className="muted"><T k="noServer" /></p>}
+            {live && result.is_mine !== dotSays && <p className="muted"><T k="unseenModel" a={[Math.round(100 * point.p[k])]} /></p>}
+          </>
+        );
+      })()}
     </div>
   );
 }

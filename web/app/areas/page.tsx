@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExpertTag } from "@/components/Expert";
 import { Both, T } from "@/components/T";
 import { getAreas } from "@/components/data";
 import { t } from "@/lib/i18n";
@@ -34,7 +33,7 @@ export default function Areas() {
                 {g.areas.map((a) => (
                   <tr key={a.id}>
                     <td className="muted">{rank(a)}</td>
-                    <td><Link href={`/areas/${a.id}`}><Both f={(l) => title(a, l)} /></Link><ExpertTag id={a.id} /></td>
+                    <td><Link href={`/areas/${a.id}`}><Both f={(l) => title(a, l)} /></Link></td>
                     <td className="num">{km2(a.area_km2[YEAR])}</td>
                     {g.status === "growth" && <><td className="num"><b>{mainValue(a)}</b></td><td className="num muted">{km2(a.change_range_km2![0])} – {km2(a.change_range_km2![1])}</td></>}
                     {a.point_change && <><td className="num">{Math.round(a.point_change.in_stay_pct)}%</td><td className="num">{a.point_change.in_back_pct}%</td></>}
