@@ -19,7 +19,7 @@ export type Area = {
   change_status?: ChangeStatus;
   found_2019?: number;
   /** From the yearly measurement (one AI run per summer). Absent until that data is merged. */
-  trend?: { km2_per_year: number; range: [number, number]; years: number } | null;
+  trend?: { km2_per_year: number; range: [number, number]; years: number[] } | null;
   cloudy_years?: number[];
   /** Share of points by what happened to them. A change counts only if 2023 and 2026 agree. */
   point_change?: { in_points: number; out_points: number; in_stay_pct: number; in_back_pct: number; out_new_pct: number; ref_new_pct: number } | null;
@@ -40,7 +40,7 @@ export const trendText = (a: Area, l: Lang) => {
   const tr = a.trend;
   if (!tr) return null;
   const f = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
-  return t(l, "trendLine", tr.years, f(tr.km2_per_year), tr.range[0].toFixed(2), tr.range[1].toFixed(2), tr.range[0] > 0 ? "up" : tr.range[1] < 0 ? "down" : "none");
+  return t(l, "trendLine", tr.years.length, f(tr.km2_per_year), tr.range[0].toFixed(2), tr.range[1].toFixed(2), tr.range[0] > 0 ? "up" : tr.range[1] < 0 ? "down" : "none");
 };
 export const coords = (a: Area) => `${a.lat.toFixed(3)}° N, ${a.lon.toFixed(3)}° E`;
 export const rank = (a: Area) => a.priority_rank ?? a.rank_2019_area;
