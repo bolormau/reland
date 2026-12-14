@@ -6,11 +6,12 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import AreaCard from "./AreaCard";
 import { T } from "./T";
-import { Icon } from "./Globe";
+import { Icon, type MapHandle } from "./Globe";
 import Timeline, { stopsFor, type Mode } from "./Timeline";
 import { byRank, inGroups, mainValue, MEASURED, measuredYear, rank, title, type AiPoints, type Area, type Photo } from "./types";
 
 const Globe = dynamic(() => import("./Globe"), { ssr: false });
+const HandControl = dynamic(() => import("./HandControl"), { ssr: false });
 
 export default function Dashboard({ areas: input, photos, boxes }: { areas: Area[]; photos: Record<string, Photo>; boxes: Record<string, [number, number, number, number]> }) {
   const areas = useMemo(() => byRank(input), [input]);
@@ -25,6 +26,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   const [loadedYear, setLoadedYear] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [split, setSplit] = useState(false); // the 2019/2025 swipe on the map
+  const map = useRef<MapHandle>(null); // hand control moves the map through this
   const listRef = useRef<HTMLDivElement>(null);
   const wasSelected = useRef(false);
   const selected = areas.find((a) => a.id === selectedId) ?? null;
@@ -73,6 +75,13 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   const changeMode = useCallback((m: Mode) => { setPlaying(false); setSplit(false); setMode(m); setStop(m === "photo" ? null : 2026); }, []);
   const compare = useCallback((on: boolean) => { setPlaying(false); if (on) { setMode("photo"); setStop(null); } setSplit(on); }, []);
   const yearFailed = useCallback(() => changeMode("photo"), [changeMode]);
+  /** Hand control: one year forward or back. */
+  const stepYear = (by: 1 | -1) => {
+    if (!selected || !boxes[selected.id]) return false;
+    const next = stops[(split ? stops.length : stops.indexOf(stop)) + by];
+    if (next !== undefined) pick(next);
+    return true;
+  };
   const play = () => {
     if (playing) return setPlaying(false);
     setSplit(false);
@@ -101,7 +110,8 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
 
   return (
     <main className={`app${listOpen ? " list-open" : ""}${selected ? " card-open" : ""}${full ? " sheet-full" : ""}`}>
-      <Globe areas={areas} selectedId={selectedId} onSelect={select} onFocusArea={focusArea} year={split ? null : year} ai={!split && mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={measuredYear(stop ?? 2026, aiYears)} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} compare={split} onCompare={compare} />
+      <Globe handle={map} areas={areas} selectedId={selectedId} onSelect={select} onFocusArea={focusArea} year={split ? null : year} ai={!split && mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={measuredYear(stop ?? 2026, aiYears)} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} compare={split} onCompare={compare} />
+      <HandControl map={map} onYear={stepYear} />
 
       {listOpen ? (
         <section className="glass sidebar left" aria-label={t(lang, "listLabel")}>
