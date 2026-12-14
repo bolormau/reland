@@ -28,13 +28,19 @@ export function useNarrow() {
 function save(name: string, value: string) {
   try { localStorage.setItem(name, value); } catch {}
 }
+/** Swaps with a short cross-fade where the browser supports view transitions; instantly elsewhere or with reduced motion. */
+function swap(change: () => void) {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (d.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) d.startViewTransition(change);
+  else change();
+}
 export function toggleLang() {
   const next: Lang = document.documentElement.lang === "en" ? "mn" : "en";
-  document.documentElement.lang = next;
+  swap(() => { document.documentElement.lang = next; });
   save("lang", next);
 }
 export function toggleTheme() {
   const next: Theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  document.documentElement.dataset.theme = next;
+  swap(() => { document.documentElement.dataset.theme = next; });
   save("theme", next);
 }
