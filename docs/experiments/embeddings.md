@@ -37,5 +37,34 @@ on recent high-resolution images, kept out of training.
 Run: `ml/colab_area_embeddings.py` in Colab, then
 `python ml/experiments/embeddings.py v3_train.csv area_points_yearly.csv area_embeddings.csv`.
 
-## Results
-Not run yet.
+## Results (12/15)
+All 7 years (2019–2025) were available. The 24 check points match the training file (median similarity 1.00).
+
+| | Current | Embeddings | Average |
+|---|---|---|---|
+| Tavan Tolgoi, share of the 2019 mine found | 0.41 | 0.79 | **0.65** |
+| Mean found, 10 large areas | 0.631 | 0.636 | **0.661** |
+| Mean found, 11 small areas | **0.625** | 0.510 | 0.602 |
+| False alarms on reference land, 2019–2025 | 11.8% | 6.3% | **7.0%** |
+| Reference points that change answer, 2019 to 2025 | 12.2% | 7.3% | **7.4%** |
+| Rules passed | – | 4 of 5 (area 12 falls from 0.89 to 0.39) | **5 of 5** |
+
+**Decision: "average" passes and becomes the candidate.** It is not live yet: points checked by eye on recent images come first.
+
+Growth 2019–2025 measured the same way as `build_changes.py`, km² (90% range). Provisional, for comparison only:
+
+| Area | Current | Average |
+|---|---|---|
+| Tavan Tolgoi | not reliable | 22.6 (15.3–30.7) |
+| Oyu Tolgoi | 8.4 (3.0–14.0) | 10.5 (5.6–15.0) |
+| Nariin Sukhait | 5.1 (1.0–9.1) | 9.5 (5.5–13.1) |
+| Area 04 | 6.3 (5.0–7.7) | 8.1 (6.8–9.4) |
+
+**What got worse.** Area 11 falls from 0.38 to 0.18, area 14 from 0.50 to 0.17, area 21 from 0.86 to 0.67. Areas 09, 10 and 11 stay unreliable, and areas 06
+and 07 are not found at all, which agrees with the expert's doubt about their labels. Small areas lose 2 points on average.
+
+**Also learned.** "Possibly restored" points look partly like model noise: at Tavan Tolgoi they fall from 14.7% to 4.7% of the points
+inside the border, at area 04 from 6.7% to 2.0% (both models, 2019, 2023 and 2025). This number must not be used as evidence of rehabilitation.
+
+**Limits.** The labels are the 2019 borders, and 2019 is also the year the model learned from. There are no 2026 embeddings, so this
+candidate measures to 2025 only.
