@@ -8,6 +8,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -98,6 +99,11 @@ def predict(pixel: Pixel):
     return {"probability": round(p, 4), "is_mine": p >= INFO["cutoff"], "cutoff": INFO["cutoff"], "model": INFO["model"]}
 
 
+def held_back(e: "ai.CheckFailed") -> JSONResponse:
+    """502 with why the AI reply was not shown: "numbers", "sources" or "empty"."""
+    return JSONResponse({"detail": str(e), "reason": e.reason}, status_code=502)
+
+
 @app.post("/explain/{area_id}")
 def explain(area_id: str):
     area = get_area(area_id)
@@ -106,7 +112,7 @@ def explain(area_id: str):
     except ai.NotReady as e:
         raise HTTPException(503, str(e))
     except ai.CheckFailed as e:
-        raise HTTPException(502, str(e))
+        return held_back(e)
 
 
 @app.post("/ask")
@@ -116,4 +122,4 @@ def ask(q: Question):
     except ai.NotReady as e:
         raise HTTPException(503, str(e))
     except ai.CheckFailed as e:
-        raise HTTPException(502, str(e))
+        return held_back(e)

@@ -61,3 +61,59 @@ def test_law_search():
     assert first.startswith("law_minerals:39")
     found = [c["id"] for c in laws.search("Нөхөн сэргээлтийн баталгааны тусгай данс гэж юу вэ?")]
     assert any(i.startswith("order_rehab_guarantee_account") for i in found)
+
+
+def test_example_questions():
+    """Every example question on the Ask page is saved, so it answers at once and is not rate limited."""
+    import re
+    ts = explain.ROOT / "web/lib/ask-questions.ts"
+    if ts.exists():
+        chips = [q for b in re.findall(r"qs: \[(.*?)\]", ts.read_text(encoding="utf-8"), re.S) for q in re.findall(r'"([^"]+)"', b)]
+        assert chips == ask.PREPARED
+    assert len(ask.PREPARED) == len(set(ask.PREPARED)) == 17
+
+
+def test_area_facts():
+    m = {a["id"]: a for a in main.MINES}
+    assert set(explain.EXPERT) <= set(m)
+    assert "шинжээчийн урьдчилсан тэмдэглэл" in explain.facts(m["omn-03"])
+    assert "Шинжээчийн" in ask.area_line(m["omn-07"]) and "Шинжээчийн" not in ask.area_line(m["omn-02"])
+    p = {"out_points": 200, "ref_points": 100, "out_new_pct": 11.0, "ref_new_pct": 3.0}
+    assert "илүү өндөр" in explain.outside_text(p)
+    assert "ялгагдахгүй" in explain.outside_text({**p, "out_new_pct": 6.0, "ref_new_pct": 2.0})
+    assert "аль нь ч" in explain.outside_text({**p, "out_new_pct": 0.0, "ref_new_pct": 0.0})
+    assert explain.outside_text({"in_points": 150}) is None
+    t = explain.trend_text({"trend": {"km2_per_year": -0.3, "range": [-0.5, -0.1], "years": list(range(2019, 2027))}})
+    assert "буурсан" in t and "тогтвортой багасч" in t
+    assert explain.trend_text({"trend": None}) is None
+
+
+class FakeModels:
+    def __init__(self, replies):
+        self.replies = list(replies)
+
+    def generate_content(self, **kw):
+        return type("R", (), {"text": self.replies.pop(0)})()
+
+
+def fake_gemini(monkeypatch, tmp_path, replies):
+    from google import genai
+    models = FakeModels(replies)
+    monkeypatch.setattr(genai, "Client", lambda **kw: type("C", (), {"models": models})())
+    monkeypatch.setattr(explain, "CACHE", tmp_path / "explanations.json")
+    monkeypatch.setattr(explain, "ready", lambda: True)
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+
+
+def test_explain_parts(monkeypatch, tmp_path):
+    import json
+    area = next(a for a in main.MINES if a["id"] == "omn-02")
+    good = json.dumps({"observed": "Оюу толгой 7.55 км² тэлсэн.", "why": "Урьдчилсан дүн.", "check": "Овоолго, замыг шалгана."})
+    bad = json.dumps({"observed": "Оюу толгой 99 км² тэлсэн.", "why": "Урьдчилсан дүн.", "check": "Овоолгыг шалгана."})
+    fake_gemini(monkeypatch, tmp_path, [bad, good])
+    r = explain.explain(area)
+    assert set(r["parts"]) == {"observed", "why", "check"} and r["text"].startswith("Оюу толгой 7.55")
+    assert explain.explain(area)["cached"] is True
+    fake_gemini(monkeypatch, tmp_path, [bad, bad, bad])
+    r = client.post("/explain/omn-04")
+    assert r.status_code == 502 and r.json()["reason"] == "numbers"

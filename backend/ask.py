@@ -11,7 +11,7 @@ import json
 import os
 
 import laws
-from explain import MODELS, ROOT, STATUS, CheckFailed, NotReady, trend_text, network_errors, numbers, ready, save
+from explain import EXPERT, MODELS, ROOT, STATUS, CheckFailed, NotReady, outside_text, trend_text, network_errors, numbers, ready, save
 
 KB = json.loads((ROOT / "genai/knowledge.json").read_text(encoding="utf-8"))
 PREPARED = json.loads((ROOT / "data/questions.json").read_text(encoding="utf-8"))
@@ -57,7 +57,9 @@ def area_line(a: dict) -> str:
         s += f"Загвар 2019 оны уурхайн {round(100 * a['found_2019'])}%-ийг л таньсан. "
     if p := a.get("point_change"):
         s += (f"2019 оны хил доторх цэгийн {p['in_stay_pct']}% нь 2019, 2023, 2026 онд бүгдэд нь уурхай (хөндөгдсөн хэвээр). Цэгийн {p['in_back_pct']}% нь 2019 онд уурхай байсан, 2023 ба 2026 онд уурхай биш гэж гарсан (сэргэсэн байж болзошгүй, нотолгоо биш). "
-              f"Хилээс гадна 1 км доторх цэгийн {p['out_new_pct']}% нь шинээр хөндөгдсөн; загвар жишиг газарт {p['ref_new_pct']}%-ийг андуурсан.")
+              f"Хилээс гадна 1 км доторх шинэ хөндөлт: {outside_text(p) or str(p['out_new_pct']) + '%'}. ")
+    if note := EXPERT.get(a["id"]):
+        s += f"Шинжээчийн урьдчилсан тэмдэглэл: {note['mn']}"
     return s.strip()
 
 
@@ -130,4 +132,5 @@ def ask(question: str, areas: list[dict], use_cache: bool = True) -> dict:
                 save(CACHE, cache)
             return {**result, "cached": False}
         contents = f"{question}\n\n(Өмнөх хариулт шалгалтад тэнцээгүй: {why}. Дүрмийг баримтлан дахин хариул.)"
-    raise CheckFailed(f"The answer did not pass the check: {why}")
+    reason = "numbers" if why.startswith("numbers") else "sources" if "source" in why else "empty"
+    raise CheckFailed(f"The answer did not pass the check: {why}", reason)

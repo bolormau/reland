@@ -108,7 +108,7 @@ for mine in mines:
         pct = lambda v: round(100 * float(v.mean()), 1)
         new = {k: (t[k][first] == 0) & (t[k][MID] == 1) & (t[k][last] == 1) for k in t}
         back = {k: (t[k][first] == 1) & (t[k][MID] == 0) & (t[k][last] == 0) for k in t}
-        mine["point_change"] = {"in_points": len(t["in"]), "out_points": len(t["out"]), "in_stay_pct": pct(t["in"][THREE].all(axis=1)),
+        mine["point_change"] = {"in_points": len(t["in"]), "out_points": len(t["out"]), "ref_points": len(t["ref"]), "in_stay_pct": pct(t["in"][THREE].all(axis=1)),
                                 "in_back_pct": pct(back["in"]), "out_new_pct": pct(new["out"]), "ref_new_pct": pct(new["ref"])}
     else:
         mine["point_change"] = None
