@@ -42,7 +42,7 @@ We also show what does not work: the model is not reliable at 5 areas, including
 | Feature | What the inspector gets |
 |---|---|
 | **3D map and yearly replay** | A satellite image for each year from 2019 to 2025 |
-| **Change view** | Points that are newly disturbed, still disturbed, or possibly recovered (measured in 2019, 2023 and 2026) |
+| **Change view** | Points that are newly disturbed, still disturbed, or possibly recovered (compared in 2019, 2023 and 2026), and an 8-year trend |
 | **Live model** | Click a point and the trained model calculates the probability of a mine |
 | **Inspection list** | Four clear groups and no hidden weights: expanded, needs a visual check, no clear change, too small |
 | **Inspection sheet** | A printable A4 page with 2019 and 2025 images, results, a checklist and signatures |
@@ -56,7 +56,7 @@ We also show what does not work: the model is not reliable at 5 areas, including
 
 ```mermaid
 flowchart LR
-  A[Sentinel-2 images<br>Earth Engine] --> B[450 points per area<br>2019, 2023, 2026]
+  A[Sentinel-2 images<br>Earth Engine] --> B[450 points per area<br>every summer 2019–2026]
   M[2019 mine map<br>Maus et al.] --> B
   B --> C[Random Forest<br>trained without that area]
   C --> D[Change in km²<br>with a 90% range]
@@ -150,10 +150,10 @@ sources hold no amount. The score checks for expected words; a person still has 
 |---|---|---|
 | `GET /health`, `/mines`, `/mines/{id}` | status, areas | 404 unknown area |
 | `POST /predict` | `probability`, `is_mine`, `cutoff` for one pixel's 11 values | 422 missing or out-of-range value, 503 no model |
-| `POST /explain/{id}` | `text` and `parts` {`observed`, `why`, `check`}: the AI note in 3 parts, 4–5 sentences | 502 `{detail, reason}` with `reason` = `numbers`, `sources` or `empty`; 503 Gemini not available |
+| `POST /explain/{id}` | `text` and `parts` {`observed`, `why`, `check`}: the AI note in 3 parts, 4–5 sentences | 502 `{detail, reason}` with `reason` = `numbers`, `sources` or `empty`; 429 too many requests; 503 Gemini not available |
 | `POST /ask` | `answer`, `answered`, `sources`, and for law questions `notice` (not legal advice, date of the law copy) | 429 too many questions, 502 and 503 as above |
 
-The 17 example questions on the Ask page (`data/questions.json`) have saved answers: they answer at once and do not count against the limit.
+The 17 example questions on the Ask page (`data/questions.json`) have saved answers: they answer at once, cost no AI call and skip the API's own limit. The firewall's limit per visitor still counts them.
 
 ## Running in production
 | What | How |
@@ -161,7 +161,7 @@ The 17 example questions on the Ask page (`data/questions.json`) have saved answ
 | Deploy | Vercel. The web app (`web/`) and the API (repo root) deploy from `main` on merge; each skips the build when only the other's files changed |
 | Tests | GitHub Actions on every pull request: API tests (pytest) and the web type check and build |
 | Uptime | GitHub Actions every 30 minutes: pages, `/api/health` and one saved answer (`.github/workflows/uptime.yml`) |
-| Cost guard | Prepared questions and area notes are saved, so they cost nothing. New AI calls are rate-limited in the API (`backend/limits.py`) |
+| Cost guard | Prepared questions and area notes are saved, so they cost nothing. New AI calls are rate-limited in the API (`backend/limits.py`), and the Vercel firewall allows 20 AI requests a minute per visitor |
 | Secrets | The Gemini key lives only in Vercel and a local `.env`, never in git |
 
 ## Ethics and limitations
@@ -170,7 +170,7 @@ The 17 example questions on the Ask page (`data/questions.json`) have saved answ
 - We do not confirm rehabilitation. "Possibly recovered" means mine in 2019 but not in 2023 and 2026, and levelled bare ground can look the same. Vegetation is not used, because even undisturbed land here has almost none.
 - An area that we could not measure can still need an inspection.
 - The number check does not prove that a sentence is right. So the conclusions are made in code, and the AI only words them.
-- A mining engineer confirmed 3 area names on satellite images (`docs/expert/EXPERT_REVIEW.md`); the other 20 are unknown, not guessed. Nothing is confirmed on site yet.
+- A mining specialist confirmed 3 area names on satellite images (`docs/expert/EXPERT_REVIEW.md`); the other 20 are unknown, not guessed. Nothing is confirmed on site yet.
 
 ## Data
 - Sentinel-2 surface reflectance (Copernicus, via Google Earth Engine)
@@ -197,7 +197,7 @@ Raw and processed data files (CSV, GeoTIFF, GPKG) are kept in the team's shared 
 - [x] Domain expert review on satellite images: names, 20 sample borders, 5 areas (`docs/expert/`)
 - [ ] Domain expert checks the AI answers
 - [ ] Compare results with high-resolution images of 10–15 mines
-- [ ] Measure every year, not only 2019, 2023 and 2026
+- [x] Measure every year 2019–2026, with an 8-year trend
 - [x] Add official rehabilitation laws to the knowledge base (`genai/knowledge_base/`)
 - [ ] Add the text of the rehabilitation rules attached to the orders (not on legalinfo.mn pages)
 - [ ] Test on known rehabilitated sites

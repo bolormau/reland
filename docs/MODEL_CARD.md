@@ -38,9 +38,10 @@ The worst site scored an F1 of 0.09. Logistic Regression (0.668) and XGBoost (0.
 | Date | Idea | Result | Decision |
 |---|---|---|---|
 | 12/14 | Add 2,300 undisturbed points near mines as extra "not mine" examples (`docs/experiments/hard_negatives.md`) | False alarms on reference land 12.6% → 10.4%, but mean site F1 0.675 → 0.666 and worst site 0.091 → 0.056 | Kept the current model (rule fixed in advance: highest mean site F1) |
+| 12/14 | Three training changes for Tavan Tolgoi: dump-like points ×3, gradient boosting, a deeper forest (`docs/experiments/grey_dumps.md`) | Best case finds 46% of Tavan Tolgoi instead of 41%, but mean site F1 0.675 → 0.644 | Kept the current model (none passed the rule set before the run) |
 
 ## Expert review (preliminary)
-A mining geotechnical engineer checked the names, 20 sample borders and 5 areas on 10 m images (`docs/expert/EXPERT_REVIEW.md`):
+A mining specialist (geotechnical field) checked the names, 20 sample borders and 5 areas on 10 m images (`docs/expert/EXPERT_REVIEW.md`):
 3 names confirmed (Tavan Tolgoi, Oyu Tolgoi, Nariin Sukhait), 8 of 20 sampled borders clearly show a mine, the "unreliable"
 verdict for Tavan Tolgoi is right, and Oyu Tolgoi has the most false alarms on reddish soil and roads. Not yet checked on site
 or on high-resolution images.
