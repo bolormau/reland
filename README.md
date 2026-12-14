@@ -42,7 +42,7 @@ We also show what does not work: the model is not reliable at 5 areas, including
 | Feature | What the inspector gets |
 |---|---|
 | **3D map and yearly replay** | A satellite image for each year from 2019 to 2025 |
-| **Change view** | Points that are newly disturbed, still disturbed, or possibly recovered (measured in 2019, 2023 and 2026) |
+| **Change view** | Points that are newly disturbed, still disturbed, or possibly recovered (compared in 2019, 2023 and 2026), and an 8-year trend |
 | **Live model** | Click a point and the trained model calculates the probability of a mine |
 | **Before and after** | A slider on the map and on the start page: 2019 on the left, 2025 on the right |
 | **Inspection list** | Four clear groups and no hidden weights: expanded, needs a visual check, no clear change, too small |
@@ -63,7 +63,7 @@ We also show what does not work: the model is not reliable at 5 areas, including
 
 ```mermaid
 flowchart LR
-  A[Sentinel-2 images<br>Earth Engine] --> B[450 points per area<br>2019, 2023, 2026]
+  A[Sentinel-2 images<br>Earth Engine] --> B[450 points per area<br>every summer 2019–2026]
   M[2019 mine map<br>Maus et al.] --> B
   B --> C[Random Forest<br>trained without that area]
   C --> D[Change in km²<br>with a 90% range]
@@ -112,10 +112,11 @@ There are two projects. The API is deployed from the repo folder (`server.py`, `
 ```
 web/        Next.js + CesiumJS app
 backend/    FastAPI service, trained model, AI notes and questions, tests
-ml/         data extraction, training and change measurement
-genai/      knowledge base, 20 test questions and scores
-data/       small outputs used by the API
-docs/       model card, data notes and images
+ml/         data extraction, training, change measurement, experiments
+genai/      knowledge base (incl. 7 laws and 4 orders), test questions and scores
+data/       small outputs used by the API, expert judgments (data/expert)
+docs/       model card, expert review, experiments, images
+.github/    CI, uptime check, pull request template
 frontend/   first Leaflet prototype
 ```
 
@@ -131,21 +132,50 @@ False alarms = share of ordinary desert more than 5 km from any mine that is cal
 | **Spectral + texture (used in the app)** | **Random Forest** | **0.675** | **0.695** | **0.614** | **13.2%** |
 | Spectral + texture + embeddings | Logistic Regression | 0.688 | 0.741 | 0.688 | 7.4% |
 
+**Experiment (12/14):** extra "not mine" examples from undisturbed land near mines cut false alarms on that land (12.6% → 10.4%) but lowered the mean site F1 (0.675 → 0.666), so the model stayed (`docs/experiments/hard_negatives.md`).
+
 The embeddings do not cover 2026, so the app does not use them. The worst site scored 0.09, so the model does not work equally well everywhere.
 Of 23 areas, 4 show clear growth from 2019 to 2026, 3 show no clear change, 5 are not measured reliably (including Tavan Tolgoi) and 11 are too small. All changes are provisional, because no labels exist after 2019.
 
-**GenAI, 20 test questions** (`genai/questions.json`, run with `python genai/run_test.py <run name>`), scored automatically:
+**GenAI** (`genai/questions.json`: 20 questions; `genai/questions_law.json`: 9 law questions). Run with
+`python genai/run_test.py <run name> [questions file] --repeat=3`. The AI does not give the same answer every time, so
+since 12/14 every question is asked 3 times and we report the mean, the range, and how many questions were right in every run.
 
-| Run | Correct |
+| Run | 20 questions | Law questions |
+|---|---|---|
+| First run, one pass (12/08) | 17 / 20 | – |
+| One pass after fixes and law search (12/08–12/14) | 18–19 / 20 | 5–6 / 8 |
+| 3 runs, before the law fixes (12/14) | 18.7 / 20 (range 18–19; 18 right in every run) | 6.3 / 8 (range 6–7; 6 right in every run) |
+| **3 runs, final version (12/14)** | **19.0 / 20** (19 in every run) | **9.0 / 9** (9 in every run) |
+
+The first score is the fairest: later runs use the same questions that showed us the problems, and the last row has one law
+question more and stricter checks. The one miss is question 20: the answers are right, but the check now also wants
+Tavan Tolgoi named, and they do not name it.
+
+The score checks for expected words, so we also read the law answers against the law text. Reading found errors the score had
+counted as right: a fine quoted from the old Criminal Code, and Minerals Law 39.7 quoted from an outdated copy inside the 2015
+rehabilitation method. Both old texts are now out of the search, law parts are no longer cut in the middle of a sentence when a
+sentence end is in reach, and an answer must name its article or order. The same question can still get a different answer, so a
+person must check every law answer before using it.
+
+### API responses (`backend/main.py`)
+| Endpoint | Returns | Errors |
+|---|---|---|
+| `GET /health`, `/mines`, `/mines/{id}` | status, areas | 404 unknown area |
+| `POST /predict` | `probability`, `is_mine`, `cutoff` for one pixel's 11 values | 422 missing or out-of-range value, 503 no model |
+| `POST /explain/{id}` | `text` and `parts` {`observed`, `why`, `check`}: the AI note in 3 parts, 4–5 sentences | 502 `{detail, reason}` with `reason` = `numbers`, `sources` or `empty`; 429 too many requests; 503 Gemini not available |
+| `POST /ask` | `answer`, `answered`, `sources`, and for law questions `notice` (not legal advice, date of the law copy) | 429 too many questions, 502 and 503 as above |
+
+The 17 example questions on the Ask page (`data/questions.json`) have saved answers: they answer at once, cost no AI call and skip the API's own limit. The firewall's limit per visitor still counts them.
+
+## Running in production
+| What | How |
 |---|---|
-| First run | 17 / 20 (85%) |
-| After a clearer rule and clearer facts | 18 / 20 (90%) |
-| After one more change to that rule | 19 / 20 (95%) |
-| With law search (`backend/laws.py`); question 17 now expects an answer from the law instead of a refusal | 18 / 20 (90%) |
-| With more sources (2 official methods in full, 7 summaries) | 19 / 20 (95%) |
-| After a narrower law trigger, no fines from laws quoted inside orders, and the inspection order first in the facts (12/14) | 18 / 20 (90%) |
-
-The later runs use the same questions that showed us the problems, so the first score is the fairer one. In the law-search run, question 12 failed as before, and question 17 failed because no law in the knowledge base sets a fine for unfinished rehabilitation, so the AI said it had no answer. Five extra law questions (`genai/questions_law.json`) scored 5 / 5 in their first run. With more sources there are 8 law questions, and they scored 6 / 8. In that run question 17 quoted a fine from the old Criminal Code that the 2015 rehabilitation method cites, so old law quotes inside orders can be out of date. After the fix (12/14) question 17 says the sources hold no amount instead of quoting the old code, and the 8 law questions scored 6 / 8. The score checks for expected words. A person still has to check the meaning and the Mongolian.
+| Deploy | Vercel. The web app (`web/`) and the API (repo root) deploy from `main` on merge; each skips the build when only the other's files changed |
+| Tests | GitHub Actions on every pull request: API tests (pytest) and the web type check and build |
+| Uptime | GitHub Actions every 30 minutes: pages, `/api/health` and one saved answer (`.github/workflows/uptime.yml`) |
+| Cost guard | Prepared questions and area notes are saved, so they cost nothing. New AI calls are rate-limited in the API (`backend/limits.py`), and the Vercel firewall allows 20 AI requests a minute per visitor |
+| Secrets | The Gemini key lives only in Vercel and a local `.env`, never in git |
 
 ## Ethics and limitations
 - The list suggests where to look first. It does not say that anyone broke a rule, and the inspector decides.
@@ -153,7 +183,7 @@ The later runs use the same questions that showed us the problems, so the first 
 - We do not confirm rehabilitation. "Possibly recovered" means mine in 2019 but not in 2023 and 2026, and levelled bare ground can look the same. Vegetation is not used, because even undisturbed land here has almost none.
 - An area that we could not measure can still need an inspection.
 - The number check does not prove that a sentence is right. So the conclusions are made in code, and the AI only words them.
-- The area names still need to be confirmed by a domain expert.
+- A mining specialist confirmed 3 area names on satellite images (`docs/expert/EXPERT_REVIEW.md`); the other 20 are unknown, not guessed. Nothing is confirmed on site yet.
 
 ## Data
 - Sentinel-2 surface reflectance (Copernicus, via Google Earth Engine)
@@ -164,10 +194,23 @@ The later runs use the same questions that showed us the problems, so the first 
 
 Raw and processed data files (CSV, GeoTIFF, GPKG) are kept in the team's shared drive, not in this repository.
 
+### Licences and terms we follow
+| Source | Licence or terms | What it means for ReLand |
+|---|---|---|
+| Maus et al. (2022) mine polygons, PANGAEA | CC BY-SA 4.0 | Files derived from them (`web/public/data/mines.geojson`, the 2019 borders and areas in `data/`) are shared under **CC BY-SA 4.0**, with credit to Maus et al. |
+| EOxCloudless yearly images | CC BY-NC-SA 4.0 | Non-commercial use only, with credit to EOX and Copernicus. ReLand is a non-commercial student project |
+| Sentinel-2 (Copernicus) | Free and open, with attribution | Credited in the app and here |
+| Esri World Imagery and Elevation | Esri terms of use, attribution | Credit shown on the map |
+| FAO GAUL 2015 boundaries | FAO terms: non-commercial use | Used only to select the study area |
+| Laws and orders (`genai/knowledge_base/`) | Official texts from legalinfo.mn and FAOLEX | Copied as published, with the source link and the date taken (`sources.csv`). Every law answer in the app says it is **not legal advice** and to check the current text on legalinfo.mn (to check: that official texts are free of copyright under Mongolian law) |
+| Reports (GROM, Asia Foundation, EITI, ADB, Maus paper) | Copyright or CC BY | Only short summaries written by the team, with links; no full text |
+| Gemini API | Google API terms | Only our own facts and the user's question are sent; no personal data |
+
 ## Roadmap
-- [ ] Domain expert confirms the mine names and checks the AI answers
+- [x] Domain expert review on satellite images: names, 20 sample borders, 5 areas (`docs/expert/`)
+- [ ] Domain expert checks the AI answers
 - [ ] Compare results with high-resolution images of 10–15 mines
-- [ ] Measure every year, not only 2019, 2023 and 2026
+- [x] Measure every year 2019–2026, with an 8-year trend
 - [x] Add official rehabilitation laws to the knowledge base (`genai/knowledge_base/`)
 - [ ] Add the text of the rehabilitation rules attached to the orders (not on legalinfo.mn pages)
 - [ ] Test on known rehabilitated sites
