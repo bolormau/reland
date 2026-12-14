@@ -61,33 +61,33 @@ Drag and zoom to separate the groups, then click a pin to see the result for tha
 
 ```geojson
 {"type":"FeatureCollection","features":[
-  {"type": "Feature", "properties": {"Area": "Tavan Tolgoi", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.4733, 43.6288]}},
-  {"type": "Feature", "properties": {"Area": "Oyu Tolgoi", "Result": "Expanded", "Growth 2019–2026": "+7.55 km² (90% range 2.39–12.84)", "marker-color": "#b83a26", "marker-size": "medium"}, "geometry": {"type": "Point", "coordinates": [106.8886, 43.0168]}},
-  {"type": "Feature", "properties": {"Area": "Nariin Sukhait", "Result": "Expanded", "Growth 2019–2026": "+8.83 km² (90% range 4.21–13.38)", "marker-color": "#b83a26", "marker-size": "medium"}, "geometry": {"type": "Point", "coordinates": [101.2609, 43.0044]}},
-  {"type": "Feature", "properties": {"Area": "Area 04", "Result": "Expanded", "Growth 2019–2026": "+4.77 km² (90% range 3.2–6.31)", "marker-color": "#b83a26", "marker-size": "medium"}, "geometry": {"type": "Point", "coordinates": [105.2151, 43.5928]}},
-  {"type": "Feature", "properties": {"Area": "Area 05", "Result": "No clear change", "marker-color": "#6e7781", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [104.162, 44.3733]}},
-  {"type": "Feature", "properties": {"Area": "Area 06", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.8975, 43.1403]}},
-  {"type": "Feature", "properties": {"Area": "Area 07", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.1553, 44.0433]}},
-  {"type": "Feature", "properties": {"Area": "Area 08", "Result": "Expanded", "Growth 2019–2026": "+1.54 km² (90% range 0.57–2.43)", "marker-color": "#b83a26", "marker-size": "medium"}, "geometry": {"type": "Point", "coordinates": [105.7235, 43.1419]}},
-  {"type": "Feature", "properties": {"Area": "Area 09", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [104.3365, 44.363]}},
-  {"type": "Feature", "properties": {"Area": "Area 10", "Result": "No clear change", "marker-color": "#6e7781", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [101.7176, 42.9827]}},
-  {"type": "Feature", "properties": {"Area": "Area 11", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [107.0157, 42.9343]}},
-  {"type": "Feature", "properties": {"Area": "Area 12", "Result": "No clear change", "marker-color": "#6e7781", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [107.1282, 42.885]}},
-  {"type": "Feature", "properties": {"Area": "Area 13", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [101.5154, 42.9847]}},
-  {"type": "Feature", "properties": {"Area": "Area 14", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.1514, 42.9507]}},
-  {"type": "Feature", "properties": {"Area": "Area 15", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.8517, 43.0895]}},
-  {"type": "Feature", "properties": {"Area": "Area 16", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.8071, 42.8711]}},
-  {"type": "Feature", "properties": {"Area": "Area 17", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [101.5555, 42.9873]}},
-  {"type": "Feature", "properties": {"Area": "Area 18", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.5516, 43.5921]}},
-  {"type": "Feature", "properties": {"Area": "Area 19", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [107.2298, 43.2351]}},
-  {"type": "Feature", "properties": {"Area": "Area 20", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.6198, 43.7083]}},
-  {"type": "Feature", "properties": {"Area": "Area 21", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.1229, 42.9734]}},
-  {"type": "Feature", "properties": {"Area": "Area 22", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.4478, 42.889]}},
-  {"type": "Feature", "properties": {"Area": "Area 23", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.5808, 43.7147]}}
+  {"type": "Feature", "properties": {"Area": "Tavan Tolgoi", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [105.4733, 43.6288]}},
+  {"type": "Feature", "properties": {"Area": "Oyu Tolgoi", "Result": "Expanded", "Growth 2019–2026": "+7.55 km² (90% range 2.39–12.84)"}, "geometry": {"type": "Point", "coordinates": [106.8886, 43.0168]}},
+  {"type": "Feature", "properties": {"Area": "Nariin Sukhait", "Result": "Expanded", "Growth 2019–2026": "+8.83 km² (90% range 4.21–13.38)"}, "geometry": {"type": "Point", "coordinates": [101.2609, 43.0044]}},
+  {"type": "Feature", "properties": {"Area": "Area 04", "Result": "Expanded", "Growth 2019–2026": "+4.77 km² (90% range 3.2–6.31)"}, "geometry": {"type": "Point", "coordinates": [105.2151, 43.5928]}},
+  {"type": "Feature", "properties": {"Area": "Area 05", "Result": "No clear change"}, "geometry": {"type": "Point", "coordinates": [104.162, 44.3733]}},
+  {"type": "Feature", "properties": {"Area": "Area 06", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [106.8975, 43.1403]}},
+  {"type": "Feature", "properties": {"Area": "Area 07", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [106.1553, 44.0433]}},
+  {"type": "Feature", "properties": {"Area": "Area 08", "Result": "Expanded", "Growth 2019–2026": "+1.54 km² (90% range 0.57–2.43)"}, "geometry": {"type": "Point", "coordinates": [105.7235, 43.1419]}},
+  {"type": "Feature", "properties": {"Area": "Area 09", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [104.3365, 44.363]}},
+  {"type": "Feature", "properties": {"Area": "Area 10", "Result": "No clear change"}, "geometry": {"type": "Point", "coordinates": [101.7176, 42.9827]}},
+  {"type": "Feature", "properties": {"Area": "Area 11", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [107.0157, 42.9343]}},
+  {"type": "Feature", "properties": {"Area": "Area 12", "Result": "No clear change"}, "geometry": {"type": "Point", "coordinates": [107.1282, 42.885]}},
+  {"type": "Feature", "properties": {"Area": "Area 13", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [101.5154, 42.9847]}},
+  {"type": "Feature", "properties": {"Area": "Area 14", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [106.1514, 42.9507]}},
+  {"type": "Feature", "properties": {"Area": "Area 15", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [106.8517, 43.0895]}},
+  {"type": "Feature", "properties": {"Area": "Area 16", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [106.8071, 42.8711]}},
+  {"type": "Feature", "properties": {"Area": "Area 17", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [101.5555, 42.9873]}},
+  {"type": "Feature", "properties": {"Area": "Area 18", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [105.5516, 43.5921]}},
+  {"type": "Feature", "properties": {"Area": "Area 19", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [107.2298, 43.2351]}},
+  {"type": "Feature", "properties": {"Area": "Area 20", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [105.6198, 43.7083]}},
+  {"type": "Feature", "properties": {"Area": "Area 21", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [106.1229, 42.9734]}},
+  {"type": "Feature", "properties": {"Area": "Area 22", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [105.4478, 42.889]}},
+  {"type": "Feature", "properties": {"Area": "Area 23", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [105.5808, 43.7147]}}
 ]}
 ```
 
-🔴 Expanded (4) &nbsp; 🟡 Needs a visual check (5) &nbsp; ⚫ No clear change (3) &nbsp; ⚪ Too small to measure (11)
+Of the 23 areas, 4 expanded, 5 need a visual check, 3 show no clear change and 11 are too small to measure.
 
 ## The app
 
