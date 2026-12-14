@@ -145,6 +145,16 @@ failure one run had missed: in 1 of 3 runs the AI quoted a fine and prison term 
 2015 rehabilitation method. Those quoted penalties are now removed from search, and question 17 says in every run that the
 sources hold no amount. The score checks for expected words; a person still has to check the meaning and the Mongolian.
 
+### API responses (`backend/main.py`)
+| Endpoint | Returns | Errors |
+|---|---|---|
+| `GET /health`, `/mines`, `/mines/{id}` | status, areas | 404 unknown area |
+| `POST /predict` | `probability`, `is_mine`, `cutoff` for one pixel's 11 values | 422 missing or out-of-range value, 503 no model |
+| `POST /explain/{id}` | `text` and `parts` {`observed`, `why`, `check`}: the AI note in 3 parts, 4–5 sentences | 502 `{detail, reason}` with `reason` = `numbers`, `sources` or `empty`; 503 Gemini not available |
+| `POST /ask` | `answer`, `answered`, `sources`, and for law questions `notice` (not legal advice, date of the law copy) | 429 too many questions, 502 and 503 as above |
+
+The 17 example questions on the Ask page (`data/questions.json`) have saved answers: they answer at once and do not count against the limit.
+
 ## Running in production
 | What | How |
 |---|---|
