@@ -20,7 +20,7 @@ Satellite images and machine learning for environmental inspectors in Ömnögovi
 
 ![Oyu Tolgoi in the change view](docs/images/change.jpg)
 
-> **Монголоор:** ReLand нь хиймэл дагуулын зураг, AI ашиглан Өмнөговийн уурхайн тэлэлтийг илрүүлж, байгаль орчны байцаагчид хаанаас эхэлж шалгахыг санал болгоно. Бүх үр дүнг газар дээр нь батлах шаардлагатай.
+> **Монголоор:** ReLand нь хиймэл дагуулын зураг, AI ашиглан Өмнөговь аймаг дахь уурхайн тэлэлтийг илрүүлж, байгаль орчны байцаагчид хаанаас эхэлж шалгахыг санал болгоно. Бүх үр дүнг газар дээр нь батлах шаардлагатай.
 
 ## Why
 Ömnögovi covers about 165,000 km², and its mines are spread across the desert. Visiting every site takes a lot of time and travel. ReLand uses free satellite images to suggest where aimag and soum inspectors should go first.
@@ -42,11 +42,19 @@ We also show what does not work: the model is not reliable at 5 areas, including
 | Feature | What the inspector gets |
 |---|---|
 | **3D map and yearly replay** | A satellite image for each year from 2019 to 2025 |
+| **Before and after** | A slider on the map and on the start page: 2019 on the left, 2025 on the right |
 | **Change view** | Points that are newly disturbed, still disturbed, or possibly recovered (measured in 2019, 2023 and 2026) |
+| **Yearly trend** | Growth in km² per year with a 90% range, where every summer could be measured |
 | **Live model** | Click a point and the trained model calculates the probability of a mine |
 | **Inspection list** | Four clear groups and no hidden weights: expanded, needs a visual check, no clear change, too small |
-| **Inspection sheet** | A printable A4 page with 2019 and 2025 images, results, a checklist and signatures |
-| **Ask ReLand** | Answers in Mongolian from our own data only, with sources. It is told to say so when the data has no answer |
+| **Inspection sheet** | One printable A4 page: 2019 and 2025 images with newly disturbed points in red, up to 3 GPS points to visit, a checklist for that area, conclusions and signatures |
+| **AI explanation** | What was seen, why to check it and what to check on site, next to the measurements the AI was given |
+| **Ask ReLand** | Answers in Mongolian from our own data only, with sources. It is told to say so when the data has no answer. 17 example questions in 4 topics answer at once |
+| **For everyone** | Mongolian and English, light and dark, phone, tablet and computer; motion is off for people who turn it off on their device |
+
+**Before and after at Nariin Sukhait: 2019 on the left, 2025 on the right**
+
+![Nariin Sukhait with the 2019 and 2025 comparison slider](docs/images/compare.jpg)
 
 | Ask ReLand | Inspection sheet |
 |---|---|
