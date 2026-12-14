@@ -446,7 +446,7 @@ p.ai-note { display: block; margin: 0; }
 .new-mark { animation: mark-in 0.5s ease-out both; }
 @keyframes mark-in { from { opacity: 0; } }
 .new-key { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; font-size: 12px; color: var(--muted); }
-.new-key::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; }
+.new-key::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 59, 48, 0.5); }
 
 /* Ask */
 .ask-try { margin-top: 22px; }
@@ -482,15 +482,16 @@ p.ai-note { display: block; margin: 0; }
 .ex-facts ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
 .ex-facts li { font-variant-numeric: tabular-nums; }
 
-/* Motion: content rises in on load, in a short stagger; cards lift on hover; sections fade in as they scroll into view.
+/* Motion: pages switch without a page-level transition; the content inside settles in on load, in a short stagger; cards lift on hover; sections fade in as they scroll into view.
    All of it is off with prefers-reduced-motion (rule near the top). */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease-out; }
 @media screen {
-  .page > *, .hero-text > *, .hero-pair, .landing > section:not(.hero-block) { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .page > :nth-child(2), .hero-text > :nth-child(2) { animation-delay: 0.05s; }
-  .page > :nth-child(3), .hero-text > :nth-child(3) { animation-delay: 0.1s; }
-  .page > :nth-child(4), .hero-text > :nth-child(4), .hero-pair { animation-delay: 0.15s; }
-  .page > :nth-child(n + 5) { animation-delay: 0.2s; }
+  .page > *, .hero-text > *, .hero-pair, .landing > section:not(.hero-block) { animation: settle 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+  @keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+  .page > :nth-child(2), .hero-text > :nth-child(2) { animation-delay: 0.07s; }
+  .page > :nth-child(3), .hero-text > :nth-child(3) { animation-delay: 0.14s; }
+  .page > :nth-child(4), .hero-text > :nth-child(4), .hero-pair { animation-delay: 0.21s; }
+  .page > :nth-child(n + 5) { animation-delay: 0.28s; }
   .landing > section:not(.hero-block) { animation-delay: 0.2s; }
   @supports (animation-timeline: view()) {
     .landing > section:not(.hero-block), .results .result, .landing-steps li {
@@ -515,19 +516,17 @@ p.ai-note { display: block; margin: 0; }
 .map-split .compare-tag.left { left: auto; right: 12px; } .map-split .compare-tag.right { right: auto; left: 12px; }
 .map-split-handle { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #23201b; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); font-weight: 600; letter-spacing: 2px; pointer-events: auto; cursor: ew-resize; touch-action: none; }
 .map-split-handle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.tool-group button[aria-pressed="true"] { background: var(--active); color: var(--text); }
 .timeline.splitting .thumb, .timeline.splitting .rail.done { opacity: 0; transition: opacity 0.2s; }
 
 /* The before/after pill sits on top of the timeline, centred, with a slow glow so it is noticed. */
 .timeline { overflow: visible; }
-.split-pill { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 2px solid transparent; border-radius: 999px; background: linear-gradient(var(--text), var(--text)) padding-box, conic-gradient(from var(--spin, 0deg), #ff3b30, #ffb340, #34c759, #0a84ff, #bf5af2, #ff3b30) border-box; color: var(--on-text); font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: -10px 2px 22px rgba(10, 132, 255, 0.35), 10px 2px 22px rgba(255, 59, 48, 0.35), 0 6px 24px var(--shadow); animation: pill-in 0.5s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3) both, spin 4s linear infinite; transition: transform 0.2s, background 0.25s, color 0.25s; }
+.split-pill { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 1.5px solid transparent; border-radius: 999px; background: linear-gradient(var(--text), var(--text)) padding-box, conic-gradient(from var(--spin, 0deg), #ff3b30, #ffb340, #34c759, #0a84ff, #bf5af2, #ff3b30) border-box; color: var(--on-text); font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: -10px 2px 22px rgba(10, 132, 255, 0.35), 10px 2px 22px rgba(255, 59, 48, 0.35), 0 6px 24px var(--shadow); animation: pill-in 0.5s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3) both, spin 4s linear infinite; transition: transform 0.2s, background 0.25s, color 0.25s; }
 .split-pill:hover { transform: translateX(-50%) translateY(-2px); }
 .split-pill:active { transform: translateX(-50%) scale(0.96); }
 .split-pill.on { border-color: var(--hairline); background: var(--glass); color: var(--text); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: inset 0 0 0 1px var(--glass-edge), 0 6px 24px var(--shadow); }
 @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes spin { to { --spin: 360deg; } }
 @keyframes pill-in { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.9); } }
-.split-tool[aria-pressed="false"] { color: var(--text); }
 
 /* The split line glows, the handle pulses while the hint shows, and the year tags slide in. */
 .map-split { width: 3px; margin-left: -1.5px; background: linear-gradient(#fff0, #fff 12%, #fff 88%, #fff0); box-shadow: 0 0 14px rgba(255, 255, 255, 0.7), 0 0 2px rgba(0, 0, 0, 0.6); }
@@ -541,12 +540,6 @@ p.ai-note { display: block; margin: 0; }
 @keyframes tag-in { from { opacity: 0; transform: translateY(6px); } }
 .split-hint { animation-name: hint-in; } @keyframes hint-in { from { opacity: 0; transform: translateX(-50%) translateY(6px); } }
 @media (max-width: 800px) { .split-pill { height: 36px; font-size: 12.5px; } }
-
-/* Page changes: the old page fades out quickly, the new one rises in. */
-::view-transition-old(.page) { animation: vt-out 0.18s ease-in both; }
-::view-transition-new(.page) { animation: vt-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
 
 /* The area card springs in, and its contents follow one after another. */
 @media screen {

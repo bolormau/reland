@@ -1,4 +1,3 @@
-import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import Nav from "@/components/Nav";
@@ -26,8 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Nav />
-        {/* Route changes cross-fade and rise (CSS: ::view-transition-*(.page)). */}
-        <ViewTransition default="page">{children}</ViewTransition>
+        {children}
       </body>
     </html>
   );

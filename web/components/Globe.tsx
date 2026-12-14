@@ -335,13 +335,6 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
           </button>
           <button onClick={home} aria-label={t(lang, "home")} title={t(lang, "home")}><Icon d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4" /></button>
         </div>
-        {selectedId && boxes[selectedId] && (
-          <div className="glass tool-group">
-            <button className="split-tool" aria-pressed={compare} onClick={() => onCompare(!compare)} aria-label={t(lang, compare ? "compareOff" : "compareOn")} title={t(lang, compare ? "compareOff" : "compareOn")}>
-              <SplitIcon />
-            </button>
-          </div>
-        )}
       </div>
       {state !== "ready" && (
         <p className="map-status" role="status">{t(lang, state === "loading" ? "mapLoading" : "mapFailed")}</p>
