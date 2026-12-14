@@ -58,7 +58,7 @@ ReLand gives inspectors an independent starting point. It uses free satellite im
 
 ## Explore the map
 
-Drag, zoom and click a pin to see the result for each of the 23 areas.
+Drag and zoom to separate the groups, then click a pin to see the result for that area.
 
 ```geojson
 {"type":"FeatureCollection","features":[
@@ -144,17 +144,34 @@ The app works in Mongolian and English, in light and dark mode, and on phones, t
 ## How it works
 
 ```mermaid
-flowchart LR
-  A["Sentinel-2 images<br>2019–2026"] --> B["Up to 450 points<br>per area, every summer"]
-  M["2019 mine map<br>Maus et al."] --> B
-  B --> C["Random Forest<br>mine or not a mine"]
-  C --> D["Change in km²<br>with a 90% range"]
-  D --> E["Inspection list,<br>map and sheet"]
-  D --> F["Conclusions<br>made in code"]
-  L["Laws and orders"] --> G
-  F --> G["Gemini<br>writes the text"]
-  G --> H["Every number<br>is checked"]
-  H --> I["Explanations<br>and answers"]
+flowchart TB
+  subgraph S1["1 · Input"]
+    direction LR
+    A["Sentinel-2 images<br>2019–2026"]
+    M["2019 mine map<br>Maus et al."]
+    L["7 laws and<br>4 orders"]
+  end
+  subgraph S2["2 · Measure"]
+    direction LR
+    B["Up to 450 points<br>per area, every summer"] --> C["Random Forest:<br>mine or not a mine"] --> D["Change in km²<br>with a 90% range"]
+  end
+  subgraph S3["3 · Explain"]
+    direction LR
+    F["Code draws<br>the conclusions"] --> G["Gemini<br>writes the text"] --> H["Code checks<br>every number"]
+  end
+  subgraph S4["4 · Use"]
+    direction LR
+    E["Inspection list<br>and 3D map"]
+    P["Printable<br>sheet"]
+    Q["Explanations<br>and answers"]
+  end
+  A --> B
+  M --> B
+  D --> F
+  L --> G
+  D --> E
+  D --> P
+  H --> Q
 ```
 
 Three decisions shape the project:
