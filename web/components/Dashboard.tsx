@@ -7,9 +7,9 @@ import { useLang } from "@/lib/prefs";
 import AreaCard from "./AreaCard";
 import { T } from "./T";
 import { Icon } from "./Globe";
-import Timeline, { STOPS, type Mode } from "./Timeline";
+import Timeline, { stopsFor, type Mode } from "./Timeline";
 import { isConfirmed } from "@/lib/expert";
-import { byRank, inGroups, mainValue, measuredYear, rank, title, type AiPoints, type Area, type Photo } from "./types";
+import { byRank, inGroups, mainValue, MEASURED, measuredYear, rank, title, type AiPoints, type Area, type Photo } from "./types";
 
 const Globe = dynamic(() => import("./Globe"), { ssr: false });
 
@@ -57,20 +57,24 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
     return () => { off = true; };
   }, [mode, selectedId, ai]);
 
+  // The years the model was run for: 3 today, one per summer once the yearly files arrive.
+  const aiYears = ai?.id === selectedId ? ai.data.years : MEASURED;
+  const stops = stopsFor(mode, aiYears);
+
   // Play moves on only after the year on screen has really loaded.
   useEffect(() => {
     if (!playing || loadedYear !== year) return;
-    const next = STOPS[mode][STOPS[mode].indexOf(stop) + 1];
-    const timer = setTimeout(() => (next ? setStop(next) : setPlaying(false)), mode === "ai" || (mode === "change" && stop === measuredYear(stop ?? 0)) ? 2000 : 1100);
+    const next = stops[stops.indexOf(stop) + 1];
+    const timer = setTimeout(() => (next ? setStop(next) : setPlaying(false)), mode === "ai" || (mode === "change" && stop !== null && aiYears.includes(stop)) ? 2000 : 1100);
     return () => clearTimeout(timer);
-  }, [playing, mode, stop, year, loadedYear]);
+  }, [playing, mode, stop, year, loadedYear, stops, aiYears]);
 
   const pick = useCallback((s: number | null) => { setPlaying(false); setStop(s); }, []);
   const changeMode = useCallback((m: Mode) => { setPlaying(false); setMode(m); setStop(m === "photo" ? null : 2026); }, []);
   const yearFailed = useCallback(() => changeMode("photo"), [changeMode]);
   const play = () => {
     if (playing) return setPlaying(false);
-    const numbers = STOPS[mode].filter((s) => s !== null);
+    const numbers = stops.filter((s) => s !== null);
     if (stop === null || stop === numbers.at(-1)) setStop(numbers[0]);
     setPlaying(true);
   };
@@ -94,7 +98,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
 
   return (
     <main className={`app${listOpen ? " list-open" : ""}${selected ? " card-open" : ""}${full ? " sheet-full" : ""}`}>
-      <Globe areas={areas} selectedId={selectedId} onSelect={select} onFocusArea={focusArea} year={year} ai={mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={measuredYear(stop ?? 2026)} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} />
+      <Globe areas={areas} selectedId={selectedId} onSelect={select} onFocusArea={focusArea} year={year} ai={mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={measuredYear(stop ?? 2026, aiYears)} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} />
 
       {listOpen ? (
         <section className="glass sidebar left" aria-label={t(lang, "listLabel")}>
@@ -130,7 +134,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
       )}
 
       {selected && <AreaCard area={selected} onClose={() => select(null)} comparing={mode === "change"} onCompare={() => { changeMode("change"); setStop(2019); setPlaying(true); setFull(false); }} playing={playing} onPlay={() => { play(); setFull(false); }} full={full} onFull={setFull} />}
-      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} area={selected} onMode={changeMode} onStop={pick} onPlay={play} />}
+      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} area={selected} aiYears={aiYears} onMode={changeMode} onStop={pick} onPlay={play} />}
     </main>
   );
 }

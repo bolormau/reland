@@ -58,17 +58,22 @@ export type AiPoints = {
   points: { lon: number; lat: number; part: "in" | "out" | "ref"; p: number[]; v: number[][] }[];
 };
 /** What happened to one point since 2019, as known in the given year.
+ *  Works with 3 measured years (2019, 2023, 2026) or one per summer; only those three are compared.
  *  "new" and "back" need the same answer in 2023 and 2026. "once" was seen for the first time in 2026, so nothing confirms it yet.
  *  Points that jump back and forth are left out, because they are probably model mistakes. */
 export type Kind = "new" | "stay" | "back" | "once" | null;
 export function kindOf(ai: AiPoints, i: number, year: number): Kind {
   const { p, part } = ai.points[i];
   if (part === "ref") return null;
-  const [a, b, c] = p.map((v) => v >= ai.cutoff);
+  const [a, b, c] = [FIRST, MID, LATEST].map((y) => p[ai.years.indexOf(y)] >= ai.cutoff);
   if (a && b && c) return "stay";
-  if (a && !b && !c && part === "in") return year >= ai.years[1] ? "back" : "stay"; // in 2019 it was still mine
+  if (a && !b && !c && part === "in") return year >= MID ? "back" : "stay"; // in 2019 it was still mine
   if (a || part !== "out" || !c) return null;
-  return b ? (year >= ai.years[1] ? "new" : null) : year >= ai.years[2] ? "once" : null;
+  return b ? (year >= MID ? "new" : null) : year >= LATEST ? "once" : null;
 }
-/** The model was run for three years only. Between them, the last measured result stays on the map. */
-export const measuredYear = (year: number) => (year >= 2026 ? 2026 : year >= 2023 ? 2023 : 2019);
+const FIRST = 2019, MID = 2023, LATEST = 2026;
+/** The years the model was run for, until a points file says otherwise. */
+export const MEASURED = [FIRST, MID, LATEST];
+/** The given year if the model was run for it, else the latest measured year before it. That result stays on the map. */
+export const measuredYear = (year: number, years: number[] = MEASURED) =>
+  [...years].sort((x, y) => x - y).filter((y) => y <= year).at(-1) ?? years[0];

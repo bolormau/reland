@@ -3,29 +3,31 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import { Icon } from "./Globe";
 import { T } from "./T";
-import { measuredYear, type Area, type Photo } from "./types";
+import { MEASURED, measuredYear, type Area, type Photo } from "./types";
 
 export type Mode = "photo" | "ai" | "change";
-/** null is the sharpest photo. The model was run for three years only. */
-export const STOPS: Record<Mode, (number | null)[]> = { photo: [2019, 2020, 2021, 2022, 2023, 2024, 2025, null], ai: [2019, 2023, 2026], change: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026] };
+/** The stops of each view. null is the sharpest photo. The AI view has one stop per year the model was run for. */
+export const stopsFor = (mode: Mode, aiYears: number[] = MEASURED): (number | null)[] =>
+  mode === "photo" ? [2019, 2020, 2021, 2022, 2023, 2024, 2025, null] : mode === "ai" ? [...aiYears].sort((a, b) => a - b) : [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 
 type Props = {
-  mode: Mode; stop: number | null; loading: boolean; playing: boolean; photo?: Photo; area: Area;
+  mode: Mode; stop: number | null; loading: boolean; playing: boolean; photo?: Photo; area: Area; aiYears: number[];
   onMode: (m: Mode) => void; onStop: (s: number | null) => void; onPlay: () => void;
 };
 
-export default function Timeline({ mode, stop, loading, playing, photo, area, onMode, onStop, onPlay }: Props) {
-  const stops = STOPS[mode], n = stops.length, at = Math.max(0, stops.indexOf(stop));
+export default function Timeline({ mode, stop, loading, playing, photo, area, aiYears, onMode, onStop, onPlay }: Props) {
+  const stops = stopsFor(mode, aiYears), n = stops.length, at = Math.max(0, stops.indexOf(stop));
   const centre = (i: number) => `${((i + 0.5) / n) * 100}%`;
   const sharp = stop === null || stop === 2026;
-  const measured = measuredYear(stop ?? 2026);
+  const measured = measuredYear(stop ?? 2026, aiYears);
+  const measuredArea = area.model_area_km2?.[measured];
   const lang = useLang();
   return (
     <div className="glass timeline">
-      {mode === "change" && stop !== null && area.model_area_km2 && (
+      {mode === "change" && stop !== null && (stop !== measured || measuredArea != null) && (
         <p className="replay" aria-live="polite">
           <b>{stop}</b>
-          <span>{stop === measured ? <><T k="aiMeasured" /> <b>{area.model_area_km2[measured].toFixed(1)} <T k="km2" /></b></> : <T k="replayNote" a={[stop, measured]} />}</span>
+          <span>{stop === measured ? <><T k="aiMeasured" /> <b>{measuredArea!.toFixed(1)} <T k="km2" /></b></> : <T k="replayNote" a={[stop, measured]} />}</span>
         </p>
       )}
       <div className="timeline-row">
@@ -41,7 +43,7 @@ export default function Timeline({ mode, stop, loading, playing, photo, area, on
           <span className="rail" style={{ left: centre(0), right: centre(0) }} aria-hidden />
           <span className="rail done" style={{ left: centre(0), width: `${(at / n) * 100}%` }} aria-hidden />
           <span className={`thumb${loading ? " loading" : ""}`} style={{ left: centre(at) }} aria-hidden />
-          {stops.map((s) => <button key={s ?? "sharp"} className={mode === "change" && s === measuredYear(s ?? 0) ? "measured" : undefined} aria-pressed={s === stop} onClick={() => onStop(s)}>{s === null ? <><span className="y-full"><T k="sharpest" /></span><span className="y-short"><T k="sharpestShort" /></span></> : <><span className="y-full">{s}</span><span className="y-short" aria-hidden>’{String(s).slice(2)}</span></>}</button>)}
+          {stops.map((s) => <button key={s ?? "sharp"} className={mode === "change" && s !== null && aiYears.includes(s) ? "measured" : undefined} aria-pressed={s === stop} onClick={() => onStop(s)}>{s === null ? <><span className="y-full"><T k="sharpest" /></span><span className="y-short"><T k="sharpestShort" /></span></> : <><span className="y-full">{s}</span><span className="y-short" aria-hidden>’{String(s).slice(2)}</span></>}</button>)}
         </div>
       </div>
       <p className="legend">
