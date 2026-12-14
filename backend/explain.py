@@ -22,18 +22,26 @@ STATUS = {"growth": "талбай тэлсэн", "decline": "талбай баг
           "too_small": "талбай хэт жижиг тул өөрчлөлтийг хэмжих боломжгүй",
           "unreliable": "загвар энэ бүсэд найдвартай ажиллаагүй тул өөрчлөлтийг автоматаар хэмжээгүй, зургаас болон газар дээр нь шалгах шаардлагатай"}
 
-PROMPT = """Чи байгаль орчны улсын байцаагчид туслах шинжээч. Доорх JSON бол нэг уурхайн бүсийн хиймэл дагуулын хэмжилт.
-3 богино өгүүлбэрээр, албан ёсны, ойлгомжтой монгол хэлээр бич. Өгүүлбэр бүр 20 үгээс хэтрэхгүй, дүгнэлтийг JSON-д байгаагаар нь хэл:
-1) юу ажиглагдсан, 2) үүнийг яагаад нягтлах хэрэгтэй, 3) газар дээр нь юуг шалгах.
+PROMPT = """Чи байгаль орчны улсын байцаагчид тусалдаг ReLand систем. Доорх JSON бол нэг уурхайн бүсийн хиймэл дагуулын хэмжилт.
+Албан ёсны, ойлгомжтой монгол хэлээр нийт 4-5 өгүүлбэр бичээд гурван хэсэгт хуваа:
+- observed: юу ажиглагдсан (1-2 өгүүлбэр);
+- why: үүнийг яагаад нягтлах хэрэгтэй (1 өгүүлбэр);
+- check: газар дээр нь юуг шалгах (1-2 өгүүлбэр). Овоолго, зам, ил уурхайн ухаш, 2019 оны хилтэй зөрүү зэрэг шалгах зүйлийг тодорхой нэрлэ.
+Өгүүлбэр бүр 25 үгээс хэтрэхгүй. Дүгнэлтийг JSON-д байгаагаар нь хэл.
 Дүрэм:
 - Хэмжилт өнгөрсөн хугацаанд хийгдсэн. Ирээдүйг бүү таамагла.
 - Зөвхөн JSON дахь тоог яг байгаагаар нь ашигла. Шинэ тоо бүү гарга, бүү дугуйл, бүү тооцоол.
 - JSON-д байхгүй баримт, компани, хууль, шалтгаан бүү дурд. Хэн нэгнийг зөрчил гаргасан гэж бүү дүгнэ.
+- JSON-д «шинжээчийн урьдчилсан тэмдэглэл» байвал түүнийг дурд, урьдчилсан гэдгийг хэл. Байхгүй бол «шинжээч» гэдэг үгийг огт бүү хэрэглэ:
+  бусад бүх тоо бол хиймэл дагуулын хэмжилт, шинжээчийн дүгнэлт биш.
 - Өөрчлөлтийг хэмжиж чадаагүй нь шалгах шаардлагагүй гэсэн үг биш. Анхаарах шаардлагагүй гэж бүү бич.
 - Үр дүн урьдчилсан гэдгийг дурд. Жагсаалт, гарчиг, тэмдэглэгээ бүү ашигла.
 
 JSON:
 """
+PARTS = ("observed", "why", "check")
+SCHEMA = {"type": "object", "properties": {k: {"type": "string"} for k in PARTS}, "required": list(PARTS)}
+EXPERT = json.loads((ROOT / "data" / "expert" / "area_notes.json").read_text(encoding="utf-8"))["notes"]
 
 
 class NotReady(Exception):
@@ -41,7 +49,11 @@ class NotReady(Exception):
 
 
 class CheckFailed(Exception):
-    pass
+    """An AI reply that may not be shown. reason: "numbers", "sources" or "empty", for the web to explain why."""
+
+    def __init__(self, message: str, reason: str = "empty"):
+        super().__init__(message)
+        self.reason = reason
 
 
 def save(path: Path, data: dict) -> None:
@@ -65,6 +77,17 @@ def ready() -> bool:
     return bool(os.getenv("GEMINI_API_KEY"))
 
 
+def trend_text(a: dict) -> str | None:
+    """The 8-year trend in words. The verdict (steady growth, steady decline, no clear trend) is made here in code."""
+    t = a.get("trend")
+    if not t:
+        return None
+    lo, hi = t["range"]
+    verdict = "тогтвортой тэлж байна" if lo > 0 else "тогтвортой багасч байна" if hi < 0 else "тодорхой хандлагагүй"
+    return (f"{len(t['years'])} жилийн хэмжилтээр жилд дунджаар {abs(t['km2_per_year']):.2f} км² "
+            f"{'нэмэгдсэн' if t['km2_per_year'] >= 0 else 'буурсан'} (90%-ийн хязгаар: доод {lo:.2f}, дээд {hi:.2f}): {verdict}")
+
+
 def facts(a: dict) -> dict:
     """The only values the AI may see and use. The conclusions are made here in code, and the AI only words them.
     The mapped 2019 area and the model's area are never sent together: they are measured differently,
@@ -77,9 +100,33 @@ def facts(a: dict) -> dict:
         f["2019 онд зурагласан талбай"] = f"{a['area_km2']['2019']} км²"
         if status:
             f["өөрчлөлтийн дүгнэлт"] = STATUS[status]
+    if t := trend_text(a):
+        f["2019-2026 оны жил бүрийн хэмжилтийн хандлага"] = t
     if p := a.get("point_change"):
+        if (o := outside_text(p)):
+            f["2019 оны хилийн гаднах 1 км доторх шинэ хөндөлт"] = o
         f["2019 оны хил доторх газар"] = f"цэгийн {p['in_stay_pct']}% нь хөндөгдсөн хэвээр, {p['in_back_pct']}% нь сэргэсэн байж болзошгүй (газар дээр нь батлах шаардлагатай)"
+    if note := EXPERT.get(a["id"]):
+        f["шинжээчийн урьдчилсан тэмдэглэл"] = note["mn"]
     return f
+
+
+def outside_text(p: dict) -> str | None:
+    """New disturbance just outside the 2019 border, against the false-alarm rate in undisturbed land 2-5 km away.
+    "Higher" only when a one-sided Fisher test on the point counts gives p < 0.05: 200 and 100 points are few."""
+    if not all(k in p for k in ("out_points", "out_new_pct", "ref_new_pct")):
+        return None
+    from scipy.stats import fisher_exact
+
+    n_out, n_ref = p["out_points"], p.get("ref_points", 100)
+    new_out, new_ref = round(n_out * p["out_new_pct"] / 100), round(n_ref * p["ref_new_pct"] / 100)
+    pval = fisher_exact([[new_out, n_out - new_out], [new_ref, n_ref - new_ref]], alternative="greater")[1]
+    if new_out == 0:
+        return f"хилийн гаднах {n_out} цэгийн аль нь ч 2019-2026 онд шинээр уурхай болоогүй"
+    verdict = ("хуурамч дохионы түвшнээс илүү өндөр, хилийн гадна шинэ хөндөлт гарсныг харуулна" if pval < 0.05 else
+               "зөвхөн эдгээр цэгээр харвал хуурамч дохионы түвшнээс ялгагдахгүй (нийт талбайн өөрчлөлтийн дүгнэлтийг өөрчлөхгүй)")
+    return (f"хилийн гаднах {n_out} цэгийн {new_out} нь ({p['out_new_pct']}%) 2019 онд уурхай биш байсан бол 2026 онд уурхай гэж гарсан; "
+            f"хөндөгдөөгүй лавлах газарт энэ нь {p['ref_new_pct']}%: {verdict}")
 
 
 def numbers(text: str) -> set[float]:
@@ -93,31 +140,47 @@ def check(reply: str, f: dict) -> set[float]:
 
 
 def explain(area: dict) -> dict:
+    """{text, parts: {observed, why, check}, model, cached}. text is the parts joined, for older clients."""
     f = facts(area)
     key = hashlib.sha256((PROMPT + json.dumps(f, ensure_ascii=False, sort_keys=True)).encode()).hexdigest()[:16]
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
-    if cache.get(area["id"], {}).get("key") == key:
-        return {"text": cache[area["id"]]["text"], "model": cache[area["id"]]["model"], "cached": True}
+    if (c := cache.get(area["id"], {})).get("key") == key and "parts" in c:
+        return {"text": c["text"], "parts": c["parts"], "model": c["model"], "cached": True}
     if not ready():
         raise NotReady("GEMINI_API_KEY is not set")
     from google import genai
     from google.genai.errors import APIError
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options={"timeout": 30_000})
-    bad: set[float] = set()
+    config = {"temperature": 0, "response_mime_type": "application/json", "response_schema": SCHEMA}
+    why, reason = "", "empty"
     for _ in range(3):
-        reply, error = "", None
+        raw, error = "", None
         for model in MODELS:
             try:
-                reply = client.models.generate_content(model=model, contents=PROMPT + json.dumps(f, ensure_ascii=False, indent=1)).text or ""
+                raw = client.models.generate_content(model=model, contents=PROMPT + json.dumps(f, ensure_ascii=False, indent=1),
+                                                     config=config).text or ""
                 break
             except (APIError, *network_errors()) as e:
                 error = e
         else:
             raise NotReady(f"Gemini is not available: {getattr(error, 'code', type(error).__name__)}")
-        bad = check(reply, f)
-        if reply.strip() and not bad:
-            cache[area["id"]] = {"key": key, "text": reply.strip(), "model": model}
-            save(CACHE, cache)
-            return {"text": reply.strip(), "model": model, "cached": False}
-    raise CheckFailed(f"The reply used numbers that are not in the data: {sorted(bad)}")
+        try:
+            parts = {k: " ".join(str(json.loads(raw)[k]).split()) for k in PARTS}
+        except (ValueError, KeyError, TypeError):
+            why, reason = "not valid JSON", "empty"
+            continue
+        if not all(parts.values()):
+            why, reason = "a part is empty", "empty"
+            continue
+        text = " ".join(parts[k] for k in PARTS)
+        if "шинжээч" in text.lower() and "шинжээчийн урьдчилсан тэмдэглэл" not in f:
+            why, reason = "credits an expert, but this area has no expert note", "sources"
+            continue
+        if bad := check(text, f):
+            why, reason = f"numbers that are not in the data: {sorted(bad)}", "numbers"
+            continue
+        cache[area["id"]] = {"key": key, "text": text, "parts": parts, "model": model}
+        save(CACHE, cache)
+        return {"text": text, "parts": parts, "model": model, "cached": False}
+    raise CheckFailed(f"The reply did not pass the check: {why}", reason)

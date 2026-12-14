@@ -1,6 +1,6 @@
-"""Estimate each area's disturbed land and relative vegetation for 2019, 2023 and 2026, and update mines.json.
+"""Estimate each area's disturbed land and relative vegetation for every measured year (2019-2026), and update mines.json.
 
-Usage: python ml/build_changes.py <area_points.csv> <v3_train.csv>
+Usage: python ml/build_changes.py <area_points_yearly.csv or area_points.csv> <v3_train.csv>
 
 Method: the same points and the same model are used in every year.
 Each area is measured with a model trained WITHOUT that area. Otherwise the model remembers the 2019 pixels it was
@@ -10,6 +10,9 @@ trained on, finds more mine in 2019 than in other years, and shows false decreas
 The reference ring (2-5 km away) shows how often the model is wrong on ordinary desert in that year.
 A change is shown only if its 90% bootstrap interval excludes zero. Areas under 0.5 km2 are too small to measure.
 If the model finds less than half of the mapped 2019 mine, it is not reliable there and no change is shown.
+Yearly data (2019-2026): a cloudy summer leaves a gap for that point, not a lost point. A year is used only if at least
+half of the points in each part were clear; skipped years are listed in cloudy_years. With 5 or more usable years the
+trend is the least-squares slope in km2 per year, with a 90% range from resampling points.
 No labels exist after ~2019, so every result is provisional.
 """
 import json
@@ -23,6 +26,7 @@ from sklearn.base import clone
 
 ROOT = Path(__file__).resolve().parents[1]
 MIN_KM2, MIN_FOUND, BOOT = 0.5, 0.5, 1000
+MIN_CLEAR, MIN_TREND_YEARS, BOOT_TREND = 0.5, 5, 300  # a year needs half the points clear; a trend needs 5 years
 info = json.loads((ROOT / "backend/models/model_info.json").read_text())
 model = joblib.load(ROOT / "backend/models/model.joblib")
 a = pd.read_csv(sys.argv[1])
@@ -37,7 +41,11 @@ for aid, pts in a.groupby("aid"):
 a["mine"] = (a["prob"] >= info["cutoff"]).astype(float)
 years = sorted(a["year"].unique())
 first, last = years[0], years[-1]
+# The point history (new / still / possibly recovered) needs two later years that agree: 2023 and 2026, as before.
+MID = 2023 if 2023 in years else years[len(years) // 2]
+THREE = [first, MID, last]
 rng = np.random.default_rng(42)
+rng_trend = np.random.default_rng(43)  # its own seed, so adding the trend does not move the change ranges
 
 
 def area(km2_in, km2_out, p_in, p_out, p_ref):
@@ -49,24 +57,47 @@ mines = json.loads(path.read_text())
 for mine in mines:
     s = a[a["aid"] == mine["id"]]
     km2 = s.groupby("part")["part_km2"].first()
-    # Keep only points with a clear image in every year.
-    t = {part: s[s["part"] == part].pivot(index="pid", columns="year", values="mine").dropna() for part in ["in", "out", "ref"]}
+    # t: points with a clear image in 2019, 2023 and 2026. The change and its range compare the same points (paired).
+    # tall: every point and every year; a cloudy summer leaves a gap, not a lost point.
+    tall = {part: s[s["part"] == part].pivot(index="pid", columns="year", values="mine").reindex(columns=years) for part in ["in", "out", "ref"]}
+    t = {k: v[THREE].dropna() for k, v in tall.items()}
     share = lambda idx, yr: {k: t[k][yr].values[idx[k]].mean(axis=-1) for k in t}
     full = {k: np.arange(len(t[k])) for k in t}
+    # A year counts only if at least MIN_CLEAR of the points in every part had a clear image.
+    clear_share = {yr: min(float(tall[k][yr].notna().mean()) for k in tall) for yr in years}
+    used = [yr for yr in years if yr in THREE or clear_share[yr] >= MIN_CLEAR]
     est = {}
-    for yr in years:
-        p = share(full, yr)
+    for yr in used:
+        if yr in THREE:
+            p = share(full, yr)
+        else:
+            p = {k: float(np.nanmean(tall[k][yr].values)) for k in tall}
         est[yr] = float(area(km2["in"], km2["out"], p["in"], p["out"], p["ref"]))
     idx = {k: rng.integers(0, len(t[k]), (BOOT, len(t[k]))) for k in t}
     p0, p1 = share(idx, first), share(idx, last)
     diff = area(km2["in"], km2["out"], p1["in"], p1["out"], p1["ref"]) - area(km2["in"], km2["out"], p0["in"], p0["out"], p0["ref"])
     lo, hi = np.percentile(diff, [5, 95])
+    # Trend over every usable year: least-squares slope, with a 90% range from resampling points.
+    trend = None
+    if mine["area_km2"]["2019"] >= MIN_KM2 and len(used) >= MIN_TREND_YEARS:
+        yrs = np.array(used, float)
+        arr = {k: tall[k][used].values for k in tall}  # points x years, NaN where cloudy
+        def slope(rows):
+            with np.errstate(invalid="ignore"):
+                p = {k: np.nanmean(arr[k][rows[k]], axis=0) for k in arr}
+            y = area(km2["in"], km2["out"], p["in"], p["out"], p["ref"])
+            return float(np.polyfit(yrs, y, 1)[0])
+        boot = [slope({k: rng_trend.integers(0, len(arr[k]), len(arr[k])) for k in arr}) for _ in range(BOOT_TREND)]
+        trend = {"km2_per_year": round(slope({k: np.arange(len(arr[k])) for k in arr}), 3),
+                 "range": [round(float(np.percentile(boot, 5)), 3), round(float(np.percentile(boot, 95)), 3)], "years": [int(y) for y in used]}
     found = float(t["in"][first].mean())  # share of the mapped 2019 mine that the model finds
     mine["found_2019"] = round(found, 2)
     big, clear = mine["area_km2"]["2019"] >= MIN_KM2 and found >= MIN_FOUND, bool(lo > 0 or hi < 0)
     nd = s.groupby(["part", "year"])["NDVI"].median()
-    veg = {str(yr): round(float(nd["in", yr] / nd["ref", yr]), 2) for yr in years}
-    mine["model_area_km2"] = {str(yr): round(est[yr], 2) for yr in years} if big else None
+    veg = {str(yr): round(float(nd["in", yr] / nd["ref", yr]), 2) for yr in THREE}
+    mine["model_area_km2"] = {str(yr): round(est[yr], 2) for yr in used} if big else None
+    mine["trend"] = trend if big else None
+    mine["cloudy_years"] = [int(yr) for yr in years if yr not in used]
     mine["change_km2"] = round(est[last] - est[first], 2) if big else None
     mine["change_range_km2"] = [round(float(lo), 2), round(float(hi), 2)] if big else None
     mine["change_pct"] = round(100 * (est[last] - est[first]) / est[first], 1) if big and clear and est[first] > 0 else None
@@ -75,15 +106,15 @@ for mine in mines:
     # The same numbers for the reference ring show how many changes the model "sees" on land that nobody touched.
     if big:
         pct = lambda v: round(100 * float(v.mean()), 1)
-        new = {k: (t[k][years[0]] == 0) & (t[k][years[1]] == 1) & (t[k][years[2]] == 1) for k in t}
-        back = {k: (t[k][years[0]] == 1) & (t[k][years[1]] == 0) & (t[k][years[2]] == 0) for k in t}
-        mine["point_change"] = {"in_points": len(t["in"]), "out_points": len(t["out"]), "in_stay_pct": pct(t["in"].all(axis=1)),
+        new = {k: (t[k][first] == 0) & (t[k][MID] == 1) & (t[k][last] == 1) for k in t}
+        back = {k: (t[k][first] == 1) & (t[k][MID] == 0) & (t[k][last] == 0) for k in t}
+        mine["point_change"] = {"in_points": len(t["in"]), "out_points": len(t["out"]), "ref_points": len(t["ref"]), "in_stay_pct": pct(t["in"][THREE].all(axis=1)),
                                 "in_back_pct": pct(back["in"]), "out_new_pct": pct(new["out"]), "ref_new_pct": pct(new["ref"])}
     else:
         mine["point_change"] = None
     mine["veg_ratio"] = veg  # kept for research only: natural vegetation here is too sparse to judge rehabilitation
     mine["ndvi_recovery"] = round(veg[str(last)] - veg[str(first)], 2)
-    mine["reference_false_alarm"] = {str(yr): round(float(t["ref"][yr].mean()), 3) for yr in years}
+    mine["reference_false_alarm"] = {str(yr): round(float(tall["ref"][yr].mean()), 3) for yr in used}
 
 # Inspection order: by group, then by measured growth or by size. No weights, so anyone can check it.
 # Areas where the model failed come second: we know least about them, so a person should look.
@@ -99,10 +130,17 @@ for r, m in enumerate(sorted(mines, key=order), 1):
 INPUTS = ["B2", "B3", "B4", "B8", "B11", "B12", "B4_tex", "B11_tex", "NDVI_tex"]
 out = ROOT / "web/public/data/points"
 out.mkdir(exist_ok=True)
+# A point is shown if 2019, 2023 and 2026 are clear. A cloudy year in between repeats the year before it,
+# like the map, which keeps the last measured result until the next one.
 for aid, s in a.dropna(subset=INPUTS).groupby("aid"):
-    pts = [{"lon": round(g["lon"].iloc[0], 5), "lat": round(g["lat"].iloc[0], 5), "part": part, "p": [round(v, 2) for v in g["prob"]],
-            "v": [[round(x, 4) for x in r] for r in g[INPUTS].values.tolist()]}
-           for (part, _), g in s.sort_values("year").groupby(["part", "pid"]) if len(g) == len(years)]
+    pts = []
+    for (part, _), g in s.groupby(["part", "pid"]):
+        g = g.set_index("year").reindex(years)
+        if g.loc[THREE, "prob"].isna().any():
+            continue
+        g = g.ffill()
+        pts.append({"lon": round(g["lon"].iloc[0], 5), "lat": round(g["lat"].iloc[0], 5), "part": part, "p": [round(v, 2) for v in g["prob"]],
+                    "v": [[round(x, 4) for x in r] for r in g[INPUTS].values.tolist()]})
     (out / f"{aid}.json").write_text(json.dumps({"years": [int(y) for y in years], "inputs": INPUTS, "cutoff": info["cutoff"], "points": pts}, separators=(",", ":")))
 
 text = json.dumps(mines, ensure_ascii=False, indent=1)

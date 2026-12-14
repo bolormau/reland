@@ -8,10 +8,11 @@
 """
 import hashlib
 import json
+import re
 import os
 
 import laws
-from explain import MODELS, ROOT, STATUS, CheckFailed, NotReady, network_errors, numbers, ready, save
+from explain import EXPERT, MODELS, ROOT, STATUS, CheckFailed, NotReady, outside_text, trend_text, network_errors, numbers, ready, save
 
 KB = json.loads((ROOT / "genai/knowledge.json").read_text(encoding="utf-8"))
 PREPARED = json.loads((ROOT / "data/questions.json").read_text(encoding="utf-8"))
@@ -22,6 +23,7 @@ PROMPT = """Чи ReLand системийн туслах. Байгаль орчн
 - Албан ёсны, ойлгомжтой монгол хэлээр, 1–3 богино өгүүлбэрээр, хамгийн чухлыг нь эхэнд бич.
 - Эх сурвалжид байхгүй зүйлийг бүү нэм. Хариулт нь байхгүй бол answered=false гэж, ReLand-д ямар өгөгдөл байхгүйг хэл.
 - Хаанаас эхлэх тухай асуувал дүрмийг биш, эхний 4 бүсийн нэрийг дарааллаар нь хэл. Бусдыг нь бүү жагсаа.
+- Бүсэд нөхөн сэргээлт хийсэн эсэх, сэргэлтийн тухай асуултад хариултын төгсгөлд газар дээр нь шалгах шаардлагатайг заавал хэл.
 - Тоог эх сурвалжид байгаагаар нь бич. Шинээр бүү тооцоол, бүү дугуйл.
 - Өөрчлөлтийн тухай ярихдаа урьдчилсан үр дүн гэдгийг дурд. Хэн нэгнийг зөрчил гаргасан гэж бүү дүгнэ. Ирээдүйг бүү таамагла.
 - sources: хариултад ашигласан эх сурвалжийн id. Хариулт дахь тоо бүр эдгээр эх сурвалжид байх ёстой.
@@ -29,10 +31,15 @@ PROMPT = """Чи ReLand системийн туслах. Байгаль орчн
 """
 # Added only when the question is about rules and law parts were found (backend/laws.py).
 LAW_RULES = """- [law_...] ба [order_...] эх сурвалж нь хууль, тушаалын текстээс хайж олсон хэсгүүд. Ашиглавал хууль эсвэл тушаалын нэр, зүйл, заалтын дугаарыг нэрлэж, текстэд байгаагаар нь товч хэл.
+- Заалт юуг зөрчсөнд торгуулийг заасныг хуулийн өөрийн нэр томьёогоор яг хэл (жишээ нь «байгаль орчны менежментийн төлөвлөгөө»). Өөр баримт бичгээр, жишээ нь «нөхөн сэргээлтийн төлөвлөгөө» гэж бүү соль.
+- Асуултын нөхцөлийг (жишээ нь «нөхөн сэргээлт хийгээгүй») заалттай «буюу», «өөрөөр хэлбэл» гэж адилтгаж бүү тайлбарла. Эх сурвалжид тэр нөхцөлд шууд заасан торгууль байхгүй бол үүнийг хэлээд, холбогдох заалт юу гэж заасныг тусад нь хэл, хэрэглэх эсэхийг байцаагч, хуульч шийднэ гэж нэм.
+- Тушаал, аргачлал, журмыг нэрлэхдээ гарчигт байгаа дугаар, оныг нь хамт бич (жишээ нь «А-132/112»).
 - [summary_...] нь тайлан, гарын авлагын багийн бичсэн хураангуй. Ашиглавал аль байгууллагын, хэдэн оны баримт болохыг нэрлэ.
 - Зөвхөн текст доторх зүйл, заалтын дугаарыг (жишээ нь 39.7) иш тат. Эх сурвалжийн id-д байгаа тоо хуулийн заалт биш, түүнийг бүү бич.
+- Хууль, журмын заалт бол хэмжилтийн үр дүн биш: түүнийг «урьдчилсан үр дүн» гэж бүү нэрлэ.
 - Асуултад хамааралгүй хэсгийг бүү ашигла. Хариулт тэдгээр хэсэгт байхгүй бол answered=false.
 - Тушаал, аргачлал дотор иш татсан өөр хуулийн заалт (жишээ нь хуучин Эрүүгийн хууль) хүчингүй болсон байж болно. Ийм заалтаас торгууль, ял, мөнгөн дүнг бүү хэл. Зөвхөн хууль өөрөө ([law_...]) заасан бол хэл.
+- Тодорхой компани, уурхай хууль зөрчсөн эсэхийг асуувал answered=false болгож, ReLand зөрчил тогтоодоггүйг хэл.
 - Хуулийг ReLand-ийн хэмжилттэй холбож хэн нэгнийг зөрчил гаргасан гэж бүү дүгнэ. Хуулийг хэрхэн хэрэглэхийг байцаагч, хуульч шийднэ.
 """
 SCHEMA = {"type": "object", "properties": {"answer": {"type": "string"}, "answered": {"type": "boolean"}, "sources": {"type": "array", "items": {"type": "string"}}},
@@ -51,11 +58,15 @@ def area_line(a: dict) -> str:
         s += f"2019–2026 онд {abs(a['change_km2'])} км² {'тэлсэн' if a['change_status'] == 'growth' else 'багассан'} (урьдчилсан, 90%-ийн хязгаар {lo}–{hi} км²). "
     else:
         s += f"Дүгнэлт: {STATUS[a['change_status']]}. "
+    if t := trend_text(a):
+        s += f"Жил бүрийн хэмжилт: {t}. "
     if a["change_status"] == "unreliable":
         s += f"Загвар 2019 оны уурхайн {round(100 * a['found_2019'])}%-ийг л таньсан. "
     if p := a.get("point_change"):
         s += (f"2019 оны хил доторх цэгийн {p['in_stay_pct']}% нь 2019, 2023, 2026 онд бүгдэд нь уурхай (хөндөгдсөн хэвээр). Цэгийн {p['in_back_pct']}% нь 2019 онд уурхай байсан, 2023 ба 2026 онд уурхай биш гэж гарсан (сэргэсэн байж болзошгүй, нотолгоо биш). "
-              f"Хилээс гадна 1 км доторх цэгийн {p['out_new_pct']}% нь шинээр хөндөгдсөн; загвар жишиг газарт {p['ref_new_pct']}%-ийг андуурсан.")
+              f"Хилээс гадна 1 км доторх шинэ хөндөлт: {outside_text(p) or str(p['out_new_pct']) + '%'}. ")
+    if note := EXPERT.get(a["id"]):
+        s += f"Шинжээчийн урьдчилсан тэмдэглэл: {note['mn']}"
     return s.strip()
 
 
@@ -69,7 +80,9 @@ def sources(areas: list[dict]) -> dict[str, dict]:
     summary = (f"Шалгах дараалал, эхний 5 бүс (хаанаас эхлэх вэ гэвэл энэ): {first}. "
                f"Өмнөговийн {len(areas)} уурхайн бүс. 2019 онд зурагласан нийт талбай {total} км². 2019 оны талбайгаар хамгийн том 5 бүс, томоос нь: {largest}. Тэлсэн {n('growth')}: {names('growth')}. "
                f"Багассан {n('decline')}. Нүдээр шалгах {n('unreliable')}: {names('unreliable')}. Тодорхой өөрчлөлтгүй {n('unclear')}: {names('unclear')}. "
-               f"Хэмжихэд хэт жижиг {n('too_small')}: {names('too_small')}.")
+               f"Хэмжихэд хэт жижиг {n('too_small')}: {names('too_small')}. "
+               f"Өөрчлөлт хэмжигдээгүй нийт {n('unreliable') + n('too_small')} бүс (загвар найдвартай ажиллаагүй {n('unreliable')}, хэт жижиг {n('too_small')}) мөн шалгах шаардлагатай: "
+               f"хэмжигдээгүй гэдэг нь өөрчлөлтгүй гэсэн үг биш. Эхлээд {names('unreliable')}-г зургаас болон газар дээр нь шалгана.")
     return {"summary": {"title": "Бүх бүсийн дүн", "text": summary}, **KB, **{a["id"]: {"title": label(a), "text": area_line(a)} for a in areas}}
 
 
@@ -84,7 +97,20 @@ def problem(reply: dict, src: dict, question: str) -> str | None:
         return "no source"
     allowed = numbers(question + " " + " ; ".join(src[u]["title"] + " " + src[u]["text"] for u in used))
     bad = numbers(reply["answer"]) - allowed
-    return f"numbers not in the sources: {sorted(bad)}" if bad else None
+    if bad:
+        return f"numbers not in the sources: {sorted(bad)}"
+    # No labels exist after 2019, so a measured growth is always shown as provisional.
+    if reply["answered"] and re.search(r"км²", reply["answer"]) and re.search(r"тэлсэн|тэлж|багассан", reply["answer"]) and "урьдчилсан" not in reply["answer"].lower():
+        return "a change in km² without saying it is provisional (урьдчилсан)"
+    # An inspector needs the article: when a law article is used, the answer must name at least one of them.
+    articles = {u.split(":")[1].split("-")[0] for u in used if u.startswith("law_") and ":" in u}
+    if reply["answered"] and articles and not any(re.search(rf"(?<![\d.]){re.escape(a)}(?![\d])", reply["answer"]) for a in articles):
+        return f"law article not named: {sorted(articles)}"
+    # The same for orders: the number in the title (А-132/112) says which method is meant.
+    orders = {m for u in used if u.startswith("order_") for m in re.findall(r"А[-/]\d+", src[u]["title"])}
+    if reply["answered"] and orders and not any(o in reply["answer"] for o in orders):
+        return f"order number not named, article or order of the source: {sorted(orders)}"
+    return None
 
 
 def ask(question: str, areas: list[dict], use_cache: bool = True) -> dict:
@@ -121,11 +147,15 @@ def ask(question: str, areas: list[dict], use_cache: bool = True) -> dict:
         except (ValueError, KeyError, TypeError):
             why = "not valid JSON"
         if why is None:
+            used = list(dict.fromkeys(reply["sources"]))
             result = {"answer": reply["answer"].strip(), "answered": reply["answered"], "model": model,
-                      "sources": [{"id": u, "title": src[u]["title"]} for u in dict.fromkeys(reply["sources"])]}
+                      "sources": [{"id": u, "title": src[u]["title"]} for u in used]}
+            if law:  # a question about rules: always say it is not legal advice and how old the copy is
+                result["notice"] = laws.notice()
             if use_cache and question in PREPARED:
                 cache[key] = {"question": question, **result}
                 save(CACHE, cache)
             return {**result, "cached": False}
         contents = f"{question}\n\n(Өмнөх хариулт шалгалтад тэнцээгүй: {why}. Дүрмийг баримтлан дахин хариул.)"
-    raise CheckFailed(f"The answer did not pass the check: {why}")
+    reason = "numbers" if why.startswith("numbers") else "sources" if ("source" in why or "article" in why) else "empty"
+    raise CheckFailed(f"The answer did not pass the check: {why}", reason)
