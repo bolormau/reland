@@ -71,8 +71,14 @@ def test_law_search():
     assert all("байдлаар" not in c["name"] and "байдлаар" in c["title"] for c in laws.chunks())  # dates shown, not searched
     assert any(c["article"] == "45" for c in laws.search("Уурхайг хаахад тусгай зөвшөөрөл эзэмшигч ямар шаардлага биелүүлэх ёстой вэ?"))
     assert "legalinfo.mn" in laws.notice() and "2026" in laws.notice()
-    # old penalties quoted inside orders are never searchable
-    assert not any(w in c["text"] for c in laws.chunks() if c["id"].startswith("order_") for w in laws.OUTDATED)
+    # old laws quoted inside the 2015 method are never searchable, the text around them still is
+    method = " ".join(c["text"] for c in laws.chunks() if c["id"].startswith("order_rehab_method_2015"))
+    for old in ("хорих ял", "хөдөлмөрийн хөлсний доод хэмжээ", "хуулийн заалтаас", "39.7.Тухайн жилийн", "мэргэжлийн хяналтын алба хамтран"):
+        assert old not in method
+    assert "Шимт хөрсний хийсэлтийг зогсоох" in method and "MNS 5914:2008" in method
+    # the current 39.7 is found in the law itself
+    assert any("39.7.Тухайн жилийн" in c["text"] for c in laws.search("Тухайн жилийн нөхөн сэргээлтийг бүрэн хийгээгүй бол хууль ёсоор юу болох вэ?")
+               if c["id"].startswith("law_minerals:39"))
 
 
 def test_example_questions():

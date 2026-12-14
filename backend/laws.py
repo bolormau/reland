@@ -17,11 +17,12 @@ ARTICLE = re.compile(r"^(\d+(?:\.\d+)?) ?(?:дүгээр|дугаар) зүйл"
 ASKED = re.compile(r"(\d+(?:\.\d+)?) ?(?:дүгээр|дугаар|-р|р)? ?зүйл")
 CLAUSE = re.compile(r"(?<![\d.])(\d+\.\d+(?:\.\d+)*)")  # a clause such as 39.3 or 39.1.4
 SIZE = 1500
-# Parts of orders that quote other laws' penalties. The 2015 method quotes the old Criminal Code (fines, prison), which
-# has since been replaced, and the AI repeated it as if it were current. Penalties come only from the laws themselves.
-OUTDATED = ("Эрүүгийн хууль”-ийн заалтаас", "хорих ял", "хөдөлмөрийн хөлсний доод хэмжээ")
+# Section 9 of the 2015 method quotes other laws as they were in 2015: the old Criminal Code (fines, prison), which has been
+# replaced and which the AI repeated as if it were current, and an older copy of the Minerals Law (its 39.7 names another
+# inspection body). The quotes are cut out, from the first line up to the second; the current laws are in the knowledge base.
+QUOTED = {"order_rehab_method_2015.txt": ("“Үндсэн хууль”-ийн заалтаас:", "Хүчин төгөлдөр мөрдөгдөж буй нөхөн сэргээлтийн стандартууд:")}
 PER_LAW = 2
-HEADING = 0.5
+HEADING = 0.6  # 0.5 no longer finds the closure article (45), 0.7 loses article 39 for unfinished yearly rehabilitation
 # Word starts that show a question is about laws, rules, duties or fines.
 # General words (шаардлага, эрх, хугацаа, тооцоо) are left out: they also appear in questions about our data,
 # e.g. "шалгах шаардлагагүй юу?". An article number ("39 дүгээр зүйл", "39.7") is caught by about_rules below.
@@ -53,6 +54,15 @@ def notice() -> str:
     return NOTICE.format(date=dates[-1] if dates else "тодорхойгүй огноо")
 
 
+def read(file: str) -> str:
+    """The text of one source, without the old laws quoted in it (see QUOTED)."""
+    text = (KB / file).read_text(encoding="utf-8")
+    if file in QUOTED:
+        start, end = (text.index(line) for line in QUOTED[file])  # an error if the file changes, so old laws cannot come back unseen
+        text = text[:start] + text[end:]
+    return text
+
+
 def parts(text: str) -> list[str]:
     """Cuts a long text into parts of about SIZE characters, at line ends."""
     out, cur = [], ""
@@ -69,7 +79,7 @@ def chunks() -> list[dict]:
     out = []
     shown = titles()
     for file, title in titles(dated=False).items():
-        text = (KB / file).read_text(encoding="utf-8")
+        text = read(file)
         stem = file.removesuffix(".txt")
         heads = list(ARTICLE.finditer(text))
         if not heads:  # a short order: one part
@@ -79,8 +89,6 @@ def chunks() -> list[dict]:
         for no, body in sections:
             pieces = parts(body.strip())
             for k, piece in enumerate(pieces):
-                if not no and any(w in piece for w in OUTDATED):
-                    continue  # an order quoting an old penalty: left out (see OUTDATED)
                 cid = stem + (f":{no}" if no else "") + (f"-{k + 1}" if len(pieces) > 1 else "")
                 name = title + (f", {no} дүгээр зүйл" if no else "")
                 out.append({"id": cid, "title": shown[file] + (f", {no} дүгээр зүйл" if no else ""), "name": name, "article": no, "heading": body.strip().splitlines()[0] if no else title,  # an order without articles: its title says what it is about
