@@ -1,11 +1,12 @@
-# ReLand: pixel values for the 23 Ömnögovi areas in 2019, 2023 and 2026.
-# Run in Colab after sections 1-4 of 01_data_extraction.ipynb. Output: area_points.csv in Drive.
+# ReLand: pixel values for the 23 Ömnögovi areas in every summer from 2019 to 2026.
+# Run in Colab after sections 1-4 of 01_data_extraction.ipynb. Output: area_points_yearly.csv in Drive.
+# Batches already in area_parts (2019, 2023, 2026 from the first run) are reused, so only the new years are fetched.
 # The same points are used in every year, so a change comes from the land, not from new points.
 import os, time
 import numpy as np, pandas as pd, shapely
 from concurrent.futures import ThreadPoolExecutor
 
-UTM, YEARS = 32648, [2019, 2023, 2026]
+UTM, YEARS = 32648, list(range(2019, 2027))
 N_IN, N_OUT, N_REF = 150, 200, 100        # inside the 2019 border / within 1 km / undisturbed reference 2-5 km away
 PARTS = f"{OUT}/area_parts"; os.makedirs(PARTS, exist_ok=True)
 rng = np.random.default_rng(7)
@@ -74,5 +75,5 @@ if errors:
 else:
     X = pd.concat([pd.read_csv(f"{PARTS}/{k}.csv").assign(year=y_) for k, _, y_ in jobs], ignore_index=True)
     A = P.merge(X.drop(columns=["geo"], errors="ignore"), on="pid").dropna()
-    A.to_csv(f"{OUT}/area_points.csv", index=False)
-    print("Saved area_points.csv:", A.shape, "| points per year:", A.year.value_counts().to_dict())
+    A.to_csv(f"{OUT}/area_points_yearly.csv", index=False)
+    print("Saved area_points_yearly.csv:", A.shape, "| points per year:", A.year.value_counts().to_dict())

@@ -1,6 +1,6 @@
-"""Estimate each area's disturbed land and relative vegetation for 2019, 2023 and 2026, and update mines.json.
+"""Estimate each area's disturbed land and relative vegetation for every measured year (2019-2026), and update mines.json.
 
-Usage: python ml/build_changes.py <area_points.csv> <v3_train.csv>
+Usage: python ml/build_changes.py <area_points_yearly.csv or area_points.csv> <v3_train.csv>
 
 Method: the same points and the same model are used in every year.
 Each area is measured with a model trained WITHOUT that area. Otherwise the model remembers the 2019 pixels it was
@@ -37,6 +37,9 @@ for aid, pts in a.groupby("aid"):
 a["mine"] = (a["prob"] >= info["cutoff"]).astype(float)
 years = sorted(a["year"].unique())
 first, last = years[0], years[-1]
+# The point history (new / still / possibly recovered) needs two later years that agree: 2023 and 2026, as before.
+MID = 2023 if 2023 in years else years[len(years) // 2]
+THREE = [first, MID, last]
 rng = np.random.default_rng(42)
 
 
@@ -75,9 +78,9 @@ for mine in mines:
     # The same numbers for the reference ring show how many changes the model "sees" on land that nobody touched.
     if big:
         pct = lambda v: round(100 * float(v.mean()), 1)
-        new = {k: (t[k][years[0]] == 0) & (t[k][years[1]] == 1) & (t[k][years[2]] == 1) for k in t}
-        back = {k: (t[k][years[0]] == 1) & (t[k][years[1]] == 0) & (t[k][years[2]] == 0) for k in t}
-        mine["point_change"] = {"in_points": len(t["in"]), "out_points": len(t["out"]), "in_stay_pct": pct(t["in"].all(axis=1)),
+        new = {k: (t[k][first] == 0) & (t[k][MID] == 1) & (t[k][last] == 1) for k in t}
+        back = {k: (t[k][first] == 1) & (t[k][MID] == 0) & (t[k][last] == 0) for k in t}
+        mine["point_change"] = {"in_points": len(t["in"]), "out_points": len(t["out"]), "in_stay_pct": pct(t["in"][THREE].all(axis=1)),
                                 "in_back_pct": pct(back["in"]), "out_new_pct": pct(new["out"]), "ref_new_pct": pct(new["ref"])}
     else:
         mine["point_change"] = None
