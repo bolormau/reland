@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { AiInMongolian, T } from "./T";
 
 type State = { s: "idle" | "loading" | "error" } | { s: "done"; text: string };
 
@@ -19,15 +20,15 @@ export default function Explain({ id }: { id: string }) {
     <div className="explain" aria-live="polite">
       {state.s === "done" ? (
         <>
-          <p>{state.text}</p>
-          <p className="source">AI бичсэн. Текст дэх тоо бүрийг хэмжилтийн өгөгдөлтэй автоматаар тулгасан.</p>
+          <p lang="mn">{state.text}</p>
+          <p className="source"><T k="aiWrote" /> <AiInMongolian /></p>
         </>
       ) : (
         <>
           <button className="secondary" onClick={load} disabled={state.s === "loading"}>
-            {state.s === "loading" ? "Бичиж байна…" : state.s === "error" ? "Дахин оролдох" : "AI тайлбар авах"}
+            <T k={state.s === "loading" ? "writing" : state.s === "error" ? "retry" : "getExplain"} />
           </button>
-          {state.s === "error" && <p className="source">AI тайлбар одоогоор бэлэн биш байна.</p>}
+          {state.s === "error" && <p className="source"><T k="explainFailed" /></p>}
         </>
       )}
     </div>

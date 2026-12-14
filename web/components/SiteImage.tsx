@@ -1,3 +1,5 @@
+import { T } from "./T";
+
 type Ring = number[][];
 type Props = { id: string; year: number; box: [number, number, number, number]; rings: Ring[]; bbox: [number, number, number, number] };
 
@@ -12,12 +14,12 @@ export default function SiteImage({ id, year, box, rings, bbox }: Props) {
   const path = rings.map((r) => `M${r.map(([x, y]) => `${X(x).toFixed(2)} ${Y(y).toFixed(2)}`).join("L")}Z`).join("");
   return (
     <figure>
-      <svg viewBox={`${left} ${top} ${width} ${height}`} role="img" aria-label={`${year} оны хиймэл дагуулын зураг, 2019 оны хилтэй`}>
+      <svg viewBox={`${left} ${top} ${width} ${height}`} role="img" aria-label={`Sentinel-2, ${year}`}>
         <image href={`/data/years/${id}-${year}.webp`} width={W} height={H} preserveAspectRatio="none" />
         <path d={path} fill="none" stroke="#000" strokeOpacity="0.5" strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
         <path d={path} fill="none" stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       </svg>
-      <figcaption>{year} он</figcaption>
+      <figcaption><T k="yearLabel" a={[year]} /></figcaption>
     </figure>
   );
 }

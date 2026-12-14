@@ -1,4 +1,8 @@
+"use client";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/prefs";
 import { Icon } from "./Globe";
+import { T } from "./T";
 import { measuredYear, type Area, type Photo } from "./types";
 
 export type Mode = "photo" | "ai" | "change";
@@ -15,38 +19,39 @@ export default function Timeline({ mode, stop, loading, playing, photo, area, on
   const centre = (i: number) => `${((i + 0.5) / n) * 100}%`;
   const sharp = stop === null || stop === 2026;
   const measured = measuredYear(stop ?? 2026);
+  const lang = useLang();
   return (
     <div className="glass timeline">
       {mode === "change" && stop !== null && area.model_area_km2 && (
         <p className="replay" aria-live="polite">
           <b>{stop}</b>
-          <span>{stop === measured ? <>AI хэмжсэн талбай <b>{area.model_area_km2[measured].toFixed(1)} км²</b></> : `Зураг ${stop} оных, цэгүүд ${measured} оны хэмжилт`}</span>
+          <span>{stop === measured ? <><T k="aiMeasured" /> <b>{area.model_area_km2[measured].toFixed(1)} <T k="km2" /></b></> : <T k="replayNote" a={[stop, measured]} />}</span>
         </p>
       )}
       <div className="timeline-row">
-        <div className="switch" role="group" aria-label="Харагдац">
-          <button aria-pressed={mode === "photo"} onClick={() => onMode("photo")}>Зураг</button>
-          <button aria-pressed={mode === "ai"} onClick={() => onMode("ai")}>AI харах</button>
-          {area.point_change && <button aria-pressed={mode === "change"} onClick={() => onMode("change")}>Өөрчлөлт</button>}
+        <div className="switch" role="group" aria-label={t(lang, "view")}>
+          <button aria-pressed={mode === "photo"} onClick={() => onMode("photo")}><T k="vPhoto" /></button>
+          <button aria-pressed={mode === "ai"} onClick={() => onMode("ai")}><T k="vAi" /></button>
+          {area.point_change && <button aria-pressed={mode === "change"} onClick={() => onMode("change")}><T k="vChange" /></button>}
         </div>
-        <button className="play" onClick={onPlay} aria-label={playing ? "Зогсоох" : "Жил жилээр тоглуулах"} title={playing ? "Зогсоох" : "Жил жилээр тоглуулах"}>
+        <button className="play" onClick={onPlay} aria-label={t(lang, playing ? "stop" : "playYears")} title={t(lang, playing ? "stop" : "playYears")}>
           <Icon d={playing ? "M6 4v10M12 4v10" : "M6 3.5l8 5.5-8 5.5z"} />
         </button>
-        <div className="track" role="group" aria-label="Он" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
+        <div className="track" role="group" aria-label={t(lang, "year")} style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
           <span className="rail" style={{ left: centre(0), right: centre(0) }} aria-hidden />
           <span className="rail done" style={{ left: centre(0), width: `${(at / n) * 100}%` }} aria-hidden />
           <span className={`thumb${loading ? " loading" : ""}`} style={{ left: centre(at) }} aria-hidden />
-          {stops.map((s) => <button key={s ?? "sharp"} className={mode === "change" && s === measuredYear(s ?? 0) ? "measured" : undefined} aria-pressed={s === stop} onClick={() => onStop(s)}>{s ?? "Тод зураг"}</button>)}
+          {stops.map((s) => <button key={s ?? "sharp"} className={mode === "change" && s === measuredYear(s ?? 0) ? "measured" : undefined} aria-pressed={s === stop} onClick={() => onStop(s)}>{s === null ? <><span className="y-full"><T k="sharpest" /></span><span className="y-short"><T k="sharpestShort" /></span></> : <><span className="y-full">{s}</span><span className="y-short" aria-hidden>’{String(s).slice(2)}</span></>}</button>)}
         </div>
       </div>
       <p className="legend">
-        <span><i className="key-line" />2019 оны хил</span>
-        {mode === "ai" && <><span><i className="key-dot full" />AI: уурхай</span><span><i className="key-dot" />AI: уурхай биш</span><span>Цэг дээр дарж үзээрэй</span></>}
+        <span><i className="key-line" /><T k="border2019" /></span>
+        {mode === "ai" && <><span><i className="key-dot full" /><T k="aiMine" /></span><span><i className="key-dot" /><T k="aiNotMine" /></span><span className="hint"><T k="tapPoint" /></span></>}
         {mode === "change" && <>
-          <span><i className="key-dot stay" />Хөндөгдсөн хэвээр</span><span><i className="key-dot new" />Шинээр хөндөгдсөн</span>
-          <span><i className="key-dot back" />Сэргэсэн байж болзошгүй</span><span><i className="key-plus" />Зөвхөн 2026 онд илэрсэн</span>
+          <span><i className="key-dot stay" /><T k="kStay" /></span><span><i className="key-dot new" /><T k="kNew" /></span>
+          <span><i className="key-dot back" /><T k="kBack" /></span><span><i className="key-plus" /><T k="kOnce" /></span>
         </>}
-        {sharp && photo && <span>Зураг: {photo.date}</span>}
+        {sharp && photo && <span><T k="photoDate" a={[photo.date]} /></span>}
         {!sharp && <span>Sentinel-2 · EOxCloudless by EOX (Copernicus {stop})</span>}
       </p>
     </div>

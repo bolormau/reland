@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Explain from "@/components/Explain";
+import { ExpertNote, ExpertTag } from "@/components/Expert";
+import { Both, T } from "@/components/T";
+import { t, type Key, type Lang } from "@/lib/i18n";
 import Logo from "@/components/Logo";
 import PrintButton from "@/components/PrintButton";
 import SheetDate from "@/components/SheetDate";
@@ -17,16 +20,10 @@ export const dynamicParams = false;
 export const generateStaticParams = () => getAreas().map((a) => ({ id: a.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = find((await params).id);
-  return { title: a ? `Шалгалтын хуудас, ${title(a)}` : "Бүс" };
+  return { title: a ? t("mn", "sheetTitleMeta", title(a)) : "ReLand" };
 }
 
-const CHECKS = [
-  "Уурхайн хил 2019 оны хилээс хэтэрсэн",
-  "Хилээс гадна шинээр хөндсөн газар байгаа",
-  "Техникийн нөхөн сэргээлт хийсэн (тэгшилсэн, шимт хөрс хучсан)",
-  "Биологийн нөхөн сэргээлт хийсэн (тарьсан, ургасан ургамалтай)",
-  "Овоолго, тоосжилт, усны цөөрөм хэвийн байдалтай",
-];
+const CHECKS: Key[] = ["check1", "check2", "check3", "check4", "check5"];
 
 export default async function AreaPage({ params }: Props) {
   const a = find((await params).id);
@@ -35,66 +32,68 @@ export default async function AreaPage({ params }: Props) {
   const rings = (readData<Geo>("mines.geojson")?.features ?? []).filter((f) => f.properties.id === a.id)
     .flatMap((f) => (f.geometry.type === "Polygon" ? (f.geometry.coordinates as number[][][]) : (f.geometry.coordinates as number[][][][]).flat()));
   const c = a.point_change;
-  const rows: [string, string][] = [
-    [`${YEAR} онд зурагласан талбай`, `${km2(a.area_km2[YEAR])} км²`],
-    [`${YEAR}–${LAST} оны өөрчлөлт`, changeText(a)],
-    ...(a.change_range_km2 ? [["Өөрчлөлтийн 90%-ийн хязгаар", `${a.change_range_km2[0].toFixed(2)}-аас ${a.change_range_km2[1].toFixed(2)} км²`] as [string, string]] : []),
-    ...(c ? [
-      ["Хил доторх газар: хөндөгдсөн хэвээр", `${c.in_stay_pct}%`], ["Хил доторх газар: сэргэсэн байж болзошгүй", `${c.in_back_pct}%`],
-      ["Хилээс гадна 1 км дотор: шинээр хөндөгдсөн", `${c.out_new_pct}%`], ["Харьцуулах нь: хөндөөгүй газрыг AI шинэ гэж андуурсан", `${c.ref_new_pct}%`],
-    ] as [string, string][] : []),
-    ...(a.found_2019 !== undefined ? [[`${YEAR} оны уурхайгаас AI таньсан хувь`, `${Math.round(100 * a.found_2019)}%`] as [string, string]] : []),
+  type Row = [(l: Lang) => string, (l: Lang) => string];
+  const rows: Row[] = [
+    [(l) => t(l, "rArea2019", YEAR), (l) => `${km2(a.area_km2[YEAR])} ${t(l, "km2")}`],
+    [(l) => t(l, "rChange", YEAR, LAST), (l) => changeText(a, l)],
+    ...(a.change_range_km2 ? [[(l) => t(l, "rRange"), (l) => t(l, "rRangeV", a.change_range_km2![0].toFixed(2), a.change_range_km2![1].toFixed(2))] as Row] : []),
+    ...(c ? ([
+      [(l) => t(l, "rStay"), () => `${c.in_stay_pct}%`], [(l) => t(l, "rBack"), () => `${c.in_back_pct}%`],
+      [(l) => t(l, "rNew"), () => `${c.out_new_pct}%`], [(l) => t(l, "rRef"), () => `${c.ref_new_pct}%`],
+    ] as Row[]) : []),
+    ...(a.found_2019 !== undefined ? [[(l) => t(l, "rFound", YEAR), () => `${Math.round(100 * a.found_2019!)}%`] as Row] : []),
   ];
   return (
     <main className="page sheet-page">
       <div className="sheet-tools no-print">
-        <Link className="secondary" href={`/#${a.id}`}>Газрын зураг</Link>
-        <a className="secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lon}`}>Очих чиглэл</a>
+        <Link className="secondary" href={`/map#${a.id}`}><T k="navMap" /></Link>
+        <a className="secondary" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lon}`}><T k="directions" /></a>
         <PrintButton />
       </div>
 
       <article className="sheet">
         <header>
-          <p className="sheet-brand"><Logo size={30} /><span><b>ReLand</b>Уурхайн газрын өөрчлөлтийн хяналт</span></p>
-          <dl><div><dt>Дугаар</dt><dd>RL-{a.id.toUpperCase()}</dd></div><div><dt>Огноо</dt><dd><SheetDate /></dd></div></dl>
+          <p className="sheet-brand"><Logo size={30} /><span><b>ReLand</b><T k="sheetBrand" /></span></p>
+          <dl><div><dt><T k="sheetNo" /></dt><dd>RL-{a.id.toUpperCase()}</dd></div><div><dt><T k="sheetDate" /></dt><dd><SheetDate /></dd></div></dl>
         </header>
-        <h1>Газар дээрх шалгалтын хуудас</h1>
+        <h1><T k="sheetH1" /></h1>
         <table className="sheet-info">
           <tbody>
-            <tr><th>Бүс</th><td>{title(a)}</td><th>Аймаг</th><td>{a.aimag}</td></tr>
-            <tr><th>Солбицол</th><td>{coords(a)}</td><th>Шалгах дараалал</th><td>{rank(a)} ({groupOf(a).name})</td></tr>
+            <tr><th><T k="thArea" /></th><td><Both f={(l) => title(a, l)} /><ExpertTag id={a.id} /></td><th><T k="sheetAimag" /></th><td>{a.aimag}</td></tr>
+            <tr><th><T k="sheetCoords" /></th><td>{coords(a)}</td><th><T k="sheetOrder" /></th><td>{rank(a)} (<T k={groupOf(a).name} />)</td></tr>
           </tbody>
         </table>
 
         {box && (
           <section>
-            <h2>1. Хиймэл дагуулын зураг</h2>
+            <h2><T k="sheetS1" /></h2>
             <div className="pair">{[2019, 2025].map((y) => <SiteImage key={y} id={a.id} year={y} box={box} rings={rings} bbox={a.bbox} />)}</div>
-            <p className="small">Цагаан шугам: 2019 оны хил (Maus et al., 2022). Зураг: Sentinel-2, EOxCloudless by EOX (modified Copernicus Sentinel data 2019, 2025).</p>
+            <p className="small"><T k="sheetS1Note" /></p>
           </section>
         )}
         <section>
-          <h2>2. Хэмжилтийн дүн (газар дээр нь батлаагүй)</h2>
-          <table><tbody>{rows.map(([k, v]) => <tr key={k}><th>{k}</th><td className="num">{v}</td></tr>)}</tbody></table>
+          <h2><T k="sheetS2" /></h2>
+          <table><tbody>{rows.map(([k, v]) => <tr key={k("mn")}><th><Both f={k} /></th><td className="num"><Both f={v} /></td></tr>)}</tbody></table>
+          <ExpertNote id={a.id} />
         </section>
         <section>
-          <h2>3. Газар дээр нь шалгах</h2>
+          <h2><T k="sheetS3" /></h2>
           <table className="sheet-checks">
-            <thead><tr><th>№</th><th>Шалгах зүйл</th><th>Тийм</th><th>Үгүй</th><th>Тайлбар</th></tr></thead>
-            <tbody>{CHECKS.map((q, i) => <tr key={q}><td>{i + 1}</td><td>{q}</td><td><i /></td><td><i /></td><td /></tr>)}</tbody>
+            <thead><tr><th><T k="thNo" /></th><th><T k="sheetItem" /></th><th><T k="sheetYes" /></th><th><T k="sheetNoAns" /></th><th><T k="sheetNote" /></th></tr></thead>
+            <tbody>{CHECKS.map((q, i) => <tr key={q}><td>{i + 1}</td><td><T k={q} /></td><td><i /></td><td><i /></td><td /></tr>)}</tbody>
           </table>
         </section>
         <section>
-          <h2>4. Дүгнэлт</h2>
+          <h2><T k="sheetS4" /></h2>
           <div className="write"><i /><i /><i /></div>
           <div className="signs">
-            {["Шалгалт хийсэн", "Уурхайн төлөөлөгч"].map((who) => <div key={who}><b>{who}</b><p><span>Нэр, албан тушаал</span></p><p><span>Гарын үсэг, огноо</span></p></div>)}
+            {(["signInspector", "signMine"] as const).map((who) => <div key={who}><b><T k={who} /></b><p><span><T k="signName" /></span></p><p><span><T k="signSign" /></span></p></div>)}
           </div>
         </section>
-        <footer>Туслах баримт. Төрийн байгууллагын албан ёсны маягт биш. Хэмжилтийг хиймэл дагуулын зургаас AI загвараар тооцсон тул зөрчлийн нотолгоо болохгүй, газар дээр нь баталгаажуулна.</footer>
+        <footer><T k="sheetFoot" /></footer>
       </article>
 
-      {a.change_status && <section className="panel no-print"><h2>AI тайлбар</h2><Explain id={a.id} /></section>}
+      {a.change_status && <section className="panel no-print"><h2><T k="aiExplain" /></h2><Explain id={a.id} /></section>}
     </main>
   );
 }

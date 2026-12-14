@@ -1,6 +1,8 @@
 "use client";
 import type * as CesiumNS from "cesium";
 import { useEffect, useRef, useState } from "react";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/prefs";
 import DotCard from "./DotCard";
 import { createOverlay, type Overlay } from "./overlay";
 import type { AiPoints, Area } from "./types";
@@ -61,6 +63,7 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
   const [flat, setFlat] = useState(false);
   const [heading, setHeading] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const lang = useLang();
 
   useEffect(() => {
     let cancelled = false;
@@ -227,19 +230,19 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
       </div>
       <div className="map-tools">
         <div className="glass tool-group">
-          <button onClick={() => orbit({ scale: 0.5 })} aria-label="Томруулах" title="Томруулах"><Icon d="M9 3v12M3 9h12" /></button>
-          <button onClick={() => orbit({ scale: 2 })} aria-label="Жижигрүүлэх" title="Жижигрүүлэх"><Icon d="M3 9h12" /></button>
+          <button onClick={() => orbit({ scale: 0.5 })} aria-label={t(lang, "zoomIn")} title={t(lang, "zoomIn")}><Icon d="M9 3v12M3 9h12" /></button>
+          <button onClick={() => orbit({ scale: 2 })} aria-label={t(lang, "zoomOut")} title={t(lang, "zoomOut")}><Icon d="M3 9h12" /></button>
         </div>
         <div className="glass tool-group">
-          <button onClick={() => { orbit({ pitch: ((flat ? -50 : -90) * Math.PI) / 180 }); setFlat(!flat); }} title={flat ? "3D харагдац" : "Дээрээс харах"}>{flat ? "3D" : "2D"}</button>
-          <button onClick={() => orbit({ heading: 0 })} aria-label="Хойд зүг рүү эргүүлэх" title="Хойд зүг рүү эргүүлэх">
+          <button onClick={() => { orbit({ pitch: ((flat ? -50 : -90) * Math.PI) / 180 }); setFlat(!flat); }} title={t(lang, flat ? "view3d" : "viewTop")} aria-label={t(lang, flat ? "view3d" : "viewTop")}>{flat ? "3D" : "2D"}</button>
+          <button onClick={() => orbit({ heading: 0 })} aria-label={t(lang, "north")} title={t(lang, "north")}>
             <span style={{ display: "grid", transform: `rotate(${-heading}deg)` }}><Icon d="M9 2l4 13-4-3-4 3z" /></span>
           </button>
-          <button onClick={home} aria-label="Өмнөговийг бүтнээр харах" title="Өмнөговийг бүтнээр харах"><Icon d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4" /></button>
+          <button onClick={home} aria-label={t(lang, "home")} title={t(lang, "home")}><Icon d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4" /></button>
         </div>
       </div>
       {state !== "ready" && (
-        <p className="map-status" role="status">{state === "loading" ? "Газрын зургийг ачаалж байна" : "Газрын зураг ачаалсангүй. Хуудсаа дахин ачаална уу."}</p>
+        <p className="map-status" role="status">{t(lang, state === "loading" ? "mapLoading" : "mapFailed")}</p>
       )}
     </div>
   );

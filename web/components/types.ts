@@ -1,3 +1,6 @@
+import { CONFIRMED } from "@/lib/expert";
+import { t, type Key, type Lang } from "@/lib/i18n";
+
 export type ChangeStatus = "growth" | "decline" | "unclear" | "too_small" | "unreliable";
 export type Area = {
   id: string;
@@ -22,33 +25,29 @@ export type Area = {
 
 export const YEAR = "2019";
 export const LAST = "2026";
-export const PENDING = "Тооцоолж байна";
 export const km2 = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: v < 10 ? 2 : 1, maximumFractionDigits: v < 10 ? 2 : 1 });
-/** Unnamed areas get a neutral label. We never guess a name. */
-export const title = (a: Area) => a.name ?? `Бүс ${a.id.slice(-2)}`;
+/** Unnamed areas get a neutral label. We never guess a name. English names come from the expert review. */
+export const title = (a: Area, lang: Lang = "mn") =>
+  lang === "en" ? CONFIRMED[a.id] ?? t("en", "areaName", a.id.slice(-2)) : a.name ?? t("mn", "areaName", a.id.slice(-2));
 export const coords = (a: Area) => `${a.lat.toFixed(3)}° N, ${a.lon.toFixed(3)}° E`;
 export const rank = (a: Area) => a.priority_rank ?? a.rank_2019_area;
 export const byRank = (areas: Area[]) => [...areas].sort((a, b) => rank(a) - rank(b));
 
-export function changeText(a: Area) {
+export function changeText(a: Area, lang: Lang) {
   switch (a.change_status) {
-    case "growth": return `${km2(a.change_km2!)} км² тэлсэн`;
-    case "decline": return `${km2(Math.abs(a.change_km2!))} км² багассан`;
-    case "unclear": return "Тодорхой өөрчлөлтгүй";
-    case "too_small": return "Хэмжихэд хэт жижиг";
-    case "unreliable": return "Автоматаар хэмжээгүй";
-    default: return PENDING;
+    case "growth": return t(lang, "chGrowth", km2(a.change_km2!));
+    case "decline": return t(lang, "chDecline", km2(Math.abs(a.change_km2!)));
+    case "unclear": return t(lang, "chUnclear");
+    case "too_small": return t(lang, "chTooSmall");
+    case "unreliable": return t(lang, "chUnreliable");
+    default: return t(lang, "pending");
   }
 }
 
 /** The list, the table and the ranking all use these groups, in this order. */
-export const GROUPS: { status: ChangeStatus; name: string; why: string; column: string }[] = [
-  { status: "growth", name: "Тэлсэн", why: "Тэлэлт нь тодорхой хэмжигдсэн тул эхэлж шалгах шаардлагатай.", column: "тэлэлт, км²" },
-  { status: "decline", name: "Багассан", why: "Талбай нь тодорхой багассан.", column: "өөрчлөлт, км²" },
-  { status: "unreliable", name: "Нүдээр шалгах", why: "AI энд уурхайг сайн таниагүй тул хүн зургаар болон газар дээр нь шалгах шаардлагатай.", column: "2019 он, км²" },
-  { status: "unclear", name: "Тодорхой өөрчлөлтгүй", why: "Хэмжсэн, гэхдээ алдааны хязгаараас давсан өөрчлөлт илрээгүй.", column: "2019 он, км²" },
-  { status: "too_small", name: "Хэт жижиг", why: "0.5 км²-ээс жижиг тул өөрчлөлтийг найдвартай хэмжих боломжгүй.", column: "2019 он, км²" },
-];
+export const GROUPS: { status: ChangeStatus; name: Key; why: Key; column: Key }[] = (["growth", "decline", "unreliable", "unclear", "too_small"] as const).map(
+  (status) => ({ status, name: `g_${status}`, why: `g_${status}_why`, column: `g_${status}_col` }),
+);
 export const inGroups = (areas: Area[]) => GROUPS.map((g) => ({ ...g, areas: byRank(areas).filter((a) => a.change_status === g.status) })).filter((g) => g.areas.length);
 export const groupOf = (a: Area) => GROUPS.find((g) => g.status === a.change_status)!;
 const changed = (a: Area) => a.change_status === "growth" || a.change_status === "decline";

@@ -1,7 +1,12 @@
+"use client";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/prefs";
+
 /** Line chart for one measure over time. Values stand under the axis, so no label covers a line. */
 type Props = { title: string; note: string; data: Record<string, number>; digits: number; range?: [number, number]; line?: number };
 
 export default function Trend({ title, note, data, digits, range, line }: Props) {
+  const lang = useLang();
   const years = Object.keys(data).map(Number).sort();
   const first = years[0], last = years[years.length - 1];
   const max = Math.max(...Object.values(data), line ?? 0, range?.[1] ?? 0) * 1.06;
@@ -11,7 +16,7 @@ export default function Trend({ title, note, data, digits, range, line }: Props)
   return (
     <figure className="trend">
       <figcaption>{title}<small>{note}</small></figcaption>
-      <svg viewBox="0 0 280 136" role="img" aria-label={`${title}: ${years.map((yr) => `${yr} онд ${data[yr].toFixed(digits)}`).join(", ")}`}>
+      <svg viewBox="0 0 280 136" role="img" aria-label={`${title}: ${years.map((yr) => t(lang, "trendAria", yr, data[yr].toFixed(digits))).join(", ")}`}>
         <path d="M0 96H280" className="axis" />
         {line !== undefined && <path d={`M0 ${y(line)}H280`} className="ref" />}
         <path d={`${path}L${x(last)} 96L${x(first)} 96Z`} className="under" />
