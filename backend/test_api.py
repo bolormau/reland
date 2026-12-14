@@ -126,6 +126,10 @@ def test_explain_parts(monkeypatch, tmp_path):
     r = explain.explain(area)
     assert set(r["parts"]) == {"observed", "why", "check"} and r["text"].startswith("Оюу толгой 7.55")
     assert explain.explain(area)["cached"] is True
+    expert = json.dumps({"observed": "Шинжээчийн дүгнэлтээр 7.55 км² тэлсэн.", "why": "Урьдчилсан.", "check": "Овоолго."})
+    fake_gemini(monkeypatch, tmp_path, [expert, expert, expert])
+    r = client.post("/explain/omn-08")  # no expert note for omn-08: crediting an expert is held back
+    assert r.status_code == 502 and r.json()["reason"] == "sources"
     fake_gemini(monkeypatch, tmp_path, [bad, bad, bad])
     r = client.post("/explain/omn-04")
     assert r.status_code == 502 and r.json()["reason"] == "numbers"
