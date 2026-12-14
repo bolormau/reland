@@ -31,9 +31,26 @@ RULE_WORDS = ("хууль", "хуул", "журам", "журм", "тушаал"
               "зардал", "барьцаа", "бичил", "тарих", "тариа", "гарын авлага", "ОҮИТБС", "EITI", "АХБ", "ADB")
 
 
-def titles() -> dict[str, str]:
+def sources_list() -> list[dict]:
     with open(KB / "sources.csv", encoding="utf-8") as f:
-        return {r["file"]: r["title"] for r in csv.DictReader(f) if r["status"] == "added" and r["file"].endswith(".txt")}
+        return [r for r in csv.DictReader(f) if r["status"] == "added" and r["file"].endswith(".txt")]
+
+
+def titles(dated: bool = True) -> dict[str, str]:
+    """File -> title. Shown with the date the text was taken: laws change, so an answer must say which copy it read.
+    The search uses the plain title: the date is noise there, and with it the closure article (45) was no longer found."""
+    return {r["file"]: r["title"] + (f" (текст {r['retrieved']}-ны байдлаар)" if dated and r.get("retrieved") else "")
+            for r in sources_list()}
+
+
+# Shown under every answer that used a law or order: the AI reads a copy, which can be out of date.
+NOTICE = ("Анхаар: энэ нь хуулийн зөвлөгөө биш. ReLand хууль, тушаалын {date}-ны байдлаарх хуулбараас хайсан. "
+          "Хүчин төгөлдөр эхийг legalinfo.mn-ээс шалгаж, хуульч эсвэл байцаагчтай зөвлөнө үү.")
+
+
+def notice() -> str:
+    dates = sorted({r["retrieved"] for r in sources_list() if r.get("retrieved")})
+    return NOTICE.format(date=dates[-1] if dates else "тодорхойгүй огноо")
 
 
 def parts(text: str) -> list[str]:
@@ -50,7 +67,8 @@ def parts(text: str) -> list[str]:
 def chunks() -> list[dict]:
     """One entry per article part: id, title and text. The id names the file and the article, e.g. law_minerals:39."""
     out = []
-    for file, title in titles().items():
+    shown = titles()
+    for file, title in titles(dated=False).items():
         text = (KB / file).read_text(encoding="utf-8")
         stem = file.removesuffix(".txt")
         heads = list(ARTICLE.finditer(text))
@@ -65,7 +83,7 @@ def chunks() -> list[dict]:
                     continue  # an order quoting an old penalty: left out (see OUTDATED)
                 cid = stem + (f":{no}" if no else "") + (f"-{k + 1}" if len(pieces) > 1 else "")
                 name = title + (f", {no} дүгээр зүйл" if no else "")
-                out.append({"id": cid, "title": name, "article": no, "heading": body.strip().splitlines()[0] if no else title,  # an order without articles: its title says what it is about
+                out.append({"id": cid, "title": shown[file] + (f", {no} дүгээр зүйл" if no else ""), "name": name, "article": no, "heading": body.strip().splitlines()[0] if no else title,  # an order without articles: its title says what it is about
                             "text": " ".join(piece.split())})
     return out
 
@@ -78,7 +96,7 @@ def index():
     items = chunks()
     vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, lowercase=True)
     head = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, lowercase=True)
-    return items, (vec, vec.fit_transform([c["title"] + " " + c["text"] for c in items])), (head, head.fit_transform([c["heading"] for c in items]))
+    return items, (vec, vec.fit_transform([c["name"] + " " + c["text"] for c in items])), (head, head.fit_transform([c["heading"] for c in items]))
 
 
 def about_rules(question: str) -> bool:

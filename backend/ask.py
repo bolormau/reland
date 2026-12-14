@@ -8,6 +8,7 @@
 """
 import hashlib
 import json
+import re
 import os
 
 import laws
@@ -30,6 +31,7 @@ PROMPT = """Чи ReLand системийн туслах. Байгаль орчн
 """
 # Added only when the question is about rules and law parts were found (backend/laws.py).
 LAW_RULES = """- [law_...] ба [order_...] эх сурвалж нь хууль, тушаалын текстээс хайж олсон хэсгүүд. Ашиглавал хууль эсвэл тушаалын нэр, зүйл, заалтын дугаарыг нэрлэж, текстэд байгаагаар нь товч хэл.
+- Тушаал, аргачлал, журмыг нэрлэхдээ гарчигт байгаа дугаар, оныг нь хамт бич (жишээ нь «А-132/112»).
 - [summary_...] нь тайлан, гарын авлагын багийн бичсэн хураангуй. Ашиглавал аль байгууллагын, хэдэн оны баримт болохыг нэрлэ.
 - Зөвхөн текст доторх зүйл, заалтын дугаарыг (жишээ нь 39.7) иш тат. Эх сурвалжийн id-д байгаа тоо хуулийн заалт биш, түүнийг бүү бич.
 - Асуултад хамааралгүй хэсгийг бүү ашигла. Хариулт тэдгээр хэсэгт байхгүй бол answered=false.
@@ -86,7 +88,13 @@ def problem(reply: dict, src: dict, question: str) -> str | None:
         return "no source"
     allowed = numbers(question + " " + " ; ".join(src[u]["title"] + " " + src[u]["text"] for u in used))
     bad = numbers(reply["answer"]) - allowed
-    return f"numbers not in the sources: {sorted(bad)}" if bad else None
+    if bad:
+        return f"numbers not in the sources: {sorted(bad)}"
+    # An inspector needs the article: when a law article is used, the answer must name at least one of them.
+    articles = {u.split(":")[1].split("-")[0] for u in used if u.startswith("law_") and ":" in u}
+    if reply["answered"] and articles and not any(re.search(rf"(?<![\d.]){re.escape(a)}(?![\d])", reply["answer"]) for a in articles):
+        return f"law article not named: {sorted(articles)}"
+    return None
 
 
 def ask(question: str, areas: list[dict], use_cache: bool = True) -> dict:
@@ -123,8 +131,11 @@ def ask(question: str, areas: list[dict], use_cache: bool = True) -> dict:
         except (ValueError, KeyError, TypeError):
             why = "not valid JSON"
         if why is None:
+            used = list(dict.fromkeys(reply["sources"]))
             result = {"answer": reply["answer"].strip(), "answered": reply["answered"], "model": model,
-                      "sources": [{"id": u, "title": src[u]["title"]} for u in dict.fromkeys(reply["sources"])]}
+                      "sources": [{"id": u, "title": src[u]["title"]} for u in used]}
+            if law:  # a question about rules: always say it is not legal advice and how old the copy is
+                result["notice"] = laws.notice()
             if use_cache and question in PREPARED:
                 cache[key] = {"question": question, **result}
                 save(CACHE, cache)
