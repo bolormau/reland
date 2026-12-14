@@ -1,25 +1,31 @@
 <div align="center">
 
-<img src="web/app/icon.svg" width="76" alt="ReLand logo">
+<img src="web/app/icon.svg" width="72" alt="ReLand logo">
 
 # ReLand
 
-**See where mines are expanding in the Gobi, and where to inspect first.**
+### Find where mines are growing in the Gobi, and where to inspect first
 
-Satellite images and machine learning for environmental inspectors in Ömnögovi, Mongolia
+<a href="https://reland-smoky.vercel.app/map#omn-04"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/before-after.jpg"><img src="docs/images/before-after.webp" width="100%" alt="A slider moves across Area 04 in Ömnögovi and shows the mine in 2019 and in 2025"></picture></a>
 
-[**Open the live app**](https://reland-smoky.vercel.app) &nbsp;·&nbsp; [Map](https://reland-smoky.vercel.app/map) &nbsp;·&nbsp; [Ask ReLand](https://reland-smoky.vercel.app/ask) &nbsp;·&nbsp; [Model card](docs/MODEL_CARD.md) &nbsp;·&nbsp; [Contributing](CONTRIBUTING.md)
+<sub>The same place in 2019 and 2025. Images: EOxCloudless by EOX, contains modified Copernicus Sentinel data.</sub>
+
+<br>
+
+<a href="https://reland-smoky.vercel.app"><img src="https://img.shields.io/badge/Open_the_live_app-b83a26?style=for-the-badge" alt="Open the live app"></a>
+
+**[Map](https://reland-smoky.vercel.app/map)** &nbsp;·&nbsp; **[Ask ReLand](https://reland-smoky.vercel.app/ask)** &nbsp;·&nbsp; **[Method](https://reland-smoky.vercel.app/method)** &nbsp;·&nbsp; **[Model card](docs/MODEL_CARD.md)** &nbsp;·&nbsp; **[Contributing](CONTRIBUTING.md)**
 
 [![CI](https://github.com/bolormau/reland/actions/workflows/ci.yml/badge.svg)](https://github.com/bolormau/reland/actions/workflows/ci.yml)
 [![Uptime](https://github.com/bolormau/reland/actions/workflows/uptime.yml/badge.svg)](https://github.com/bolormau/reland/actions/workflows/uptime.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 
 </div>
 
-![ReLand map of Oyu Tolgoi showing newly disturbed land](docs/images/change.jpg)
-
 > **Монголоор:** ReLand хиймэл дагуулын зураг, AI ашиглан Өмнөговийн уурхай хаана тэлснийг олж, байцаагчид хаанаас эхэлж шалгахыг харуулдаг. Бүх үр дүн урьдчилсан тул газар дээр нь шалгах шаардлагатай.
 
-**Contents:** [Why](#why) · [Results](#results) · [The app](#the-app) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Limits and ethics](#limits-and-ethics) · [Run it](#run-it-locally) · [Data and licences](#data-and-licences) · [Team](#team)
+**Contents:** [Why](#why) · [Results](#results) · [Explore the map](#explore-the-map) · [The app](#the-app) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Limits and ethics](#limits-and-ethics) · [Run it](#run-it-locally) · [Data and licences](#data-and-licences) · [AI tools](#ai-tools-we-used) · [Team](#team)
 
 ## Why
 
@@ -29,44 +35,111 @@ ReLand gives inspectors an independent starting point. It uses free satellite im
 
 ## Results
 
-| | |
-|---:|---|
-| **4 of 23** | mining areas show clear growth from 2019 to 2026 |
-| **13.2%** | of ordinary desert is mistaken for a mine; a simple rule gets 25.3% wrong |
-| **0.675** | mean F1 score on 23 areas the model had never seen; the simple rule scores 0.630 |
-| **28 of 29** | AI test questions answered correctly in all three final runs |
+<table>
+<tr>
+<td align="center" width="25%"><h3>4 of 23</h3>mining areas show clear growth from 2019 to 2026</td>
+<td align="center" width="25%"><h3>13.2%</h3>of ordinary desert is mistaken for a mine (simple rule: 25.3%)</td>
+<td align="center" width="25%"><h3>0.675</h3>mean F1 score on areas the model had never seen (simple rule: 0.630)</td>
+<td align="center" width="25%"><h3>28 of 29</h3>AI test questions were right in all three final runs</td>
+</tr>
+</table>
 
-All changes are provisional: nothing has been confirmed on site yet.
+**Where to inspect first: growth from 2019 to 2026**
 
-The model also has clear limits. It cannot measure 5 areas reliably, including Tavan Tolgoi, the largest. The app says so and asks a person to look instead.
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/growth-dark.svg">
+<img src="docs/images/growth-light.svg" width="100%" alt="Growth in km² with 90% ranges: Nariin Sukhait 8.83 (4.21–13.38), Oyu Tolgoi 7.55 (2.39–12.84), Area 04 4.77 (3.20–6.31), Area 08 1.54 (0.57–2.43)">
+</picture>
+
+<sub>Each dot is our estimate, and each line is its 90% range.</sub>
+
+> [!IMPORTANT]
+> All changes are provisional: nothing has been confirmed on site yet. The model cannot measure 5 areas reliably, including Tavan Tolgoi, the largest. The app says so and asks a person to look instead.
+
+## Explore the map
+
+Drag, zoom and click a pin to see the result for each of the 23 areas.
+
+```geojson
+{"type":"FeatureCollection","features":[
+  {"type": "Feature", "properties": {"Area": "Tavan Tolgoi", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.4733, 43.6288]}},
+  {"type": "Feature", "properties": {"Area": "Oyu Tolgoi", "Result": "Expanded", "Growth 2019–2026": "+7.55 km² (90% range 2.39–12.84)", "marker-color": "#b83a26", "marker-size": "medium"}, "geometry": {"type": "Point", "coordinates": [106.8886, 43.0168]}},
+  {"type": "Feature", "properties": {"Area": "Nariin Sukhait", "Result": "Expanded", "Growth 2019–2026": "+8.83 km² (90% range 4.21–13.38)", "marker-color": "#b83a26", "marker-size": "medium"}, "geometry": {"type": "Point", "coordinates": [101.2609, 43.0044]}},
+  {"type": "Feature", "properties": {"Area": "Area 04", "Result": "Expanded", "Growth 2019–2026": "+4.77 km² (90% range 3.2–6.31)", "marker-color": "#b83a26", "marker-size": "medium"}, "geometry": {"type": "Point", "coordinates": [105.2151, 43.5928]}},
+  {"type": "Feature", "properties": {"Area": "Area 05", "Result": "No clear change", "marker-color": "#6e7781", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [104.162, 44.3733]}},
+  {"type": "Feature", "properties": {"Area": "Area 06", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.8975, 43.1403]}},
+  {"type": "Feature", "properties": {"Area": "Area 07", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.1553, 44.0433]}},
+  {"type": "Feature", "properties": {"Area": "Area 08", "Result": "Expanded", "Growth 2019–2026": "+1.54 km² (90% range 0.57–2.43)", "marker-color": "#b83a26", "marker-size": "medium"}, "geometry": {"type": "Point", "coordinates": [105.7235, 43.1419]}},
+  {"type": "Feature", "properties": {"Area": "Area 09", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [104.3365, 44.363]}},
+  {"type": "Feature", "properties": {"Area": "Area 10", "Result": "No clear change", "marker-color": "#6e7781", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [101.7176, 42.9827]}},
+  {"type": "Feature", "properties": {"Area": "Area 11", "Result": "Needs a visual check", "marker-color": "#c98500", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [107.0157, 42.9343]}},
+  {"type": "Feature", "properties": {"Area": "Area 12", "Result": "No clear change", "marker-color": "#6e7781", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [107.1282, 42.885]}},
+  {"type": "Feature", "properties": {"Area": "Area 13", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [101.5154, 42.9847]}},
+  {"type": "Feature", "properties": {"Area": "Area 14", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.1514, 42.9507]}},
+  {"type": "Feature", "properties": {"Area": "Area 15", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.8517, 43.0895]}},
+  {"type": "Feature", "properties": {"Area": "Area 16", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.8071, 42.8711]}},
+  {"type": "Feature", "properties": {"Area": "Area 17", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [101.5555, 42.9873]}},
+  {"type": "Feature", "properties": {"Area": "Area 18", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.5516, 43.5921]}},
+  {"type": "Feature", "properties": {"Area": "Area 19", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [107.2298, 43.2351]}},
+  {"type": "Feature", "properties": {"Area": "Area 20", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.6198, 43.7083]}},
+  {"type": "Feature", "properties": {"Area": "Area 21", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [106.1229, 42.9734]}},
+  {"type": "Feature", "properties": {"Area": "Area 22", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.4478, 42.889]}},
+  {"type": "Feature", "properties": {"Area": "Area 23", "Result": "Too small to measure", "marker-color": "#afb8c1", "marker-size": "small"}, "geometry": {"type": "Point", "coordinates": [105.5808, 43.7147]}}
+]}
+```
+
+🔴 Expanded (4) &nbsp; 🟡 Needs a visual check (5) &nbsp; ⚫ No clear change (3) &nbsp; ⚪ Too small to measure (11)
 
 ## The app
 
-| Inspector's question | What ReLand shows |
-|---|---|
-| **Where do I start?** | A list in four groups: expanded, needs a visual check, no clear change, too small to measure |
-| **What changed?** | A 3D map with yearly images for 2019–2025, newly disturbed points and an 8-year trend |
-| **Can I see it myself?** | A slider that compares 2019 with 2025 |
-| **What do I check on site?** | A one-page sheet to print, with both images, up to 3 GPS points and a checklist |
-| **Why this area?** | A short AI explanation: what was seen, why it matters and what to check |
-| **What does the law say?** | Answers in Mongolian that name their sources, from 7 laws and 4 ministerial orders |
+Click any picture to open that page in the live app.
 
-The app works in Mongolian and English, in light and dark mode, and on phones, tablets and computers.
+### 1. See what changed, year by year
 
-**Nariin Sukhait in 2019 (left) and 2025 (right)**
+Pick an area and move through the years. White dots mark newly disturbed land, and the panel shows the measured area with its range.
 
-![Nariin Sukhait with the 2019 and 2025 comparison slider](docs/images/compare.jpg)
+<a href="https://reland-smoky.vercel.app/map#omn-02"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/change.jpg"><img src="docs/images/timeline.webp" width="100%" alt="The map of Oyu Tolgoi moves from 2019 to 2026 while newly disturbed points appear"></picture></a>
+
+### 2. Check it with your own eyes
+
+Drag the slider to compare the 2019 and 2025 satellite images of the same place.
+
+<a href="https://reland-smoky.vercel.app/map#omn-02"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/compare.jpg"><img src="docs/images/compare.webp" width="100%" alt="A slider moves between the 2019 and 2025 images of Oyu Tolgoi"></picture></a>
+
+### 3. Ask a question, then take the sheet to the site
 
 <table>
 <tr>
-<th width="60%">Ask ReLand: an answer with its sources</th>
-<th width="40%">Inspection sheet, ready to print</th>
-</tr>
-<tr>
-<td valign="top"><img src="docs/images/ask.jpg" alt="Question page with an answer and its sources"></td>
-<td valign="top"><img src="docs/images/sheet.jpg" alt="Printed inspection sheet with two satellite images"></td>
+<td width="58%" valign="top">
+
+**Answers that name their sources**
+
+Ask in Mongolian about the areas, the method, or the 7 laws and 4 ministerial orders.
+
+<a href="https://reland-smoky.vercel.app/ask"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/ask.jpg"><img src="docs/images/ask.webp" width="100%" alt="A question is typed and ReLand answers with the inspection order and its source"></picture></a>
+
+</td>
+<td width="42%" valign="top">
+
+**One page to print for each area**
+
+Both images, up to 3 GPS points and a checklist.
+
+<a href="https://reland-smoky.vercel.app/map"><img src="docs/images/sheet.jpg" alt="Printed inspection sheet with two satellite images"></a>
+
+</td>
 </tr>
 </table>
+
+The app works in Mongolian and English, in light and dark mode, and on phones, tablets and computers.
+
+### Try it yourself
+
+| Try this | Open |
+|---|---|
+| Compare 2019 and 2025 at the area with the most growth | [Nariin Sukhait](https://reland-smoky.vercel.app/map#omn-03) |
+| See how the app handles an area that it cannot measure | [Tavan Tolgoi](https://reland-smoky.vercel.app/map#omn-01) |
+| Ask *Хаанаас эхэлж шалгах вэ?* (Where should I start?) | [Ask ReLand](https://reland-smoky.vercel.app/ask) |
 
 ## How it works
 
@@ -278,3 +351,10 @@ Team 20 · AI Changemakers 100×100 Capstone
 | **Отгонбаяр** | GenAI: knowledge base of laws and reports, law search, review of law answers |
 | **Отгонжаргал** | Domain expert: area names, 2019 borders and model results |
 | **Хувьтөгөлдөр** | Scoring the AI answers by hand (planned) |
+
+<div align="center">
+<br>
+
+**[Open the live app](https://reland-smoky.vercel.app)** &nbsp;·&nbsp; [Back to top](#reland)
+
+</div>
