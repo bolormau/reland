@@ -171,6 +171,18 @@ sources hold no amount. The score checks for expected words; a person still has 
 
 Raw and processed data files (CSV, GeoTIFF, GPKG) are kept in the team's shared drive, not in this repository.
 
+### Licences and terms we follow
+| Source | Licence or terms | What it means for ReLand |
+|---|---|---|
+| Maus et al. (2022) mine polygons, PANGAEA | CC BY-SA 4.0 | Files derived from them (`web/public/data/mines.geojson`, the 2019 borders and areas in `data/`) are shared under **CC BY-SA 4.0**, with credit to Maus et al. |
+| EOxCloudless yearly images | CC BY-NC-SA 4.0 | Non-commercial use only, with credit to EOX and Copernicus. ReLand is a non-commercial student project |
+| Sentinel-2 (Copernicus) | Free and open, with attribution | Credited in the app and here |
+| Esri World Imagery and Elevation | Esri terms of use, attribution | Credit shown on the map |
+| FAO GAUL 2015 boundaries | FAO terms: non-commercial use | Used only to select the study area |
+| Laws and orders (`genai/knowledge_base/`) | Official texts from legalinfo.mn and FAOLEX | Copied as published, with the source link and the date taken (`sources.csv`). Every law answer in the app says it is **not legal advice** and to check the current text on legalinfo.mn (to check: that official texts are free of copyright under Mongolian law) |
+| Reports (GROM, Asia Foundation, EITI, ADB, Maus paper) | Copyright or CC BY | Only short summaries written by the team, with links; no full text |
+| Gemini API | Google API terms | Only our own facts and the user's question are sent; no personal data |
+
 ## Roadmap
 - [x] Domain expert review on satellite images: names, 20 sample borders, 5 areas (`docs/expert/`)
 - [ ] Domain expert checks the AI answers
