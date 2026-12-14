@@ -42,6 +42,11 @@ def test_answer_check():
     assert ask.problem({**ok, "sources": []}, src, "Хэр тэлсэн бэ?")
     assert ask.problem({**ok, "sources": ["c"]}, src, "Хэр тэлсэн бэ?")
     assert len(ask.sources(main.MINES)) == 23 + 1 + len(ask.KB)
+    law = {"law_minerals:45": {"title": "Ашигт малтмалын тухай хууль, 45 дүгээр зүйл", "text": "нэгээс доошгүй жилийн өмнө мэдэгдэнэ"}}
+    named = {"answer": "45 дугаар зүйлд нэгээс доошгүй жилийн өмнө мэдэгдэнэ гэж заасан.", "answered": True, "sources": ["law_minerals:45"]}
+    assert ask.problem(named, law, "Уурхайг хаахад?") is None
+    assert "article" in ask.problem({**named, "answer": "Нэгээс доошгүй жилийн өмнө мэдэгдэнэ."}, law, "Уурхайг хаахад?")
+    assert ask.problem({**named, "answer": "Эх сурвалжид алга.", "answered": False}, law, "Уурхайг хаахад?") is None
 
 
 def test_same_questions():
@@ -61,6 +66,13 @@ def test_law_search():
     assert first.startswith("law_minerals:39")
     found = [c["id"] for c in laws.search("Нөхөн сэргээлтийн баталгааны тусгай данс гэж юу вэ?")]
     assert any(i.startswith("order_rehab_guarantee_account") for i in found)
+    # every law source says which copy it is, and the legal notice names that date
+    assert all("байдлаар" in t for t in laws.titles().values())
+    assert all("байдлаар" not in c["name"] and "байдлаар" in c["title"] for c in laws.chunks())  # dates shown, not searched
+    assert any(c["article"] == "45" for c in laws.search("Уурхайг хаахад тусгай зөвшөөрөл эзэмшигч ямар шаардлага биелүүлэх ёстой вэ?"))
+    assert "legalinfo.mn" in laws.notice() and "2026" in laws.notice()
+    # old penalties quoted inside orders are never searchable
+    assert not any(w in c["text"] for c in laws.chunks() if c["id"].startswith("order_") for w in laws.OUTDATED)
 
 
 def test_example_questions():
