@@ -3,6 +3,5 @@
 /docs
 /frontend
 /ml
-/web
 .pytest_cache
 __pycache__

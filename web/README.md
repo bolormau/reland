@@ -27,6 +27,9 @@ The map, areas and sheets work without the API. Ask ReLand, the AI explanation a
 - `app/globals.css`: all styles, including light and dark themes, print and motion.
 - `public/data/mines.json`, `mines.geojson`: built by `scripts/build_areas.py` from Maus et al. (2022) v2. Values that are not calculated yet are `null` and the app says so.
 
+## Deploy
+Vercel builds this folder when a merge to `main` changes `web/` or `data/expert/`. The skip command in the project settings runs inside `web/`: `git diff --quiet HEAD^ HEAD -- . ../data/expert/`. The `.vercelignore` in the repo root is shared with the API, so never list `/web` there: it deletes this app before the build.
+
 ## Before you push
 ```bash
 npx tsc --noEmit && npm run build
