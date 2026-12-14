@@ -17,6 +17,9 @@ ARTICLE = re.compile(r"^(\d+(?:\.\d+)?) ?(?:дүгээр|дугаар) зүйл"
 ASKED = re.compile(r"(\d+(?:\.\d+)?) ?(?:дүгээр|дугаар|-р|р)? ?зүйл")
 CLAUSE = re.compile(r"(?<![\d.])(\d+\.\d+(?:\.\d+)*)")  # a clause such as 39.3 or 39.1.4
 SIZE = 1500
+# Parts of orders that quote other laws' penalties. The 2015 method quotes the old Criminal Code (fines, prison), which
+# has since been replaced, and the AI repeated it as if it were current. Penalties come only from the laws themselves.
+OUTDATED = ("Эрүүгийн хууль”-ийн заалтаас", "хорих ял", "хөдөлмөрийн хөлсний доод хэмжээ")
 PER_LAW = 2
 HEADING = 0.5
 # Word starts that show a question is about laws, rules, duties or fines.
@@ -58,9 +61,11 @@ def chunks() -> list[dict]:
         for no, body in sections:
             pieces = parts(body.strip())
             for k, piece in enumerate(pieces):
+                if not no and any(w in piece for w in OUTDATED):
+                    continue  # an order quoting an old penalty: left out (see OUTDATED)
                 cid = stem + (f":{no}" if no else "") + (f"-{k + 1}" if len(pieces) > 1 else "")
                 name = title + (f", {no} дүгээр зүйл" if no else "")
-                out.append({"id": cid, "title": name, "article": no, "heading": body.strip().splitlines()[0] if no else "",
+                out.append({"id": cid, "title": name, "article": no, "heading": body.strip().splitlines()[0] if no else title,  # an order without articles: its title says what it is about
                             "text": " ".join(piece.split())})
     return out
 
@@ -81,8 +86,9 @@ def about_rules(question: str) -> bool:
     return any(w.lower() in q for w in RULE_WORDS) or bool(ASKED.search(question))
 
 
-def search(question: str, k: int = 4, min_score: float = 0.05) -> list[dict]:
-    """The k law parts most like the question, or none if the question is not about rules."""
+def search(question: str, k: int = 6, min_score: float = 0.05) -> list[dict]:
+    """The k law parts most like the question, or none if the question is not about rules. Six parts (about 9,000
+    characters) find more of the right clauses than four, at little extra cost."""
     if not about_rules(question):
         return []
     items, (vec, X), (head, H) = index()

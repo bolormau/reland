@@ -61,3 +61,5 @@ def test_law_search():
     assert first.startswith("law_minerals:39")
     found = [c["id"] for c in laws.search("Нөхөн сэргээлтийн баталгааны тусгай данс гэж юу вэ?")]
     assert any(i.startswith("order_rehab_guarantee_account") for i in found)
+    # old penalties quoted inside orders are never searchable
+    assert not any(w in c["text"] for c in laws.chunks() if c["id"].startswith("order_") for w in laws.OUTDATED)
