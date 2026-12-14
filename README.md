@@ -130,20 +130,26 @@ False alarms = share of ordinary desert more than 5 km from any mine that is cal
 The embeddings do not cover 2026, so the app does not use them. The worst site scored 0.09, so the model does not work equally well everywhere.
 Of 23 areas, 4 show clear growth from 2019 to 2026, 3 show no clear change, 5 are not measured reliably (including Tavan Tolgoi) and 11 are too small. All changes are provisional, because no labels exist after 2019.
 
-**GenAI** (`genai/questions.json`: 20 questions; `genai/questions_law.json`: 8 law questions). Run with
+**GenAI** (`genai/questions.json`: 20 questions; `genai/questions_law.json`: 9 law questions). Run with
 `python genai/run_test.py <run name> [questions file] --repeat=3`. The AI does not give the same answer every time, so
 since 12/14 every question is asked 3 times and we report the mean, the range, and how many questions were right in every run.
 
-| Run | 20 questions | 8 law questions |
+| Run | 20 questions | Law questions |
 |---|---|---|
 | First run, one pass (12/08) | 17 / 20 | – |
 | One pass after fixes and law search (12/08–12/14) | 18–19 / 20 | 5–6 / 8 |
-| **3 runs, final (12/14)** | **18.7 / 20** (range 18–19; 18 right in every run) | **6.3 / 8** (range 6–7; 6 right in every run) |
+| 3 runs, before the law fixes (12/14) | 18.7 / 20 (range 18–19; 18 right in every run) | 6.3 / 8 (range 6–7; 6 right in every run) |
+| **3 runs, final version (12/14)** | **19.0 / 20** (19 in every run) | **9.0 / 9** (9 in every run) |
 
-The first score is the fairest: later runs use the same questions that showed us the problems. Running 3 times found a
-failure one run had missed: in 1 of 3 runs the AI quoted a fine and prison term from the old Criminal Code, cited inside the
-2015 rehabilitation method. Those quoted penalties are now removed from search, and question 17 says in every run that the
-sources hold no amount. The score checks for expected words; a person still has to check the meaning and the Mongolian.
+The first score is the fairest: later runs use the same questions that showed us the problems, and the last row has one law
+question more and stricter checks. The one miss is question 20: the answers are right, but the check now also wants
+Tavan Tolgoi named, and they do not name it.
+
+The score checks for expected words, so we also read the law answers against the law text. Reading found errors the score had
+counted as right: a fine quoted from the old Criminal Code, and Minerals Law 39.7 quoted from an outdated copy inside the 2015
+rehabilitation method. Both old texts are now out of the search, law parts are no longer cut in the middle of a sentence when a
+sentence end is in reach, and an answer must name its article or order. The same question can still get a different answer, so a
+person must check every law answer before using it.
 
 ### API responses (`backend/main.py`)
 | Endpoint | Returns | Errors |
