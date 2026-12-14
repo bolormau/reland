@@ -1,7 +1,7 @@
 "use client";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
-import { Icon } from "./Globe";
+import { Icon, SplitIcon } from "./Globe";
 import { T } from "./T";
 import { MEASURED, measuredYear, type Area, type Photo } from "./types";
 
@@ -14,9 +14,10 @@ type Props = {
   mode: Mode; stop: number | null; loading: boolean; playing: boolean; photo?: Photo; area: Area; aiYears: number[];
   onMode: (m: Mode) => void; onStop: (s: number | null) => void; onPlay: () => void;
   split?: boolean; // the map shows the 2019/2025 swipe, so no single year is selected
+  onSplit?: () => void;
 };
 
-export default function Timeline({ mode, stop, loading, playing, photo, area, aiYears, onMode, onStop, onPlay, split = false }: Props) {
+export default function Timeline({ mode, stop, loading, playing, photo, area, aiYears, onMode, onStop, onPlay, split = false, onSplit }: Props) {
   const stops = stopsFor(mode, aiYears), n = stops.length, at = Math.max(0, stops.indexOf(stop));
   const centre = (i: number) => `${((i + 0.5) / n) * 100}%`;
   const sharp = stop === null || stop === 2026;
@@ -30,6 +31,12 @@ export default function Timeline({ mode, stop, loading, playing, photo, area, ai
           <b>{stop}</b>
           <span>{stop === measured ? <><T k="aiMeasured" /> <b>{measuredArea!.toFixed(1)} <T k="km2" /></b></> : <T k="replayNote" a={[stop, measured]} />}</span>
         </p>
+      )}
+      {onSplit && (
+        <button className={`split-pill${split ? " on" : ""}`} onClick={onSplit} aria-pressed={split} aria-label={t(lang, split ? "compareOff" : "compareOn")}>
+          <SplitIcon size={17} />
+          <span>{split ? <T k="compareOff" /> : <T k="compareOn" />}</span>
+        </button>
       )}
       <div className="timeline-row">
         <div className="switch" role="group" aria-label={t(lang, "view")}>

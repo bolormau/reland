@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import DotCard from "./DotCard";
+import { T } from "./T";
 import { createOverlay, type Overlay } from "./overlay";
 import type { AiPoints, Area } from "./types";
 
@@ -33,6 +34,15 @@ const REGION: [number, number, number, number] = [99.2, 41.6, 107.9, 45.2];
 /** Cesium's field of view is vertical on a portrait screen, so the wide region needs more distance to fit across a phone. */
 const portrait = (v: CesiumNS.Viewer) => Math.max(1, (0.8 * v.canvas.clientHeight) / v.canvas.clientWidth);
 
+/** Before/after: a frame cut by a line, the left half shaded, with a handle on the line. */
+export const SplitIcon = ({ size = 18 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
+    <rect x="2" y="3.5" width="16" height="13" rx="3" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M5 3.5h5v13H5a3 3 0 01-3-3v-7a3 3 0 013-3z" fill="currentColor" fillOpacity="0.35" />
+    <path d="M10 1.5v17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="10" cy="10" r="2.6" fill="currentColor" />
+  </svg>
+);
 export const Icon = ({ d }: { d: string }) => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 );
@@ -69,6 +79,20 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
   const pair = useRef<CesiumNS.ImageryLayer[]>([]);
   const [split, setSplit] = useState(0.5);
   const [pairReady, setPairReady] = useState(false);
+  const [hint, setHint] = useState(false);
+  const anim = useRef(0);
+  /** Moves the split line with an ease-out, like a wipe. Instant with reduced motion. */
+  function sweep(from: number, to: number, ms = 1100) {
+    cancelAnimationFrame(anim.current);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setSplit(to);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 4);
+      setSplit(from + (to - from) * e);
+      if (k < 1) anim.current = requestAnimationFrame(step);
+    };
+    anim.current = requestAnimationFrame(step);
+  }
   const [heading, setHeading] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const lang = useLang();
@@ -217,6 +241,8 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
       .then((providers) => {
         if (cancelled || v.isDestroyed()) return;
         clear();
+        v.scene.splitPosition = 0.995; // start with 2019 everywhere, then wipe 2025 in from the right
+        setSplit(0.995);
         pair.current = providers.map((p, i) => {
           const layer = new C.ImageryLayer(p);
           layer.splitDirection = i === 0 ? C.SplitDirection.LEFT : C.SplitDirection.RIGHT;
@@ -224,14 +250,25 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
           return layer;
         });
         setPairReady(true);
+        setHint(true);
+        sweep(0.995, 0.5);
       })
       .catch(() => { if (!cancelled) onCompare(false); });
     return () => { cancelled = true; clear(); };
   }, [compare, selectedId, state, boxes, onCompare]);
   useEffect(() => { const v = viewer.current; if (v && !v.isDestroyed()) v.scene.splitPosition = split; }, [split, state, pairReady]);
+  // Comparing reads best from straight above, so the camera eases into a top view.
+  useEffect(() => {
+    if (!compare || state !== "ready") return;
+    orbit({ pitch: -Math.PI / 2 });
+    setFlat(true);
+  }, [compare, state]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!hint) return; const t = setTimeout(() => setHint(false), 4000); return () => clearTimeout(t); }, [hint]);
 
   /** Drags the split line; the map under the rest of the screen keeps working. */
   function drag(e: React.PointerEvent<HTMLElement>) {
+    cancelAnimationFrame(anim.current);
+    setHint(false);
     const el = e.currentTarget, rect = box.current!.getBoundingClientRect();
     el.setPointerCapture(e.pointerId);
     const move = (x: number) => setSplit(Math.min(0.98, Math.max(0.02, (x - rect.left) / rect.width)));
@@ -278,10 +315,11 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
         <div className="map-split" style={{ left: `${split * 100}%` }}>
           <span className="compare-tag left">{PAIR[0]}</span>
           <span className="compare-tag right">{PAIR[1]}</span>
-          <button className="map-split-handle" role="slider" aria-label={t(lang, "compareAria")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)}
+          {hint && <span className="split-hint" aria-hidden><T k="dragHint" /></span>}
+          <button className={`map-split-handle${hint ? " hinting" : ""}`} role="slider" aria-label={t(lang, "compareAria")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)}
             onPointerDown={drag}
             onKeyDown={(e) => { const d = e.key === "ArrowLeft" ? -0.05 : e.key === "ArrowRight" ? 0.05 : 0; if (d) { e.preventDefault(); setSplit((s) => Math.min(0.98, Math.max(0.02, s + d))); } }}>
-            <span aria-hidden>‹ ›</span>
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M8 6l-5 5 5 5M14 6l5 5-5 5" /></svg>
           </button>
         </div>
       )}
@@ -299,8 +337,8 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
         </div>
         {selectedId && boxes[selectedId] && (
           <div className="glass tool-group">
-            <button aria-pressed={compare} onClick={() => { setSplit(0.5); onCompare(!compare); }} aria-label={t(lang, compare ? "compareOff" : "compareOn")} title={t(lang, compare ? "compareOff" : "compareOn")}>
-              <Icon d="M9 2v14M3 4h4v10H3zM11 4h4v10h-4z" />
+            <button className="split-tool" aria-pressed={compare} onClick={() => onCompare(!compare)} aria-label={t(lang, compare ? "compareOff" : "compareOn")} title={t(lang, compare ? "compareOff" : "compareOn")}>
+              <SplitIcon />
             </button>
           </div>
         )}

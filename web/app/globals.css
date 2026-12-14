@@ -14,12 +14,12 @@
    soft warm shadow, and near-black text instead of pure black. Muted text keeps WCAG AA contrast (about 6:1). */
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f0e9; --text: #23201b; --on-text: #fffdf8;
-  --muted: rgba(35, 32, 27, 0.7); --hairline: rgba(70, 52, 25, 0.14); --line: rgba(70, 52, 25, 0.08);
-  --glass: rgba(255, 253, 248, 0.8); --glass-filter: blur(22px) saturate(1.3); --glass-edge: rgba(255, 255, 255, 0.95); --shadow: rgba(70, 52, 25, 0.14);
-  --hover: rgba(70, 52, 25, 0.05); --active: rgba(70, 52, 25, 0.09); --accent: #23201b; --raised: #fffdf8;
-  --panel: #fffdf8; --panel-line: rgba(70, 52, 25, 0.1); --elev: 0 1px 2px rgba(70, 52, 25, 0.06), 0 6px 20px rgba(70, 52, 25, 0.06);
-  --mark: #23201b; --mark-dim: #8f8a80; --mark-edge: rgba(35, 32, 27, 0.7); --rail: rgba(70, 52, 25, 0.2); --ring: rgba(70, 52, 25, 0.12); --dot-fill: #fffdf8;
+  --bg: #f5eee2; --text: #23201b; --on-text: #fffaf0;
+  --muted: rgba(35, 32, 27, 0.7); --hairline: rgba(90, 62, 25, 0.15); --line: rgba(70, 52, 25, 0.08);
+  --glass: rgba(255, 250, 240, 0.82); --glass-filter: blur(22px) saturate(1.3); --glass-edge: rgba(255, 255, 255, 0.95); --shadow: rgba(70, 52, 25, 0.14);
+  --hover: rgba(70, 52, 25, 0.05); --active: rgba(70, 52, 25, 0.09); --accent: #23201b; --raised: #fffaf0;
+  --panel: #fffaf0; --panel-line: rgba(70, 52, 25, 0.1); --elev: 0 1px 2px rgba(70, 52, 25, 0.06), 0 6px 20px rgba(70, 52, 25, 0.06);
+  --mark: #23201b; --mark-dim: #8f8a80; --mark-edge: rgba(35, 32, 27, 0.7); --rail: rgba(70, 52, 25, 0.2); --ring: rgba(70, 52, 25, 0.12); --dot-fill: #fffaf0;
 }
 /* Every text is rendered in both languages; this shows the one that matches <html lang>. */
 html[lang="mn"] .l-en, html[lang="en"] .l-mn, [data-theme="light"] .t-dark, [data-theme="dark"] .t-light { display: none !important; }
@@ -80,7 +80,7 @@ h1 { font-size: 18px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01
 .dot-card { position: relative; width: 236px; padding: 16px 18px; border-radius: 18px; display: grid; gap: 8px; animation: rise 0.25s ease-out; }
 .dot-card .hero { font-size: 34px; margin: 0; }
 .dot-close { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; color: var(--muted); font-size: 18px; }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 
 .timeline { bottom: 44px; left: 50%; transform: translateX(-50%); width: min(660px, calc(100% - 2 * var(--gap))); padding: 10px 14px 10px 10px; border-radius: 20px; }
 .timeline-row { display: flex; align-items: center; gap: 8px; }
@@ -281,8 +281,9 @@ td:nth-child(2) a { white-space: nowrap; }
 .conclude { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 8px; padding: 0; list-style: none; font-size: 13px; font-weight: 500; }
 .conclude li { display: inline-flex; align-items: center; gap: 7px; }
 .conclude i { width: 14px; height: 14px; border: 1.25px solid #1c1c1e; border-radius: 2px; }
-.fill { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; font-size: 13px; }
-.fill p { display: flex; align-items: flex-end; gap: 6px; } .fill span { flex: 1; height: 18px; border-bottom: 1px solid #8e8e93; }
+.fill { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; margin-top: 6px; font-size: 13px; }
+.fill p { display: flex; align-items: flex-end; gap: 10px; } .fill p.wide { grid-column: 1 / -1; }
+.fill b { font-weight: 500; white-space: nowrap; } .fill i { flex: 1; height: 20px; border-bottom: 1px solid #8e8e93; }
 .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 26px; } .signs p { height: 46px; display: flex; align-items: flex-end; border-bottom: 1px solid #8e8e93; margin-bottom: 18px; position: relative; } .signs p > span { position: absolute; top: 100%; font-size: 10.5px; color: #55555a; }
 .sheet > footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 
@@ -440,12 +441,12 @@ p.ai-note { display: block; margin: 0; }
 .compare input:focus-visible ~ .compare-line i, .compare:has(input:focus-visible) .compare-line i { outline: 2px solid #fff; outline-offset: 3px; }
 .compare-tag { position: absolute; top: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 600; pointer-events: none; }
 .compare-tag.left { left: 10px; } .compare-tag.right { right: 10px; }
-.img-badge { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: #ff3b30; color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+.img-badge { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border: 0; border-radius: 999px; background: #ff3b30; color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 .pair figure { position: relative; }
 .new-mark { animation: mark-in 0.5s ease-out both; }
 @keyframes mark-in { from { opacity: 0; } }
 .new-key { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; font-size: 12px; color: var(--muted); }
-.new-key::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; border: 1px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.new-key::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; }
 
 /* Ask */
 .ask-try { margin-top: 22px; }
@@ -516,3 +517,63 @@ p.ai-note { display: block; margin: 0; }
 .map-split-handle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .tool-group button[aria-pressed="true"] { background: var(--active); color: var(--text); }
 .timeline.splitting .thumb, .timeline.splitting .rail.done { opacity: 0; transition: opacity 0.2s; }
+
+/* The before/after pill sits on top of the timeline, centred, with a slow glow so it is noticed. */
+.timeline { overflow: visible; }
+.split-pill { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 2px solid transparent; border-radius: 999px; background: linear-gradient(var(--text), var(--text)) padding-box, conic-gradient(from var(--spin, 0deg), #ff3b30, #ffb340, #34c759, #0a84ff, #bf5af2, #ff3b30) border-box; color: var(--on-text); font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: -10px 2px 22px rgba(10, 132, 255, 0.35), 10px 2px 22px rgba(255, 59, 48, 0.35), 0 6px 24px var(--shadow); animation: pill-in 0.5s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3) both, spin 4s linear infinite; transition: transform 0.2s, background 0.25s, color 0.25s; }
+.split-pill:hover { transform: translateX(-50%) translateY(-2px); }
+.split-pill:active { transform: translateX(-50%) scale(0.96); }
+.split-pill.on { border-color: var(--hairline); background: var(--glass); color: var(--text); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: inset 0 0 0 1px var(--glass-edge), 0 6px 24px var(--shadow); }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --spin: 360deg; } }
+@keyframes pill-in { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.9); } }
+.split-tool[aria-pressed="false"] { color: var(--text); }
+
+/* The split line glows, the handle pulses while the hint shows, and the year tags slide in. */
+.map-split { width: 3px; margin-left: -1.5px; background: linear-gradient(#fff0, #fff 12%, #fff 88%, #fff0); box-shadow: 0 0 14px rgba(255, 255, 255, 0.7), 0 0 2px rgba(0, 0, 0, 0.6); }
+.map-split-handle { width: 48px; height: 48px; margin: -24px 0 0 -24px; transition: transform 0.2s; animation: pop 0.5s 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+.map-split-handle:hover, .map-split-handle:active { transform: scale(1.08); }
+.map-split-handle.hinting::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid #fff; animation: ring 1.4s 1.2s ease-out infinite; }
+.map-split .compare-tag { animation: tag-in 0.5s 1s ease-out both; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.split-hint { position: absolute; top: 50%; left: 50%; margin-top: -64px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 12.5px; font-weight: 500; white-space: nowrap; animation: tag-in 0.4s 1.1s ease-out both; }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes tag-in { from { opacity: 0; transform: translateY(6px); } }
+.split-hint { animation-name: hint-in; } @keyframes hint-in { from { opacity: 0; transform: translateX(-50%) translateY(6px); } }
+@media (max-width: 800px) { .split-pill { height: 36px; font-size: 12.5px; } }
+
+/* Page changes: the old page fades out quickly, the new one rises in. */
+::view-transition-old(.page) { animation: vt-out 0.18s ease-in both; }
+::view-transition-new(.page) { animation: vt-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* The area card springs in, and its contents follow one after another. */
+@media screen {
+  .sidebar.right { animation: card-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.12) both; }
+  @keyframes card-in { from { opacity: 0; transform: translateX(28px) scale(0.98); } }
+  .sidebar.right .side-body > * { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .sidebar.right .side-body > :nth-child(1) { animation-delay: 0.08s; } .sidebar.right .side-body > :nth-child(2) { animation-delay: 0.13s; }
+  .sidebar.right .side-body > :nth-child(3) { animation-delay: 0.18s; } .sidebar.right .side-body > :nth-child(4) { animation-delay: 0.23s; }
+  .sidebar.right .side-body > :nth-child(5) { animation-delay: 0.28s; } .sidebar.right .side-body > :nth-child(n + 6) { animation-delay: 0.33s; }
+  .list li { animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .list li:nth-child(2) { animation-delay: 0.03s; } .list li:nth-child(3) { animation-delay: 0.06s; } .list li:nth-child(4) { animation-delay: 0.09s; }
+  .list li:nth-child(5) { animation-delay: 0.12s; } .list li:nth-child(n + 6) { animation-delay: 0.15s; }
+  /* Toggle icons spin in when the theme or language changes. */
+  .toggle svg, .toggle .l-mn, .toggle .l-en { animation: icon-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+  @keyframes icon-in { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } }
+  .toggle .l-mn, .toggle .l-en { animation-name: label-in; } @keyframes label-in { from { opacity: 0; transform: translateY(6px); } }
+  /* Landing: the hero image floats in, the headline settles. */
+  .hero-pair { animation: hero-in 0.8s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
+  .landing h1 { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .nav a { transition: background 0.25s, color 0.25s; }
+  .nav { animation: nav-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes nav-in { from { opacity: 0; translate: 0 -12px; } }
+  .logo circle { transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); transform-box: fill-box; transform-origin: 50% 100%; }
+  .nav-logo:hover .logo circle:nth-child(2) { transform: translateY(-1px); } .nav-logo:hover .logo circle:nth-child(3) { transform: translateY(-2px); } .nav-logo:hover .logo circle:nth-child(4) { transform: translateY(-3px); }
+}
+@media screen and (max-width: 800px) {
+  .sidebar.right { animation-name: sheet-in; }
+  @keyframes sheet-in { from { opacity: 0; transform: translateY(40px); } }
+}

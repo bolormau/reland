@@ -28,7 +28,7 @@ export default function SiteImage({ id, year, box, rings, bbox, marks = [], badg
         <path d={path} fill="none" stroke="#000" strokeOpacity="0.5" strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
         <path d={path} fill="none" stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         {marks.map(([lon, lat], i) => (
-          <circle key={i} className="new-mark" cx={X(lon)} cy={Y(lat)} r={r} fill="#ff3b30" stroke="#fff" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <circle key={i} className="new-mark" cx={X(lon)} cy={Y(lat)} r={r} fill="#ff3b30" />
         ))}
       </svg>
       {badge && <span className="img-badge">{badge}</span>}

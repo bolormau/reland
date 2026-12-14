@@ -136,8 +136,8 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
         <button className="glass open-list" onClick={() => setListOpen(true)}><Icon d="M3 5h12M3 9h12M3 13h8" /><T k="openList" /></button>
       )}
 
-      {selected && <AreaCard area={selected} onClose={() => select(null)} comparing={mode === "change"} onCompare={() => { changeMode("change"); setStop(2019); setPlaying(true); setFull(false); }} playing={playing} onPlay={() => { play(); setFull(false); }} full={full} onFull={setFull} />}
-      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} area={selected} aiYears={aiYears} onMode={changeMode} onStop={pick} onPlay={play} split={split} />}
+      {selected && <AreaCard key={selected.id} area={selected} onClose={() => select(null)} comparing={mode === "change"} onCompare={() => { changeMode("change"); setStop(2019); setPlaying(true); setFull(false); }} playing={playing} onPlay={() => { play(); setFull(false); }} full={full} onFull={setFull} />}
+      {selected && boxes[selected.id] && <Timeline mode={mode} stop={stop} loading={loadedYear !== year} playing={playing} photo={photos[selected.id]} area={selected} aiYears={aiYears} onMode={changeMode} onStop={pick} onPlay={play} split={split} onSplit={() => compare(!split)} />}
     </main>
   );
 }

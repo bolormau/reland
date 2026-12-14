@@ -102,8 +102,7 @@ export default async function AreaPage({ params }: Props) {
         <section>
           <h2><T k="sheetS4" /></h2>
           <ul className="conclude">{(["concYes", "concNo", "concMore"] as const).map((k) => <li key={k}><i /><T k={k} /></li>)}</ul>
-          <div className="fill">{(["concArea", "concPhotos"] as const).map((k) => <p key={k}><T k={k} />: <span /></p>)}</div>
-          <div className="write"><i /></div>
+          <div className="fill">{(["concArea", "concPhotos", "concNote"] as const).map((k) => <p key={k} className={k === "concNote" ? "wide" : undefined}><b><T k={k} /></b><i /></p>)}</div>
           <div className="signs">
             {(["signInspector", "signMine"] as const).map((who) => <div key={who}><b><T k={who} /></b><p><span><T k="signName" /></span></p><p><span><T k="signSign" /></span></p></div>)}
           </div>
