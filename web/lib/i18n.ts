@@ -51,8 +51,8 @@ const D = {
     en: (n: number) => `Tested on ${n} areas the model never saw in training.`,
   },
   resultModelCaveat: {
-    mn: (worst: string, n: number) => `Хамгийн муу бүсийн оноо ${worst}. Бараан нүүрсний ил уурхайг муу таньдаг тул ${n} бүсийг нүдээр шалгана.`,
-    en: (worst: string, n: number) => `The worst area scores ${worst}. The model misses dark coal pits, so ${n} areas must be checked by eye.`,
+    mn: (worst: string, n: number) => `Хамгийн муу бүсийн оноо ${worst}: загвар бүх газарт адил сайн ажилладаггүй. Тиймээс ${n} бүсийг нүдээр шалгана.`,
+    en: (worst: string, n: number) => `The worst area scores ${worst}: the model does not work equally well everywhere, so ${n} areas must be checked by eye.`,
   },
   resultExpert: { mn: "уурхайн нэрийг уул уурхайн инженер баталсан", en: "mine names confirmed by a mining engineer" },
   resultExpertText: {
@@ -60,8 +60,8 @@ const D = {
     en: (yes: number, all: number) => `${yes} of ${all} sampled borders clearly show a mine.`,
   },
   resultExpertCaveat: {
-    mn: "Урьдчилсан: 10 м-ийн хиймэл дагуулын зургаар шалгасан, газар дээр нь биш. Жижиг хилийн ихэнх нь энэ зурагт харагдахгүй.",
-    en: "Preliminary: checked on 10 m satellite images, not on site. Most small borders are too small to see on them.",
+    mn: "Урьдчилсан: 10 м-ийн хиймэл дагуулын зургаар шалгасан, газар дээр нь биш. Зарим жижиг хил энэ зурагт харагдахгүй.",
+    en: "Preliminary: checked on 10 m satellite images, not on site. Some small borders are too small to see on them.",
   },
   pairCaption: {
     mn: (name: string) => `${name}, 2019 ба 2025. Цагаан шугам: 2019 оны хил.`,
