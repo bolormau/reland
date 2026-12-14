@@ -17,7 +17,6 @@
 **[Map](https://reland-smoky.vercel.app/map)** &nbsp;·&nbsp; **[Ask ReLand](https://reland-smoky.vercel.app/ask)** &nbsp;·&nbsp; **[Method](https://reland-smoky.vercel.app/method)** &nbsp;·&nbsp; **[Model card](docs/MODEL_CARD.md)** &nbsp;·&nbsp; **[Contributing](CONTRIBUTING.md)**
 
 [![CI](https://github.com/bolormau/reland/actions/workflows/ci.yml/badge.svg)](https://github.com/bolormau/reland/actions/workflows/ci.yml)
-[![Uptime](https://github.com/bolormau/reland/actions/workflows/uptime.yml/badge.svg)](https://github.com/bolormau/reland/actions/workflows/uptime.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 
@@ -144,34 +143,15 @@ The app works in Mongolian and English, in light and dark mode, and on phones, t
 ## How it works
 
 ```mermaid
-flowchart TB
-  subgraph S1["1 · Input"]
-    direction LR
-    A["Sentinel-2 images<br>2019–2026"]
-    M["2019 mine map<br>Maus et al."]
-    L["7 laws and<br>4 orders"]
-  end
-  subgraph S2["2 · Measure"]
-    direction LR
-    B["Up to 450 points<br>per area, every summer"] --> C["Random Forest:<br>mine or not a mine"] --> D["Change in km²<br>with a 90% range"]
-  end
-  subgraph S3["3 · Explain"]
-    direction LR
-    F["Code draws<br>the conclusions"] --> G["Gemini<br>writes the text"] --> H["Code checks<br>every number"]
-  end
-  subgraph S4["4 · Use"]
-    direction LR
-    E["Inspection list<br>and 3D map"]
-    P["Printable<br>sheet"]
-    Q["Explanations<br>and answers"]
-  end
-  A --> B
-  M --> B
-  D --> F
-  L --> G
-  D --> E
-  D --> P
-  H --> Q
+flowchart LR
+  L["7 laws and<br>4 orders"] --> G
+  A["Sentinel-2 images<br>2019–2026"] --> B["Up to 450 points<br>per area, every summer"]
+  M["2019 mine map<br>Maus et al."] --> B
+  B --> C["Random Forest<br>mine or not a mine"]
+  C --> D["Change in km²<br>with a 90% range"]
+  D --> F["Code draws<br>the conclusions"]
+  D --> E["Inspection list,<br>map and sheet"]
+  F --> G["Gemini explains,<br>code checks numbers"]
 ```
 
 Three decisions shape the project:
@@ -307,7 +287,7 @@ The scripts in `web/scripts/` download the yearly images and photo dates.
 | Deploy | Two Vercel projects, `web/` and the API at the repo root. Both deploy from `main` after a merge, and each skips the build when its files have not changed |
 | Settings | The web app needs `API_URL`. The API needs `GEMINI_API_KEY`, which is never stored in git |
 | Tests | GitHub Actions runs the API tests, the type check and the web build on every pull request |
-| Uptime | GitHub Actions checks the pages, the API and one saved answer every 30 minutes |
+| Uptime | A GitHub Actions workflow, scheduled every 30 minutes, checks the pages, the API and one saved answer |
 | Cost limit | Common answers are saved. New AI calls are limited in the API and by the Vercel firewall |
 
 </details>
