@@ -1,0 +1,34 @@
+name: uptime
+
+# Every 30 minutes: the live app and its API must answer, and the model and the AI must be ready.
+# A failed run sends GitHub's usual "workflow failed" e-mail to the repository owner.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Web pages answer
+        run: |
+          for path in / /map /areas /areas/omn-03 /ask /method; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --retry 2 --retry-delay 10 -m 30 "https://reland-smoky.vercel.app$path")
+            echo "$path $code"
+            [ "$code" = "200" ] || exit 1
+          done
+      - name: API is healthy
+        run: |
+          body=$(curl -s --retry 2 --retry-delay 10 -m 60 https://reland-smoky.vercel.app/api/health)
+          echo "$body"
+          echo "$body" | jq -e '.status == "ok" and .model_loaded == true and .ai_ready == true and .mines == 23'
+      - name: A saved answer comes back
+        run: |
+          body=$(curl -s -m 60 -X POST https://reland-smoky.vercel.app/api/ask -H 'Content-Type: application/json' \
+            -d '{"question":"Хаанаас эхэлж шалгах вэ?"}')
+          echo "$body" | jq -e '.answered == true and (.answer | length) > 10'
