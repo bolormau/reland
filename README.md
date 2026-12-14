@@ -36,10 +36,12 @@ ReLand gives inspectors an independent starting point. It uses free satellite im
 
 <table>
 <tr>
-<td align="center" width="25%"><h3>4 of 23</h3>mining areas show clear growth from 2019 to 2026</td>
-<td align="center" width="25%"><h3>13.2%</h3>of ordinary desert is mistaken for a mine (simple rule: 25.3%)</td>
-<td align="center" width="25%"><h3>0.675</h3>mean F1 score on areas the model had never seen (simple rule: 0.630)</td>
-<td align="center" width="25%"><h3>28 of 29</h3>AI test questions were right in all three final runs</td>
+<td align="center" valign="top" width="50%"><h3>4 of 23</h3>mining areas show clear growth from 2019 to 2026</td>
+<td align="center" valign="top" width="50%"><h3>13.2%</h3>of ordinary desert is mistaken for a mine (simple rule: 25.3%)</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><h3>0.675</h3>mean F1 score on areas the model had never seen (simple rule: 0.630)</td>
+<td align="center" valign="top" width="50%"><h3>28 of 29</h3>AI test questions were right in all three final runs</td>
 </tr>
 </table>
 
