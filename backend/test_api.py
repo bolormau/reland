@@ -1,4 +1,5 @@
 """Run: python -m pytest backend"""
+import re
 import sys
 from pathlib import Path
 
@@ -36,8 +37,10 @@ def test_number_check():
 
 def test_answer_check():
     src = {"a": {"title": "А", "text": "7.55 км² тэлсэн"}, "b": {"title": "Б", "text": "8.83 км² тэлсэн"}}
-    ok = {"answer": "7.55 км² тэлсэн.", "answered": True, "sources": ["a"]}
+    ok = {"answer": "Урьдчилсан дүнгээр 7.55 км² тэлсэн.", "answered": True, "sources": ["a"]}
     assert ask.problem(ok, src, "Хэр тэлсэн бэ?") is None
+    assert "provisional" in ask.problem({**ok, "answer": "7.55 км² тэлсэн."}, src, "Хэр тэлсэн бэ?")
+    assert "16 бүс" in ask.sources(main.MINES)["summary"]["text"]  # 5 unreliable + 11 too small still need a check
     assert ask.problem({**ok, "sources": ["b"]}, src, "Хэр тэлсэн бэ?")  # right number, wrong source
     assert ask.problem({**ok, "sources": []}, src, "Хэр тэлсэн бэ?")
     assert ask.problem({**ok, "sources": ["c"]}, src, "Хэр тэлсэн бэ?")
@@ -46,6 +49,10 @@ def test_answer_check():
     named = {"answer": "45 дугаар зүйлд нэгээс доошгүй жилийн өмнө мэдэгдэнэ гэж заасан.", "answered": True, "sources": ["law_minerals:45"]}
     assert ask.problem(named, law, "Уурхайг хаахад?") is None
     assert "article" in ask.problem({**named, "answer": "Нэгээс доошгүй жилийн өмнө мэдэгдэнэ."}, law, "Уурхайг хаахад?")
+    order = {"order_x-6": {"title": "Зардлын аргачлал (А-132/112)", "text": "зардлыг нэгтгэнэ"}}
+    cost = {"answer": "Зардлыг А-132/112 аргачлалаар тооцно.", "answered": True, "sources": ["order_x-6"]}
+    assert ask.problem(cost, order, "Зардал?") is None
+    assert "order number" in ask.problem({**cost, "answer": "Зардлыг нэгтгэнэ."}, order, "Зардал?")
     assert ask.problem({**named, "answer": "Эх сурвалжид алга.", "answered": False}, law, "Уурхайг хаахад?") is None
 
 
@@ -70,9 +77,25 @@ def test_law_search():
     assert all("байдлаар" in t for t in laws.titles().values())
     assert all("байдлаар" not in c["name"] and "байдлаар" in c["title"] for c in laws.chunks())  # dates shown, not searched
     assert any(c["article"] == "45" for c in laws.search("Уурхайг хаахад тусгай зөвшөөрөл эзэмшигч ямар шаардлага биелүүлэх ёстой вэ?"))
+    found = {  # the same question in other words must find the same article
+        "Уурхайн хаалтын үед хууль ёсоор юу хийх ёстой вэ?": "law_minerals:45",
+        "Компани уурхайгаа хаахын өмнө хуулиар хэзээ мэдэгдэх ёстой вэ?": "law_minerals:45",
+        "Нөхөн сэргээлт хийгээгүй бол хэдэн төгрөгөөр торгох вэ?": "law_minerals:39-5",
+        "Нөхөн сэргээлт хийгээгүй компанид хуулиар ямар арга хэмжээ авах вэ?": "law_minerals:39-4",
+        "Тухайн жилийн нөхөн сэргээлтийг бүрэн хийгээгүй бол хууль ёсоор юу болох вэ?": "law_minerals:39-5",
+        "Байгаль орчны менежментийн төлөвлөгөөг хэрэгжүүлээгүй бол хуулийн этгээдийг хэрхэн торгох вэ?": "law_violations_ch7_environment:7.1",
+        "Нөхөн сэргээлтийн зардлыг ямар аргачлалаар тооцдог вэ?": "order_rehab_cost_method"}
+    for q, part in found.items():
+        assert any(re.fullmatch(re.escape(part) + r"(-\d+)?", c["id"]) for c in laws.search(q)), q
+    # parts end at a sentence: "3%-5%" is the cost of preparing the project, not of the rehabilitation
+    assert all("төсөл боловсруулах зардал" in c["text"] for c in laws.chunks() if "3%-5% байна" in c["text"])
     assert "legalinfo.mn" in laws.notice() and "2026" in laws.notice()
     # old penalties quoted inside orders are never searchable
     assert not any(w in c["text"] for c in laws.chunks() if c["id"].startswith("order_") for w in laws.OUTDATED)
+    # nor is the 2015 method's chapter that copies old law clauses: 39.7 comes only from the Minerals Law
+    assert not any("заалтаас" in c["text"] for c in laws.chunks() if c["id"].startswith("order_"))
+    assert {c["id"].split(":")[0] for c in laws.chunks() if "39.7.Тухайн жилийн" in c["text"]} == {"law_minerals"}
+    assert any("MNS 5917:2008" in c["text"] for c in laws.chunks())  # the list of standards after it is kept
 
 
 def test_example_questions():

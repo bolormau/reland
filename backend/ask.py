@@ -23,7 +23,7 @@ PROMPT = """Чи ReLand системийн туслах. Байгаль орчн
 - Албан ёсны, ойлгомжтой монгол хэлээр, 1–3 богино өгүүлбэрээр, хамгийн чухлыг нь эхэнд бич.
 - Эх сурвалжид байхгүй зүйлийг бүү нэм. Хариулт нь байхгүй бол answered=false гэж, ReLand-д ямар өгөгдөл байхгүйг хэл.
 - Хаанаас эхлэх тухай асуувал дүрмийг биш, эхний 4 бүсийн нэрийг дарааллаар нь хэл. Бусдыг нь бүү жагсаа.
-- Нөхөн сэргээлт, сэргэлтийн тухай асуултад хариултын төгсгөлд газар дээр нь шалгах шаардлагатайг заавал хэл.
+- Бүсэд нөхөн сэргээлт хийсэн эсэх, сэргэлтийн тухай асуултад хариултын төгсгөлд газар дээр нь шалгах шаардлагатайг заавал хэл.
 - Тоог эх сурвалжид байгаагаар нь бич. Шинээр бүү тооцоол, бүү дугуйл.
 - Өөрчлөлтийн тухай ярихдаа урьдчилсан үр дүн гэдгийг дурд. Хэн нэгнийг зөрчил гаргасан гэж бүү дүгнэ. Ирээдүйг бүү таамагла.
 - sources: хариултад ашигласан эх сурвалжийн id. Хариулт дахь тоо бүр эдгээр эх сурвалжид байх ёстой.
@@ -36,6 +36,7 @@ LAW_RULES = """- [law_...] ба [order_...] эх сурвалж нь хууль,
 - Тушаал, аргачлал, журмыг нэрлэхдээ гарчигт байгаа дугаар, оныг нь хамт бич (жишээ нь «А-132/112»).
 - [summary_...] нь тайлан, гарын авлагын багийн бичсэн хураангуй. Ашиглавал аль байгууллагын, хэдэн оны баримт болохыг нэрлэ.
 - Зөвхөн текст доторх зүйл, заалтын дугаарыг (жишээ нь 39.7) иш тат. Эх сурвалжийн id-д байгаа тоо хуулийн заалт биш, түүнийг бүү бич.
+- Хууль, журмын заалт бол хэмжилтийн үр дүн биш: түүнийг «урьдчилсан үр дүн» гэж бүү нэрлэ.
 - Асуултад хамааралгүй хэсгийг бүү ашигла. Хариулт тэдгээр хэсэгт байхгүй бол answered=false.
 - Тушаал, аргачлал дотор иш татсан өөр хуулийн заалт (жишээ нь хуучин Эрүүгийн хууль) хүчингүй болсон байж болно. Ийм заалтаас торгууль, ял, мөнгөн дүнг бүү хэл. Зөвхөн хууль өөрөө ([law_...]) заасан бол хэл.
 - Тодорхой компани, уурхай хууль зөрчсөн эсэхийг асуувал answered=false болгож, ReLand зөрчил тогтоодоггүйг хэл.
@@ -79,7 +80,9 @@ def sources(areas: list[dict]) -> dict[str, dict]:
     summary = (f"Шалгах дараалал, эхний 5 бүс (хаанаас эхлэх вэ гэвэл энэ): {first}. "
                f"Өмнөговийн {len(areas)} уурхайн бүс. 2019 онд зурагласан нийт талбай {total} км². 2019 оны талбайгаар хамгийн том 5 бүс, томоос нь: {largest}. Тэлсэн {n('growth')}: {names('growth')}. "
                f"Багассан {n('decline')}. Нүдээр шалгах {n('unreliable')}: {names('unreliable')}. Тодорхой өөрчлөлтгүй {n('unclear')}: {names('unclear')}. "
-               f"Хэмжихэд хэт жижиг {n('too_small')}: {names('too_small')}.")
+               f"Хэмжихэд хэт жижиг {n('too_small')}: {names('too_small')}. "
+               f"Өөрчлөлт хэмжигдээгүй нийт {n('unreliable') + n('too_small')} бүс (загвар найдвартай ажиллаагүй {n('unreliable')}, хэт жижиг {n('too_small')}) мөн шалгах шаардлагатай: "
+               f"хэмжигдээгүй гэдэг нь өөрчлөлтгүй гэсэн үг биш. Эхлээд {names('unreliable')}-г зургаас болон газар дээр нь шалгана.")
     return {"summary": {"title": "Бүх бүсийн дүн", "text": summary}, **KB, **{a["id"]: {"title": label(a), "text": area_line(a)} for a in areas}}
 
 
@@ -96,10 +99,17 @@ def problem(reply: dict, src: dict, question: str) -> str | None:
     bad = numbers(reply["answer"]) - allowed
     if bad:
         return f"numbers not in the sources: {sorted(bad)}"
+    # No labels exist after 2019, so a measured growth is always shown as provisional.
+    if reply["answered"] and re.search(r"км²", reply["answer"]) and re.search(r"тэлсэн|тэлж|багассан", reply["answer"]) and "урьдчилсан" not in reply["answer"].lower():
+        return "a change in km² without saying it is provisional (урьдчилсан)"
     # An inspector needs the article: when a law article is used, the answer must name at least one of them.
     articles = {u.split(":")[1].split("-")[0] for u in used if u.startswith("law_") and ":" in u}
     if reply["answered"] and articles and not any(re.search(rf"(?<![\d.]){re.escape(a)}(?![\d])", reply["answer"]) for a in articles):
         return f"law article not named: {sorted(articles)}"
+    # The same for orders: the number in the title (А-132/112) says which method is meant.
+    orders = {m for u in used if u.startswith("order_") for m in re.findall(r"А[-/]\d+", src[u]["title"])}
+    if reply["answered"] and orders and not any(o in reply["answer"] for o in orders):
+        return f"order number not named, article or order of the source: {sorted(orders)}"
     return None
 
 

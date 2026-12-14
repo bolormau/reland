@@ -20,6 +20,9 @@ SIZE = 1500
 # Parts of orders that quote other laws' penalties. The 2015 method quotes the old Criminal Code (fines, prison), which
 # has since been replaced, and the AI repeated it as if it were current. Penalties come only from the laws themselves.
 OUTDATED = ("Эрүүгийн хууль”-ийн заалтаас", "хорих ял", "хөдөлмөрийн хөлсний доод хэмжээ")
+# Chapter 9 of the 2015 method copies clauses of 12 laws and policies as they were in 2015. It names an inspection agency
+# that the current Minerals Law does not, and the AI quoted 39.7 from it wrongly. Law clauses come only from the laws.
+COPIED_LAWS = re.compile(r"^9\. НӨХӨН СЭРГЭЭЛТИЙН ХУУЛЬ, ЭРХЗҮЙН ОРЧИН$.*?(?=^Хүчин төгөлдөр мөрдөгдөж буй нөхөн сэргээлтийн стандартууд)", re.S | re.M)
 PER_LAW = 2
 HEADING = 0.5
 # Word starts that show a question is about laws, rules, duties or fines.
@@ -54,12 +57,15 @@ def notice() -> str:
 
 
 def parts(text: str) -> list[str]:
-    """Cuts a long text into parts of about SIZE characters, at line ends."""
+    """Pieces of about SIZE characters that end where a sentence or a list item ends. Orders come from PDFs with wrapped
+    lines, and a cut inside a sentence changed its meaning: "...preparing the project is | 3-5% of the budget"."""
     out, cur = [], ""
     for line in text.splitlines():
         if cur and len(cur) + len(line) > SIZE:
-            out.append(cur)
-            cur = ""
+            ends = [m.end() for m in re.finditer(r"[.;:]\n", cur)]
+            cut = ends[-1] if ends and ends[-1] > SIZE // 3 else len(cur)  # no sentence end in reach: cut at the line
+            out.append(cur[:cut])
+            cur = cur[cut:]
         cur += line + "\n"
     return out + [cur] if cur.strip() else out
 
@@ -69,7 +75,7 @@ def chunks() -> list[dict]:
     out = []
     shown = titles()
     for file, title in titles(dated=False).items():
-        text = (KB / file).read_text(encoding="utf-8")
+        text = COPIED_LAWS.sub("", (KB / file).read_text(encoding="utf-8"))
         stem = file.removesuffix(".txt")
         heads = list(ARTICLE.finditer(text))
         if not heads:  # a short order: one part
@@ -104,6 +110,15 @@ def about_rules(question: str) -> bool:
     return any(w.lower() in q for w in RULE_WORDS) or bool(ASKED.search(question))
 
 
+# Words that frame a question or stand in dozens of articles ("licence holder", "must", "what"). They hid the words that
+# matter: "Уурхайг хаахад тусгай зөвшөөрөл эзэмшигч ямар шаардлага..." no longer found the closure article (45).
+FILLER = re.compile(r"тусгай зөвшөөрөл эзэмшигч\w*|\b(?:ямар|вэ|бэ|уу|үү|юу|хэн|хэрхэн|хэзээ|гэж|гэсэн|ёстой|бол|болох|хийх|биелүүлэх|"
+                    r"шаардлага\w*|үүрэгтэй|хуульд|хуулиар|хууль ёсоор|заасан|одоо|аль)\b|\?", re.I)
+# Rehabilitation that was not done is ReLand's main legal question, and the Minerals Law answers it in 39.3 and 39.7.
+NOT_DONE = re.compile(r"нөхөн сэргээ.*(?:хийгээгүй|хийхгүй|биелүүлээгүй|торго)", re.I)
+NOT_DONE_CLAUSES = ("39.3.", "39.7.")
+
+
 def search(question: str, k: int = 6, min_score: float = 0.05) -> list[dict]:
     """The k law parts most like the question, or none if the question is not about rules. Six parts (about 9,000
     characters) find more of the right clauses than four, at little extra cost."""
@@ -111,7 +126,9 @@ def search(question: str, k: int = 6, min_score: float = 0.05) -> list[dict]:
         return []
     items, (vec, X), (head, H) = index()
     # The article heading ("45 дугаар зүйл. Уурхайг хаах үед тавигдах шаардлага") counts extra: it says what the article is about.
-    scores = (X @ vec.transform([question]).T).toarray().ravel() + HEADING * (H @ head.transform([question]).T).toarray().ravel()
+    words = FILLER.sub(" ", question)
+    words = words if words.strip() else question
+    scores = (X @ vec.transform([words]).T).toarray().ravel() + HEADING * (H @ head.transform([words]).T).toarray().ravel()
     order = [int(i) for i in scores.argsort()[::-1]]
     # A clause ("39.3") or an article ("39 дүгээр зүйл") named in the question comes first, from the law the question is most like.
     if m := CLAUSE.search(question):
@@ -133,4 +150,8 @@ def search(question: str, k: int = 6, min_score: float = 0.05) -> list[dict]:
         if used.get(law, 0) < PER_LAW:
             used[law] = used.get(law, 0) + 1
             out.append({**items[i], "score": round(float(scores[i]), 3)})
+    if NOT_DONE.search(question):  # added to the k parts, not instead of them
+        have = {c["id"] for c in out}
+        out += [{**c, "score": round(float(scores[i]), 3)} for i, c in enumerate(items)
+                if c["id"].startswith("law_minerals:39") and c["id"] not in have and any(n in c["text"] for n in NOT_DONE_CLAUSES)]
     return out
