@@ -98,6 +98,13 @@ const D = {
     mn: (p: number) => ` Загвар 2019 оны уурхайн дөнгөж ${p}%-ийг таньсан.`,
     en: (p: number) => ` The model recognised only ${p}% of the 2019 mine.`,
   },
+  trendLine: {
+    mn: (n: number, v: string, lo: string, hi: string, dir: "up" | "down" | "none") =>
+      `${n} жилийн хандлага: жилд ${v} км² (90%: ${lo}–${hi}), ${dir === "up" ? "тогтвортой тэлж байна" : dir === "down" ? "тогтвортой багасч байна" : "тодорхой хандлагагүй"}`,
+    en: (n: number, v: string, lo: string, hi: string, dir: "up" | "down" | "none") =>
+      `${n}-year trend: ${v} km² per year (90%: ${lo}–${hi}), ${dir === "up" ? "steady growth" : dir === "down" ? "steady decline" : "no clear trend"}`,
+  },
+  trendTitleShort: { mn: "Жилийн хандлага", en: "Yearly trend" },
   trendTitle: { mn: "Уурхайн талбай", en: "Mine area" },
   trendNote: { mn: "км², 90%-ийн хязгаартай", en: "km², with 90% range" },
   trendAria: { mn: (yr: number, v: string) => `${yr} онд ${v}`, en: (yr: number, v: string) => `${v} in ${yr}` },
@@ -235,7 +242,8 @@ const D = {
   askCopied: { mn: "Хуулсан", en: "Copied" },
   askAgain: { mn: "Дахин асуух", en: "Ask again" },
   askNoAnswer: { mn: "Эх сурвалжид хариулт олдсонгүй", en: "No answer in the sources" },
-  tooMany: { mn: "Хэт олон хүсэлт ирлээ. Нэг минут хүлээгээд дахин оролдоно уу.", en: "Too many requests. Please wait a minute and try again." },
+  tooMany: { mn: "Хэт олон асуулт ирлээ. Нэг минутын дараа дахин оролдоно уу.", en: "Too many questions. Please try again in a minute." },
+  askBasis: { mn: "Хариулт ReLand-ийн өгөгдөл, хууль тушаалын хуулбарт үндэслэнэ. Хуулийн зөвлөгөө биш.", en: "Answers come from ReLand's data and copies of laws and orders. Not legal advice." },
   askSources: { mn: "Эх сурвалж", en: "Sources" },
   askChecked: { mn: "Шалгасан эх сурвалж", en: "Sources checked" },
   askMongolian: { mn: "", en: "The AI works best with questions in Mongolian; its answers are in Mongolian." },

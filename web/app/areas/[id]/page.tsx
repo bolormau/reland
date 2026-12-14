@@ -11,7 +11,7 @@ import SheetDate from "@/components/SheetDate";
 import SiteImage from "@/components/SiteImage";
 import { getAreas, newLand, newSpots, readData } from "@/components/data";
 import { NOTES } from "@/lib/expert";
-import { aimagName, changeText, coords, groupOf, km2, LAST, rank, title, YEAR } from "@/components/types";
+import { aimagName, changeText, trendText, coords, groupOf, km2, LAST, rank, title, YEAR } from "@/components/types";
 
 type Props = { params: Promise<{ id: string }> };
 type Geo = { features: { properties: { id: string }; geometry: { type: string; coordinates: number[][][] | number[][][][] } }[] };
@@ -54,6 +54,7 @@ export default async function AreaPage({ params }: Props) {
       [(l) => t(l, "rStay"), () => `${c.in_stay_pct}%`], [(l) => t(l, "rBack"), () => `${c.in_back_pct}%`],
       [(l) => t(l, "rNew"), () => `${c.out_new_pct}%`], [(l) => t(l, "rRef"), () => `${c.ref_new_pct}%`],
     ] as Row[]) : []),
+    ...(a.trend ? [[(l) => t(l, "trendTitleShort"), (l) => trendText(a, l)!] as Row] : []),
     ...(a.found_2019 !== undefined ? [[(l) => t(l, "rFound", YEAR), () => `${Math.round(100 * a.found_2019!)}%`] as Row] : []),
   ];
   return (

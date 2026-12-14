@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import { AiInMongolian, Both, T } from "./T";
 
-type Reply = { answer: string; answered: boolean; sources: { id: string; title: string }[] };
+type Reply = { answer: string; answered: boolean; sources: { id: string; title: string }[]; notice?: string };
 type Item = { id: number; q: string; reply: Reply | "error" | "unchecked" | "busy" | null };
 const link = (id: string) => (id.startsWith("omn-") ? `/areas/${id}` : id === "summary" || id === "order" ? "/areas" : "/method");
 
@@ -51,6 +51,7 @@ export default function Ask({ prepared }: { prepared: string[] }) {
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={t(lang, "askPlaceholder")} aria-label={t(lang, "askQuestion")} />
         <button className="primary" disabled={busy || text.trim().length < 3}><T k="askSend" /></button>
       </form>
+      <p className="ask-basis"><T k="askBasis" /></p>
       <p className="l-en ai-note" lang="en">{t("en", "askMongolian")}</p>
 
       <section className="ask-try" aria-labelledby="ask-try">
@@ -80,6 +81,7 @@ export default function Ask({ prepared }: { prepared: string[] }) {
               <>
                 {!i.reply.answered && <p className="tag warn"><T k="askNoAnswer" /></p>}
                 <p className="answer" lang="mn">{i.reply.answer}</p>
+                {i.reply.notice && <p className="ask-notice" lang="mn"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M8 7v4.5M8 4.6v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>{i.reply.notice}</p>}
                 <AiInMongolian />
                 <div className="answer-foot">
                   {i.reply.sources.length > 0 && (

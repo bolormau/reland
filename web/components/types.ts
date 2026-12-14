@@ -18,6 +18,9 @@ export type Area = {
   change_range_km2?: [number, number] | null;
   change_status?: ChangeStatus;
   found_2019?: number;
+  /** From the yearly measurement (one AI run per summer). Absent until that data is merged. */
+  trend?: { km2_per_year: number; range: [number, number]; years: number } | null;
+  cloudy_years?: number[];
   /** Share of points by what happened to them. A change counts only if 2023 and 2026 agree. */
   point_change?: { in_points: number; out_points: number; in_stay_pct: number; in_back_pct: number; out_new_pct: number; ref_new_pct: number } | null;
   priority_rank?: number;
@@ -32,6 +35,13 @@ export const title = (a: Area, lang: Lang = "mn") =>
 /** Province names come from the data in Mongolian. */
 const AIMAG_EN: Record<string, string> = { "Өмнөговь": "Ömnögovi" };
 export const aimagName = (a: Area, lang: Lang) => (lang === "en" ? AIMAG_EN[a.aimag] ?? a.aimag : a.aimag);
+/** One line on the yearly trend, or null when the area has none. */
+export const trendText = (a: Area, l: Lang) => {
+  const tr = a.trend;
+  if (!tr) return null;
+  const f = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+  return t(l, "trendLine", tr.years, f(tr.km2_per_year), tr.range[0].toFixed(2), tr.range[1].toFixed(2), tr.range[0] > 0 ? "up" : tr.range[1] < 0 ? "down" : "none");
+};
 export const coords = (a: Area) => `${a.lat.toFixed(3)}° N, ${a.lon.toFixed(3)}° E`;
 export const rank = (a: Area) => a.priority_rank ?? a.rank_2019_area;
 export const byRank = (areas: Area[]) => [...areas].sort((a, b) => rank(a) - rank(b));

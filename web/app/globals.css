@@ -420,8 +420,8 @@ p.ai-note { display: block; margin: 0; }
   .sheet { padding: 0; border-radius: 0; font-size: 11px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .sheet table { font-size: 10.5px; } .sheet th, .sheet td, .sheet tr:last-child td { padding: 3px 8px; }
   .sheet h1 { margin: 10px 0 8px; font-size: 17px; } .sheet h2 { margin: 9px 0 4px; font-size: 12px; }
-  .pair { width: 56%; margin: 0 auto; } .write i { height: 18px; } .signs { margin-top: 8px; break-inside: avoid; } .signs p { height: 20px; margin-bottom: 10px; }
-  .sheet-checks td { height: 20px; } .conclude { margin: 2px 0 4px; font-size: 10.5px; } .fill { font-size: 10.5px; } .new-key { margin-top: 3px; font-size: 9px; color: #444; }
+  .pair { width: 54%; margin: 0 auto; } .write i { height: 18px; } .signs { margin-top: 8px; break-inside: avoid; } .signs p { height: 20px; margin-bottom: 10px; }
+  .sheet-checks td { height: 20px; } .sheet-checks :is(th, td):is(:nth-child(1), :nth-child(3), :nth-child(4)) { width: 34px; padding-left: 2px; padding-right: 2px; } .sheet-checks :is(th, td):last-child { width: 15%; } .conclude { margin: 2px 0 4px; font-size: 10.5px; } .fill { font-size: 10.5px; } .new-key { margin-top: 3px; font-size: 9px; color: #444; }
   /* Measurements in two columns, so the sheet stays on one page. */
   .measures tbody { display: grid; grid-template-columns: 1fr 1fr; } .measures tr { display: grid; grid-template-columns: 1fr auto; align-items: center; }
   .sheet .expert-note { margin-top: 5px; padding: 4px 8px; font-size: 9.5px; line-height: 1.35; }
@@ -502,3 +502,8 @@ p.ai-note { display: block; margin: 0; }
   .primary:active, .secondary:active, .chips .chip:active { transform: scale(0.97); }
   .row:hover { transform: translateX(2px); } .row { transition: background 0.15s, transform 0.2s; }
 }
+
+.ask-basis { margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+.ask-notice { display: flex; gap: 7px; align-items: flex-start; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.ask-notice svg { flex-shrink: 0; margin-top: 2px; }
+.trend-line { margin: 2px 0 6px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }

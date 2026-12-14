@@ -9,7 +9,7 @@ import { Icon } from "./Globe";
 import LandChange from "./LandChange";
 import { Both, T } from "./T";
 import Trend from "./Trend";
-import { groupOf, km2, LAST, mainValue, rank, title, YEAR, type Area } from "./types";
+import { groupOf, km2, LAST, mainValue, rank, title, trendText, YEAR, type Area } from "./types";
 
 type Props = {
   area: Area; onClose: () => void; comparing: boolean; onCompare: () => void; playing: boolean; onPlay: () => void;
@@ -47,6 +47,7 @@ export default function AreaCard({ area, onClose, comparing, onCompare, playing,
         )}
         <p className="reason"><b><T k="rankNo" a={[rank(area)]} /></b> <T k={group.why} />{area.change_status === "unreliable" && <T k="foundOnly" a={[Math.round(100 * area.found_2019!)]} />}</p>
         <ExpertNote id={area.id} />
+        {area.trend && <p className="trend-line"><Both f={(l) => trendText(area, l)!} /></p>}
 
         {area.model_area_km2 && (
           <Trend key={area.id} title={t(lang, "trendTitle")} note={t(lang, "trendNote")} data={area.model_area_km2} digits={1}
