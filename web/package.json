@@ -5,6 +5,7 @@
   "scripts": {
     "postinstall": "node scripts/copy-cesium.mjs",
     "dev": "node node_modules/next/dist/bin/next dev",
+    "prebuild": "node scripts/copy-expert.mjs",
     "build": "node node_modules/next/dist/bin/next build",
     "start": "node node_modules/next/dist/bin/next start"
   },
