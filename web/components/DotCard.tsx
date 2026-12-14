@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/prefs";
 import CountUp from "./CountUp";
+import { T } from "./T";
 import type { AiPoints } from "./types";
 
 type Result = { probability: number; is_mine: boolean };
-const WHERE = { in: "2019 оны хил дотор", out: "Хилээс гадна, 1 км дотор", ref: "Уурхайгаас хол, жишиг газар" };
+const WHERE = { in: "whereIn", out: "whereOut", ref: "whereRef" } as const;
 
 /** The app sends this point's satellite values to the API, and the trained model answers live. */
 export default function DotCard({ ai, index, year, onClose }: { ai: AiPoints; index: number; year: number; onClose: () => void }) {
@@ -20,23 +23,26 @@ export default function DotCard({ ai, index, year, onClose }: { ai: AiPoints; in
     return () => stop.abort();
   }, [ai, point, k]);
 
+  const lang = useLang();
   const dotSays = point.p[k] >= ai.cutoff;
   return (
     <div className="glass dot-card" role="status">
-      <button className="dot-close" onClick={onClose} aria-label="Хаах">×</button>
-      <p className="muted">Уурхай байх магадлал, {year}</p>
+      <button className="dot-close" onClick={onClose} aria-label={t(lang, "close")}>×</button>
+      <p className="muted"><T k="probMine" a={[year]} /></p>
       {result === null && <p className="hero">…</p>}
-      {result === "error" && <p>Загварын серверт холбогдсонгүй.</p>}
-      {result && result !== "error" && (
-        <>
-          <p className="hero"><CountUp value={100 * result.probability} digits={0} /><small>%</small></p>
-          <span className="bar" aria-hidden><i style={{ width: `${100 * result.probability}%` }} /></span>
-          <p className="muted">{WHERE[point.part]}</p>
-          {result.is_mine !== dotSays && (
-            <p className="muted">Энэ бүсийг огт үзээгүй загвар {Math.round(100 * point.p[k])}% гэж өгсөн. Цэг үүнийг харуулж байна.</p>
-          )}
-        </>
-      )}
+      {result !== null && (() => {
+        // When the live model cannot be reached, show the value stored with the point.
+        const live = result !== "error", prob = live ? result.probability : point.p[k];
+        return (
+          <>
+            <p className="hero"><CountUp value={100 * prob} digits={0} /><small>%</small></p>
+            <span className="bar" aria-hidden><i style={{ width: `${100 * prob}%` }} /></span>
+            <p className="muted"><T k={WHERE[point.part]} /></p>
+            {!live && <p className="muted"><T k="noServer" /></p>}
+            {live && result.is_mine !== dotSays && <p className="muted"><T k="unseenModel" a={[Math.round(100 * point.p[k])]} /></p>}
+          </>
+        );
+      })()}
     </div>
   );
 }

@@ -1,7 +1,10 @@
 "use client";
 import type * as CesiumNS from "cesium";
 import { useEffect, useRef, useState } from "react";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/prefs";
 import DotCard from "./DotCard";
+import { T } from "./T";
 import { createOverlay, type Overlay } from "./overlay";
 import type { AiPoints, Area } from "./types";
 
@@ -28,7 +31,18 @@ function loadCesium(): Promise<typeof CesiumNS> {
 }
 
 const REGION: [number, number, number, number] = [99.2, 41.6, 107.9, 45.2];
+/** Cesium's field of view is vertical on a portrait screen, so the wide region needs more distance to fit across a phone. */
+const portrait = (v: CesiumNS.Viewer) => Math.max(1, (0.8 * v.canvas.clientHeight) / v.canvas.clientWidth);
 
+/** Before/after: a frame cut by a line, the left half shaded, with a handle on the line. */
+export const SplitIcon = ({ size = 18 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
+    <rect x="2" y="3.5" width="16" height="13" rx="3" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M5 3.5h5v13H5a3 3 0 01-3-3v-7a3 3 0 013-3z" fill="currentColor" fillOpacity="0.35" />
+    <path d="M10 1.5v17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="10" cy="10" r="2.6" fill="currentColor" />
+  </svg>
+);
 export const Icon = ({ d }: { d: string }) => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 );
@@ -43,9 +57,12 @@ type Props = {
   boxes: Record<string, [number, number, number, number]>; // where each yearly image sits
   onYearLoaded: (year: number | null) => void;
   onYearFailed: () => void;
+  compare: boolean; // 2019 left of a draggable line, 2025 right of it
+  onCompare: (on: boolean) => void;
 };
+const PAIR = [2019, 2025] as const;
 
-export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed }: Props) {
+export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed, compare, onCompare }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const viewer = useRef<CesiumNS.Viewer | null>(null);
   const overlay = useRef<Overlay | null>(null);
@@ -59,8 +76,26 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
   useEffect(() => { now.current = { selectedId, onFocusArea }; });
   const yearLayer = useRef<CesiumNS.ImageryLayer | null>(null);
   const [flat, setFlat] = useState(false);
+  const pair = useRef<CesiumNS.ImageryLayer[]>([]);
+  const [split, setSplit] = useState(0.5);
+  const [pairReady, setPairReady] = useState(false);
+  const [hint, setHint] = useState(false);
+  const anim = useRef(0);
+  /** Moves the split line with an ease-out, like a wipe. Instant with reduced motion. */
+  function sweep(from: number, to: number, ms = 1100) {
+    cancelAnimationFrame(anim.current);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setSplit(to);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 4);
+      setSplit(from + (to - from) * e);
+      if (k < 1) anim.current = requestAnimationFrame(step);
+    };
+    anim.current = requestAnimationFrame(step);
+  }
   const [heading, setHeading] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const lang = useLang();
 
   useEffect(() => {
     let cancelled = false;
@@ -147,7 +182,7 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
     const a = areas.find((x) => x.id === selectedId);
     const [w, s, e, n] = a ? a.bbox : REGION;
     const sphere = C.BoundingSphere.fromRectangle3D(C.Rectangle.fromDegrees(w, s, e, n));
-    const range = a ? Math.max(sphere.radius * 3.2, 5_000) : sphere.radius * 2.6;
+    const range = a ? Math.max(sphere.radius * 3.2, 5_000) : sphere.radius * 2.6 * portrait(v);
     const offset = new C.HeadingPitchRange(0, C.Math.toRadians(flat ? -90 : a ? -55 : -80), range);
     if (!placed.current || reduce) {
       // The first view is set at once. A flight from Cesium's default position can end up in the wrong place.
@@ -194,6 +229,57 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
     return () => { cancelled = true; clearTimeout(timer); };
   }, [year, selectedId, state, boxes, onYearLoaded, onYearFailed]);
 
+  // Before/after: Cesium draws the 2019 image left of scene.splitPosition and the 2025 image right of it.
+  useEffect(() => {
+    const v = viewer.current, C = window.Cesium;
+    if (state !== "ready" || !v || !C) return;
+    const clear = () => { if (!v.isDestroyed()) pair.current.forEach((l) => v.imageryLayers.remove(l)); pair.current = []; setPairReady(false); };
+    const b = selectedId && boxes[selectedId];
+    if (!compare || !b) { clear(); return; }
+    let cancelled = false;
+    Promise.all(PAIR.map((y) => C.SingleTileImageryProvider.fromUrl(`/data/years/${selectedId}-${y}.webp`, { rectangle: C.Rectangle.fromDegrees(...b) })))
+      .then((providers) => {
+        if (cancelled || v.isDestroyed()) return;
+        clear();
+        v.scene.splitPosition = 0.995; // start with 2019 everywhere, then wipe 2025 in from the right
+        setSplit(0.995);
+        pair.current = providers.map((p, i) => {
+          const layer = new C.ImageryLayer(p);
+          layer.splitDirection = i === 0 ? C.SplitDirection.LEFT : C.SplitDirection.RIGHT;
+          v.imageryLayers.add(layer, v.imageryLayers.length - 1); // below the place names
+          return layer;
+        });
+        setPairReady(true);
+        setHint(true);
+        sweep(0.995, 0.5);
+      })
+      .catch(() => { if (!cancelled) onCompare(false); });
+    return () => { cancelled = true; clear(); };
+  }, [compare, selectedId, state, boxes, onCompare]);
+  useEffect(() => { const v = viewer.current; if (v && !v.isDestroyed()) v.scene.splitPosition = split; }, [split, state, pairReady]);
+  // Comparing reads best from straight above, so the camera eases into a top view.
+  useEffect(() => {
+    if (!compare || state !== "ready") return;
+    orbit({ pitch: -Math.PI / 2 });
+    setFlat(true);
+  }, [compare, state]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!hint) return; const t = setTimeout(() => setHint(false), 4000); return () => clearTimeout(t); }, [hint]);
+
+  /** Drags the split line; the map under the rest of the screen keeps working. */
+  function drag(e: React.PointerEvent<HTMLElement>) {
+    cancelAnimationFrame(anim.current);
+    setHint(false);
+    const el = e.currentTarget, rect = box.current!.getBoundingClientRect();
+    el.setPointerCapture(e.pointerId);
+    const move = (x: number) => setSplit(Math.min(0.98, Math.max(0.02, (x - rect.left) / rect.width)));
+    move(e.clientX);
+    const onMove = (ev: PointerEvent) => move(ev.clientX);
+    const stop = () => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", stop); el.removeEventListener("pointercancel", stop); };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+
   /** Turns or tilts the camera around the point in the middle of the screen. */
   function orbit(next: { heading?: number; pitch?: number; scale?: number }) {
     const v = viewer.current, C = window.Cesium;
@@ -215,7 +301,7 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
     if (!v || !C) return;
     onSelect(null);
     const sphere = C.BoundingSphere.fromRectangle3D(C.Rectangle.fromDegrees(...REGION));
-    v.camera.flyToBoundingSphere(sphere, { duration: 1.2, offset: new C.HeadingPitchRange(0, C.Math.toRadians(flat ? -90 : -80), sphere.radius * 2.6) });
+    v.camera.flyToBoundingSphere(sphere, { duration: 1.2, offset: new C.HeadingPitchRange(0, C.Math.toRadians(flat ? -90 : -80), sphere.radius * 2.6 * portrait(v)) });
   }
 
   return (
@@ -225,21 +311,33 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
       <div ref={card} className="dot-anchor">
         {ai && picked !== null && <DotCard key={`${picked}-${aiYear}`} ai={ai} index={picked} year={aiYear} onClose={() => setPicked(null)} />}
       </div>
+      {compare && pairReady && (
+        <div className="map-split" style={{ left: `${split * 100}%` }}>
+          <span className="compare-tag left">{PAIR[0]}</span>
+          <span className="compare-tag right">{PAIR[1]}</span>
+          {hint && <span className="split-hint" aria-hidden><T k="dragHint" /></span>}
+          <button className={`map-split-handle${hint ? " hinting" : ""}`} role="slider" aria-label={t(lang, "compareAria")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)}
+            onPointerDown={drag}
+            onKeyDown={(e) => { const d = e.key === "ArrowLeft" ? -0.05 : e.key === "ArrowRight" ? 0.05 : 0; if (d) { e.preventDefault(); setSplit((s) => Math.min(0.98, Math.max(0.02, s + d))); } }}>
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M8 6l-5 5 5 5M14 6l5 5-5 5" /></svg>
+          </button>
+        </div>
+      )}
       <div className="map-tools">
         <div className="glass tool-group">
-          <button onClick={() => orbit({ scale: 0.5 })} aria-label="Томруулах" title="Томруулах"><Icon d="M9 3v12M3 9h12" /></button>
-          <button onClick={() => orbit({ scale: 2 })} aria-label="Жижигрүүлэх" title="Жижигрүүлэх"><Icon d="M3 9h12" /></button>
+          <button onClick={() => orbit({ scale: 0.5 })} aria-label={t(lang, "zoomIn")} title={t(lang, "zoomIn")}><Icon d="M9 3v12M3 9h12" /></button>
+          <button onClick={() => orbit({ scale: 2 })} aria-label={t(lang, "zoomOut")} title={t(lang, "zoomOut")}><Icon d="M3 9h12" /></button>
         </div>
         <div className="glass tool-group">
-          <button onClick={() => { orbit({ pitch: ((flat ? -50 : -90) * Math.PI) / 180 }); setFlat(!flat); }} title={flat ? "3D харагдац" : "Дээрээс харах"}>{flat ? "3D" : "2D"}</button>
-          <button onClick={() => orbit({ heading: 0 })} aria-label="Хойд зүг рүү эргүүлэх" title="Хойд зүг рүү эргүүлэх">
+          <button onClick={() => { orbit({ pitch: ((flat ? -50 : -90) * Math.PI) / 180 }); setFlat(!flat); }} title={t(lang, flat ? "view3d" : "viewTop")} aria-label={t(lang, flat ? "view3d" : "viewTop")}>{flat ? "3D" : "2D"}</button>
+          <button onClick={() => orbit({ heading: 0 })} aria-label={t(lang, "north")} title={t(lang, "north")}>
             <span style={{ display: "grid", transform: `rotate(${-heading}deg)` }}><Icon d="M9 2l4 13-4-3-4 3z" /></span>
           </button>
-          <button onClick={home} aria-label="Өмнөговийг бүтнээр харах" title="Өмнөговийг бүтнээр харах"><Icon d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4" /></button>
+          <button onClick={home} aria-label={t(lang, "home")} title={t(lang, "home")}><Icon d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4" /></button>
         </div>
       </div>
       {state !== "ready" && (
-        <p className="map-status" role="status">{state === "loading" ? "Газрын зургийг ачаалж байна" : "Газрын зураг ачаалсангүй. Хуудсаа дахин ачаална уу."}</p>
+        <p className="map-status" role="status">{t(lang, state === "loading" ? "mapLoading" : "mapFailed")}</p>
       )}
     </div>
   );

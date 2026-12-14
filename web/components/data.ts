@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Area } from "./types";
+import { kindOf, type AiPoints, type Area } from "./types";
 
 /** Reads a file from public/data on the server. Returns null if it has not been made yet. */
 export function readData<T>(file: string): T | null {
@@ -8,6 +8,21 @@ export function readData<T>(file: string): T | null {
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf-8")) as T) : null;
 }
 export const getAreas = () => readData<Area[]>("mines.json") ?? [];
+
+/** Up to n places to visit: the new-land points with the most new-land neighbours within 300 m, at least 500 m apart. */
+export function newSpots(marks: [number, number][], n = 3): [number, number][] {
+  const m = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos((a[1] * Math.PI) / 180), (a[1] - b[1]) * 110540);
+  const ranked = marks.map((p) => ({ p, near: marks.filter((q) => m(p, q) < 300).length })).sort((a, b) => b.near - a.near);
+  const out: [number, number][] = [];
+  for (const { p } of ranked) if (out.length < n && out.every((q) => m(p, q) >= 500)) out.push(p);
+  return out;
+}
+
+/** Sample points outside the 2019 border that the model calls new mine land in both 2023 and 2026, as [lon, lat]. */
+export function newLand(id: string): [number, number][] {
+  const ai = readData<AiPoints>(`points/${id}.json`);
+  return ai ? ai.points.flatMap((p, i) => (kindOf(ai, i, 2026) === "new" ? [[p.lon, p.lat] as [number, number]] : [])) : [];
+}
 
 export type ModelRow = {
   setup: string; features: string; model: string; usable: boolean;

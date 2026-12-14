@@ -1,0 +1,17 @@
+{
+ "source": "Expert review by Otgonjargal, 2026-12-08 (docs/expert/EXPERT_REVIEW.md). Preliminary: checked on 10 m images, not on site.",
+ "notes": {
+  "omn-03": {
+   "mn": "2019 оны хөндөгдсөн газрын нэг хэсэг Maus-ийн хилд ороогүй. ReLand өсөлтийг загварын 2019 ба 2026 оны хэмжилтийг хооронд нь харьцуулж тооцдог тул тэр хэсэг 2019 оны суурь дүнд аль хэдийн орсон. Газар дээр нь хилийг шалгана уу.",
+   "en": "Part of the land disturbed by 2019 is missing from the Maus border. ReLand measures growth by comparing the model's own 2019 and 2026 results, so that land is already in the 2019 baseline. Check the border on the ground."
+  },
+  "omn-06": {
+   "mn": "Тод ил уурхай харагдахгүй, зөвхөн бүдэг тор хэлбэрийн ул мөр бий. 2019 оны хил нь хайгуулын талбай байж болзошгүй.",
+   "en": "No clear pit is visible, only a faint grid pattern. The 2019 border may mark an exploration site."
+  },
+  "omn-07": {
+   "mn": "Тод ил уурхай харагдахгүй, зөвхөн бүдэг тор хэлбэрийн ул мөр бий. 2019 оны хил нь хайгуулын талбай байж болзошгүй.",
+   "en": "No clear pit is visible, only a faint grid pattern. The 2019 border may mark an exploration site."
+  }
+ }
+}
