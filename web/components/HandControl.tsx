@@ -5,10 +5,9 @@ import { startSession, type Problem, type Session } from "@/lib/hand/session";
 import { t, type Key } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import { Icon, type MapHandle } from "./Globe";
+import { createMagic } from "./HandMagic";
 import { T } from "./T";
 
-/** The lines between the 21 landmarks. */
-const LINES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
 const NAMES: Record<Pose, Key> = { open: "gOpen", point: "gPoint", pinch: "gPinch", two: "gTwo", fist: "gFist", none: "gNone" };
 const GUIDE: [Pose, Key, Key][] = [
   ["open", "gOpen", "gOpenDo"], ["pinch", "gPinch", "gPinchDo"], ["point", "gPoint", "gPointDo"],
@@ -49,7 +48,7 @@ export default function HandControl({ map, onYear }: Props) {
   const [needMine, setNeedMine] = useState(0);
   const session = useRef<Session | null>(null);
   const video = useRef<HTMLVideoElement>(null), sketch = useRef<HTMLCanvasElement>(null);
-  const cursor = useRef<HTMLDivElement>(null), frame = useRef<HTMLDivElement>(null);
+  const glow = useRef<HTMLCanvasElement>(null), frame = useRef<HTMLDivElement>(null);
   const now = useRef({ onYear, guide });
   useEffect(() => { now.current = { onYear, guide }; });
   const running = mode === "starting" || mode === "on";
@@ -73,7 +72,8 @@ export default function HandControl({ map, onYear }: Props) {
     const control = createControl();
     const names = new WeakMap<Element, string>();
     let count = 0, raf = 0, last = performance.now(), restUntil = 0, shown = "";
-    const pan = { x: 0, y: 0 }, rate = { zoom: 0, turn: 0 }, want = { zoom: 0, turn: 0, t: 0 };
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pan = { x: 0, y: 0 }, fling = { x: 0, y: 0, t: 0 }, rate = { zoom: 0, turn: 0 }, want = { zoom: 0, turn: 0, t: 0 };
     let held: { kind: "split" | "years" | "scroll"; el?: Element; y: number } | null = null;
     setView({ status: "searching", pose: "none", resting: false });
 
@@ -119,54 +119,42 @@ export default function HandControl({ map, onYear }: Props) {
       }
     }
     function act(a: Action) {
-      if (a.type === "press") return find(a.at)?.press();
+      if (a.type === "press") { const p = px(a.at); magic.burst(p.x, p.y); return find(a.at)?.press(); }
       if (a.type === "drag") return drag(a.at);
       if (a.type === "drop") { held = null; return; }
       if (now.current.guide) return; // practice: the map waits until the guide is closed
-      if (a.type === "pan") { pan.x += a.dx * innerHeight; pan.y += a.dy * innerHeight; }
+      if (a.type === "pan") {
+        const x = a.dx * innerHeight, y = a.dy * innerHeight, t = performance.now(), gap = Math.min(100, Math.max(16, t - fling.t)) / 1000;
+        pan.x += x; pan.y += y;
+        // How fast the hand moved the map, so the map can glide on a little when the hand stops: like a sheet on ice.
+        fling.x = fling.x * 0.5 + (x / gap) * 0.5; fling.y = fling.y * 0.5 + (y / gap) * 0.5; fling.t = t;
+      }
       if (a.type === "move") { want.zoom = a.zoom; want.turn = a.turn; want.t = performance.now(); }
       if (a.type === "year" && !now.current.onYear(a.by)) setNeedMine((n) => n + 1);
     }
 
-    function draw(all: Hand[], s: State | null) {
-      const c = sketch.current, g = c?.getContext("2d");
-      if (!c || !g) return;
-      const W = c.clientWidth, H = c.clientHeight, ratio = Math.min(devicePixelRatio || 1, 2);
-      if (c.width !== Math.round(W * ratio)) { c.width = Math.round(W * ratio); c.height = Math.round(H * ratio); }
-      g.setTransform(ratio, 0, 0, ratio, 0, 0);
-      g.clearRect(0, 0, W, H);
-      g.lineCap = g.lineJoin = "round";
-      for (const h of all) {
-        const on = h === s?.hand;
-        g.beginPath();
-        for (const line of LINES) line.forEach((i, j) => { const p = h.points[i]; if (p) (j ? g.lineTo(p.x * W, p.y * H) : g.moveTo(p.x * W, p.y * H)); });
-        g.lineWidth = on ? 5 : 2; g.strokeStyle = on ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.3)"; g.stroke();
-        g.lineWidth = on ? 2.25 : 1; g.strokeStyle = on ? "#fff" : "rgba(255,255,255,0.45)"; g.stroke();
-      }
-    }
-    function point(s: State | null) {
-      const c = cursor.current, f = frame.current;
-      if (!c || !f) return;
-      const at = s?.cursor;
-      c.hidden = !at; f.hidden = true;
-      if (!at) return;
-      const p = px(at), target = s.dragging ? null : find(at);
-      c.style.transform = `translate(${p.x}px, ${p.y}px)`;
-      c.style.setProperty("--hold", String(s.hold));
-      c.classList.toggle("on", !!target);
-      c.classList.toggle("grab", s.dragging || (s.pose === "point" && hold(at) !== null));
+    const magic = createMagic(sketch.current!, glow.current!);
+    /** The light on the map, and a frame around the control it would press. */
+    function point(s: State | null, hands: Hand[] = []) {
+      const f = frame.current;
+      const at = s?.cursor ?? s?.palm ?? null, aiming = !!s?.cursor && !s.dragging;
+      const target = aiming && at ? find(at) : null;
+      magic.show({ hands, chosen: s?.hand ?? null, pose: s?.pose ?? "none", status: s?.status ?? "searching", palm: at && px(at), hold: s?.hold ?? 0, dragging: !!s?.dragging, target: !!target || (s?.pose === "point" && !!at && hold(at) !== null) });
+      if (glow.current) glow.current.dataset.at = at ? `${Math.round(px(at).x)},${Math.round(px(at).y)}` : ""; // read by the browser checks
+      if (!f) return;
+      f.hidden = !target?.el;
       if (!target?.el) return;
       const r = target.el.getBoundingClientRect();
-      f.hidden = false;
-      Object.assign(f.style, { left: `${r.left - 3}px`, top: `${r.top - 3}px`, width: `${r.width + 6}px`, height: `${r.height + 6}px`, borderRadius: getComputedStyle(target.el).borderRadius });
+      Object.assign(f.style, { left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px`, borderRadius: getComputedStyle(target.el).borderRadius });
     }
 
     const onHands = (hands: Hand[], at: number, aspect: number, ms: number) => {
       const resting = performance.now() < restUntil;
       const s = resting ? null : control.step(at, hands, { target: (p) => find(p)?.name ?? null, grab: (p) => { held = hold(p); return held !== null; } }, aspect);
       want.zoom = want.turn = 0;
+      if (s?.pose === "fist" || s?.pose === "pinch" || s?.status === "paused") fling.x = fling.y = 0; // a fist stops the map at once
       s?.actions.forEach(act);
-      draw(hands, s); point(s);
+      point(s, hands);
       if (sketch.current) sketch.current.dataset.ms = ms.toFixed(1); // read by the speed check in web/README.md
       const next = { status: s?.status ?? "ready", pose: s?.pose ?? "none", resting } as const, key = JSON.stringify(next);
       if (key !== shown) { shown = key; setView(next); }
@@ -176,10 +164,16 @@ export default function HandControl({ map, onYear }: Props) {
     // The camera sees about 30 pictures a second and the map draws 60, so the map glides between them.
     const glide = (t: number) => {
       raf = requestAnimationFrame(glide);
-      const dt = Math.min(0.05, (t - last) / 1000), k = 1 - Math.exp(-dt * 14);
+      const dt = Math.min(0.05, (t - last) / 1000), k = 1 - Math.exp(-dt * 12);
       last = t;
       if (performance.now() - want.t > 400) want.zoom = want.turn = 0; // no news from the camera: stop
-      rate.zoom += (want.zoom - rate.zoom) * k; rate.turn += (want.turn - rate.turn) * k;
+      // Speeds build up and die down gently, so zooming and turning start and stop softly.
+      const ease = (now: number, goal: number) => now + (goal - now) * (1 - Math.exp(-dt * (Math.abs(goal) > Math.abs(now) ? 6 : 4)));
+      rate.zoom = ease(rate.zoom, want.zoom); rate.turn = ease(rate.turn, want.turn);
+      if (!calm && performance.now() - fling.t > 90 && Math.hypot(fling.x, fling.y) > 40) {
+        pan.x += fling.x * dt; pan.y += fling.y * dt;
+        fling.x *= Math.exp(-dt * 3.5); fling.y *= Math.exp(-dt * 3.5);
+      }
       const dx = pan.x * k, dy = pan.y * k;
       pan.x -= dx; pan.y -= dy;
       if (Math.abs(dx) + Math.abs(dy) < 0.05 && Math.abs(rate.zoom) + Math.abs(rate.turn) < 0.01) return;
@@ -192,14 +186,14 @@ export default function HandControl({ map, onYear }: Props) {
       if (!e.isTrusted || (e.type === "pointermove" && !(e as PointerEvent).buttons)) return;
       restUntil = performance.now() + 1500;
       control.release().forEach(act);
-      held = null; pan.x = pan.y = rate.zoom = rate.turn = want.zoom = want.turn = 0;
+      held = null; pan.x = pan.y = fling.x = fling.y = rate.zoom = rate.turn = want.zoom = want.turn = 0;
       point(null);
     };
     const inputs = ["pointerdown", "pointermove", "wheel", "keydown"];
     inputs.forEach((n) => window.addEventListener(n, rest, { capture: true, passive: true }));
 
     const s = startSession({ video: video.current!, onHands, onLight: setDark, onReady: () => setMode("on"), onProblem: setMode });
-    return { stop() { s.stop(); cancelAnimationFrame(raf); inputs.forEach((n) => window.removeEventListener(n, rest, { capture: true })); } };
+    return { stop() { s.stop(); magic.stop(); cancelAnimationFrame(raf); inputs.forEach((n) => window.removeEventListener(n, rest, { capture: true })); } };
   }, [map]);
 
   useEffect(() => {
@@ -252,7 +246,7 @@ export default function HandControl({ map, onYear }: Props) {
           <button className="primary" onClick={() => showGuide(false)}><T k="handBegin" /></button>
         </section>
       )}
-      {running && <><div ref={frame} className="hand-frame" hidden aria-hidden /><div ref={cursor} className="hand-cursor" hidden aria-hidden><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" /><circle className="fill" cx="24" cy="24" r="20" pathLength="1" /></svg><i /></div></>}
+      {running && <><div ref={frame} className="hand-frame" hidden aria-hidden /><canvas ref={glow} className="hand-magic" aria-hidden /></>}
     </>
   );
 }

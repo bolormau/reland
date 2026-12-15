@@ -72,7 +72,7 @@ test("an arm that drops out of the picture does not throw the map", () => {
 });
 
 test("a pinch zooms up and down, turns left and right, and never both", () => {
-  for (const [dx, dy, key, sign] of [[0, -0.15, "zoom", 1], [0, 0.15, "zoom", -1], [0.1, 0, "turn", 1], [-0.1, 0, "turn", -1]]) {
+  for (const [dx, dy, key, sign] of [[0, -0.3, "zoom", 1], [0, 0.3, "zoom", -1], [0.18, 0, "turn", 1], [-0.18, 0, "turn", -1]]) {
     const p = player();
     p.play(600, hand("pinch"));
     const moves = p.play(500, (k) => hand("pinch", 0.5 + dx * k, 0.5 + dy * k)).of("move");
@@ -136,9 +136,9 @@ test("the same button can be pressed again after the finger left it", () => {
 test("two fingers step through the years, one step per distance", () => {
   const p = player();
   p.play(600, hand("two", 0.4, 0.5));
-  const right = p.play(700, (k) => hand("two", 0.4 + 0.16 * k, 0.5)).of("year");
+  const right = p.play(900, (k) => hand("two", 0.4 + 0.28 * k, 0.5)).of("year");
   assert.deepEqual(right.map((a) => a.by), [1, 1]);
-  const left = p.play(500, (k) => hand("two", 0.56 - 0.12 * k, 0.5)).of("year");
+  const left = p.play(600, (k) => hand("two", 0.68 - 0.18 * k, 0.5)).of("year");
   assert.deepEqual(left.map((a) => a.by), [-1]);
 });
 
@@ -150,6 +150,14 @@ test("a held fist pauses, an open hand that moves does not wake it, a still one 
   assert.equal(talk.actions.length, 0);
   assert.equal(p.play(1000, null).last.status, "paused", "it stays paused when the hand is gone");
   assert.equal(p.play(2000, hand("open")).last.status, "ready");
+});
+test("a fist straight after a pinch is a fist, so it stops the zoom at once", () => {
+  const p = player();
+  p.play(600, hand("pinch"));
+  p.play(300, (k) => hand("pinch", 0.5, 0.5 - 0.3 * k));
+  const r = p.play(400, hand("fist", 0.5, 0.2));
+  assert.equal(r.last.pose, "fist");
+  assert.equal(r.of("move").length <= 8, true, "the zoom stops within the pose change");
 });
 test("a short fist does not pause", () => {
   const p = player();
@@ -184,11 +192,25 @@ test("one missed picture does not lose the hand", () => {
   p.play(100, null);
   assert.equal(p.play(200, hand("open", 0.41, 0.5)).states[0].status, "ready");
 });
-test("the corners of the screen can be reached without leaving the picture", () => {
-  for (const [x, y, cx, cy] of [[0.22, 0.34, 0, 0], [0.85, 0.34, 1, 0], [0.22, 0.85, 0, 1], [0.85, 0.85, 1, 1]]) {
-    const { cursor } = player().play(800, hand("point", x, y)).last;
+test("the corners of the screen are a short reach away, and the box follows a hand that goes further", () => {
+  for (const [dx, dy, cx, cy] of [[-0.3, -0.34, 0, 0], [0.3, -0.34, 1, 0], [-0.3, 0.34, 0, 1], [0.3, 0.34, 1, 1]]) {
+    const p = player();
+    assert.deepEqual(p.play(600, hand("point", 0.5, 0.5)).last.cursor, { x: 0.5, y: 0.5 }, "it starts in the middle");
+    const { cursor } = p.play(800, (k) => hand("point", 0.5 + dx * k, 0.5 + dy * k)).last;
     assert.ok(Math.abs(cursor.x - cx) < 0.03 && Math.abs(cursor.y - cy) < 0.03, JSON.stringify(cursor));
+    p.play(400, (k) => hand("point", 0.5 + dx * (1 + 0.3 * k), 0.5 + dy));
+    const back = p.play(500, (k) => hand("point", 0.5 + dx * (1.3 - 0.3 * k), 0.5 + dy)).last.cursor;
+    assert.ok(Math.abs(back.x - cx) > 0.1, "coming back moves the cursor at once");
   }
+});
+test("the same arm movement does the same thing near and far from the camera", () => {
+  const moved = (size) => {
+    const p = player();
+    p.play(600, hand("open", 0.4, 0.5, { size }));
+    return sum(p.play(600, (k) => hand("open", 0.4 + size * k, 0.5, { size })).of("pan"), "dx"); // one palm length
+  };
+  const near = moved(0.3), farther = moved(0.1);
+  assert.ok(near > 0.2 && Math.abs(near - farther) / near < 0.15, `${near} ${farther}`);
 });
 test("a followed hand stays inside the part of the picture that is searched next, also when it moves fast", () => {
   const p = player();
@@ -206,7 +228,7 @@ test("the gestures also work on a slow computer, with 12 pictures a second", () 
   p.play(900, hand("open", 0.4, 0.5));
   assert.ok(sum(p.play(700, (k) => hand("open", 0.4 + 0.2 * k, 0.5)).of("pan"), "dx") > 0.35);
   p.play(700, hand("two", 0.6, 0.5));
-  assert.deepEqual(p.play(900, (k) => hand("two", 0.6 - 0.15 * k, 0.5)).of("year").map((a) => a.by), [-1, -1]);
+  assert.deepEqual(p.play(1100, (k) => hand("two", 0.6 - 0.28 * k, 0.5)).of("year").map((a) => a.by), [-1, -1]);
   p.play(600, hand("point", 0.45, 0.5), button);
   assert.equal(p.play(1200, hand("point", 0.45, 0.5), button).of("press").length, 1);
   assert.equal(p.play(1800, hand("fist", 0.45, 0.5)).last.status, "paused");

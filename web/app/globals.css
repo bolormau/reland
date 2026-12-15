@@ -582,9 +582,9 @@ p.ai-note { display: block; margin: 0; }
 .hand-toggle.on { background: var(--text); color: var(--on-text); }
 .hand-panel { z-index: 2; top: 130px; right: var(--gap); width: 220px; padding: 8px; border-radius: 18px; transition: right 0.25s ease-out; }
 .card-open .hand-toggle, .card-open .hand-panel { right: calc(320px + 2 * var(--gap)); }
-.hand-view { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #1c1c1e; }
+.hand-view { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 60%, #26303a, #141518); }
 .hand-view video, .hand-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hand-view video { object-fit: fill; transform: scaleX(-1); opacity: 0.65; }
+.hand-view video { object-fit: fill; transform: scaleX(-1); opacity: 0.5; filter: saturate(0.5) brightness(0.8); }
 .hand-view.paused video { opacity: 0.25; }
 .hand-help { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 14px; font-weight: 600; }
 .hand-line { display: grid; place-items: center; min-height: 40px; padding: 6px 4px 0; text-align: center; font-size: 12.5px; line-height: 1.35; font-weight: 500; }
@@ -598,15 +598,11 @@ p.ai-note { display: block; margin: 0; }
 .hand-guide li b { display: block; font-weight: 600; }
 .hand-guide li div > span { color: var(--muted); font-size: 13px; }
 .hand-guide .primary { justify-self: center; min-width: 160px; }
-.hand-cursor, .hand-frame { position: fixed; z-index: 7; pointer-events: none; }
-.hand-cursor[hidden], .hand-frame[hidden] { display: none; }
-.hand-cursor { top: 0; left: 0; width: 0; height: 0; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6)); }
-.hand-cursor svg { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 2.5; transform: rotate(-90deg); transition: scale 0.15s; }
-.hand-cursor .fill { stroke: #fff; stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--hold, 0)); }
-.hand-cursor i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55); }
-.hand-cursor.on circle:first-child { stroke: #fff; }
-.hand-cursor.grab i { width: 22px; left: -11px; border-radius: 6px; }
-.hand-frame { border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55); }
+.hand-magic, .hand-frame { position: fixed; z-index: 7; pointer-events: none; }
+.hand-magic { inset: 0; width: 100%; height: 100%; }
+.hand-frame[hidden] { display: none; }
+.hand-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.6), 0 0 18px rgba(196, 181, 253, 0.75), inset 0 0 12px rgba(125, 211, 252, 0.35); animation: hand-frame 1.6s ease-in-out infinite alternate; }
+@keyframes hand-frame { to { box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.7), 0 0 26px rgba(125, 211, 252, 0.8), inset 0 0 16px rgba(196, 181, 253, 0.4); } }
 @media (max-width: 800px) {
   /* A phone is in the hand already, so there is no button. A running session keeps its panel and its button. */
   .hand-toggle:not(.on) { display: none; }
