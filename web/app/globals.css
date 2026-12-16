@@ -541,6 +541,37 @@ p.ai-note { display: block; margin: 0; }
 .split-hint { animation-name: hint-in; } @keyframes hint-in { from { opacity: 0; transform: translateX(-50%) translateY(6px); } }
 @media (max-width: 800px) { .split-pill { height: 36px; font-size: 12.5px; } }
 
+/* Rehabilitation plot report (/areas/[id]/report). White paper in both themes, like the inspection sheet. */
+.report .rep-place { margin: -12px 0 16px; text-align: center; color: #55555a; }
+.rep-sample { display: grid; gap: 2px; padding: 10px 14px; border: 1.5px dashed #1c1c1e; border-radius: 4px; } .rep-sample b { text-transform: uppercase; letter-spacing: 0.04em; }
+.rep-scroll { overflow-x: auto; } .report table { width: 100%; border-collapse: collapse; } .report thead th { background: #f3f3f4; text-align: left; }
+.report td { font-weight: 400; } .rep-sum td:first-child { min-width: 110px; } .report .num { white-space: nowrap; }
+.rep-answer { display: inline-block; padding: 2px 8px; border: 1.25px solid #1c1c1e; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+.rep-answer.yes { background: #fff; color: #1c1c1e; } .rep-answer.no { background: #1c1c1e; color: #fff; } .rep-answer.unclear { border-style: dashed; background: #fff; color: #1c1c1e; }
+.rep-pic { position: relative; margin: 0; } .rep-pic img { display: block; width: 100%; height: auto; border-radius: 3px; } .rep-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rep-pic polygon { fill: none; stroke: #fff; stroke-width: 3; } .rep-pic polygon.halo { stroke: rgba(0, 0, 0, 0.6); stroke-width: 6; }
+.rep-pic text { fill: #fff; stroke: rgba(0, 0, 0, 0.75); stroke-width: 5; paint-order: stroke; font-size: 28px; font-weight: 700; }
+.rep-pic figcaption { position: absolute; left: 6px; top: 6px; padding: 1px 7px; border-radius: 3px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 12px; font-weight: 600; }
+.rep-sum + .rep-pic, .rep-scroll + .rep-pic { margin-top: 12px; }
+.rep-plot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); break-inside: avoid; }
+.rep-plot h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; margin: 0 0 2px; font-size: 14px; } .rep-plot h3 small { color: #55555a; font-size: 11px; font-weight: 400; }
+.rep-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.rep-years :is(th, td) { text-align: center !important; } .rep-years :is(th, td):first-child { text-align: left !important; min-width: 108px; } .rep-years td { height: 46px; vertical-align: bottom !important; } .rep-years tr:last-child td { height: auto; }
+.rep-years .bar { display: block; width: 14px; margin: 0 auto 3px; background: #a9a9ad; border-radius: 2px 2px 0 0; } .rep-years .worked { font-weight: 700; } .rep-years .worked .bar { background: #1c1c1e; } .rep-years .none { color: #6b6b70; font-size: 11px; }
+.rep-finds { margin: 8px 0; padding-left: 18px; list-style: disc; } .rep-finds li { margin: 3px 0; }
+.rep-result { padding: 8px 12px; background: #f3f3f4; border-radius: 4px; } .rep-result .why { display: block; margin-top: 4px; }
+.rep-checks :is(th, td):nth-child(n + 3) { width: 54px; text-align: center; } .rep-checks td { height: 34px; } .rep-checks td:nth-child(2) { white-space: nowrap; }
+.rep-law { display: grid; gap: 8px; margin: 0 0 8px; } .rep-law dt { font-weight: 600; } .rep-law dd { margin: 0; }
+.rep-dates th { width: 60px; } .rep-dates { font-variant-numeric: tabular-nums; }
+.rep-sign { display: grid; grid-template-columns: auto 1fr 1fr; gap: 20px; align-items: end; margin-top: 26px; } .rep-sign p { margin: 0; padding-top: 4px; border-top: 1px solid #1c1c1e; } .rep-sign span { font-size: 11px; color: #55555a; }
+@media (max-width: 720px) { .sheet-tools { flex-wrap: wrap; } .sheet-tools > :is(.secondary, .primary) { flex: 1 1 40%; } .rep-sum { min-width: 600px; } .rep-checks, .rep-years { min-width: 520px; } .rep-sign { grid-template-columns: 1fr; gap: 28px; } .rep-pic figcaption { font-size: 10px; } }
+@media print {
+  .rep-scroll { overflow: visible; } .rep-keep, .rep-sample, .rep-sign, .report tr { break-inside: avoid; } .report h2 { break-after: avoid; }
+  .rep-plots { break-before: page; } .rep-plot { margin-top: 10px; padding-top: 8px; } .rep-years td { height: 34px; } .rep-finds { margin: 5px 0; } .rep-finds li { margin: 1px 0; } .rep-result { padding: 5px 9px; }
+  .rep-last { break-before: page; display: flex; flex-direction: column; min-height: 272mm; } .rep-last .rep-sign { margin-top: auto; } /* A4 less the page margins is 275 mm */
+  .report .rep-place { margin: -4px 0 10px; } .rep-checks td { height: 24px; } .rep-pics { margin: 5px 0; gap: 6px; }
+}
+
 /* The area card springs in, and its contents follow one after another. */
 @media screen {
   .sidebar.right { animation: card-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.12) both; }
@@ -575,34 +606,3 @@ p.ai-note { display: block; margin: 0; }
 .sheet-tools > * { white-space: nowrap; }
 @media (max-width: 420px) { .sheet-tools { gap: 6px; } .sheet-tools .secondary, .sheet-tools .primary { min-width: 0; padding: 0 6px; font-size: 12.5px; } }
 @media screen and (max-width: 560px) { .fill { grid-template-columns: 1fr; } }
-
-/* Rehabilitation plot report (/areas/[id]/report). White paper in both themes, like the inspection sheet. */
-.report .rep-place { margin: -12px 0 16px; text-align: center; color: #55555a; }
-.rep-sample { display: grid; gap: 2px; padding: 10px 14px; border: 1.5px dashed #1c1c1e; border-radius: 4px; } .rep-sample b { text-transform: uppercase; letter-spacing: 0.04em; }
-.rep-scroll { overflow-x: auto; } .report table { width: 100%; border-collapse: collapse; } .report thead th { background: #f3f3f4; text-align: left; }
-.report td { font-weight: 400; } .rep-sum td:first-child { min-width: 110px; } .report .num { white-space: nowrap; }
-.rep-answer { display: inline-block; padding: 2px 8px; border: 1.25px solid #1c1c1e; border-radius: 4px; font-weight: 600; white-space: nowrap; }
-.rep-answer.yes { background: #fff; color: #1c1c1e; } .rep-answer.no { background: #1c1c1e; color: #fff; } .rep-answer.unclear { border-style: dashed; background: #fff; color: #1c1c1e; }
-.rep-pic { position: relative; margin: 0; } .rep-pic img { display: block; width: 100%; height: auto; border-radius: 3px; } .rep-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rep-pic polygon { fill: none; stroke: #fff; stroke-width: 3; } .rep-pic polygon.halo { stroke: rgba(0, 0, 0, 0.6); stroke-width: 6; }
-.rep-pic text { fill: #fff; stroke: rgba(0, 0, 0, 0.75); stroke-width: 5; paint-order: stroke; font-size: 28px; font-weight: 700; }
-.rep-pic figcaption { position: absolute; left: 6px; top: 6px; padding: 1px 7px; border-radius: 3px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 12px; font-weight: 600; }
-.rep-sum + .rep-pic, .rep-scroll + .rep-pic { margin-top: 12px; }
-.rep-plot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); break-inside: avoid; }
-.rep-plot h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; margin: 0 0 2px; font-size: 14px; } .rep-plot h3 small { color: #55555a; font-size: 11px; font-weight: 400; }
-.rep-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
-.rep-years :is(th, td) { text-align: center !important; } .rep-years :is(th, td):first-child { text-align: left !important; min-width: 108px; } .rep-years td { height: 46px; vertical-align: bottom !important; } .rep-years tr:last-child td { height: auto; }
-.rep-years .bar { display: block; width: 14px; margin: 0 auto 3px; background: #a9a9ad; border-radius: 2px 2px 0 0; } .rep-years .worked { font-weight: 700; } .rep-years .worked .bar { background: #1c1c1e; } .rep-years .none { color: #6b6b70; font-size: 11px; }
-.rep-finds { margin: 8px 0; padding-left: 18px; list-style: disc; } .rep-finds li { margin: 3px 0; }
-.rep-result { padding: 8px 12px; background: #f3f3f4; border-radius: 4px; } .rep-result .why { display: block; margin-top: 4px; }
-.rep-checks :is(th, td):nth-child(n + 3) { width: 54px; text-align: center; } .rep-checks td { height: 34px; } .rep-checks td:nth-child(2) { white-space: nowrap; }
-.rep-law { display: grid; gap: 8px; margin: 0 0 8px; } .rep-law dt { font-weight: 600; } .rep-law dd { margin: 0; }
-.rep-dates th { width: 60px; } .rep-dates { font-variant-numeric: tabular-nums; }
-.rep-sign { display: grid; grid-template-columns: auto 1fr 1fr; gap: 20px; align-items: end; margin-top: 26px; } .rep-sign p { margin: 0; padding-top: 4px; border-top: 1px solid #1c1c1e; } .rep-sign span { font-size: 11px; color: #55555a; }
-@media (max-width: 720px) { .sheet-tools { flex-wrap: wrap; } .sheet-tools > :is(.secondary, .primary) { flex: 1 1 40%; } .rep-sum { min-width: 600px; } .rep-checks, .rep-years { min-width: 520px; } .rep-sign { grid-template-columns: 1fr; gap: 28px; } .rep-pic figcaption { font-size: 10px; } }
-@media print {
-  .rep-scroll { overflow: visible; } .rep-keep, .rep-sample, .rep-sign, .report tr { break-inside: avoid; } .report h2 { break-after: avoid; }
-  .rep-plots { break-before: page; } .rep-plot { margin-top: 10px; padding-top: 8px; } .rep-years td { height: 34px; } .rep-finds { margin: 5px 0; } .rep-finds li { margin: 1px 0; } .rep-result { padding: 5px 9px; }
-  .rep-last { break-before: page; display: flex; flex-direction: column; min-height: 272mm; } .rep-last .rep-sign { margin-top: auto; } /* A4 less the page margins is 275 mm */
-  .report .rep-place { margin: -4px 0 10px; } .rep-checks td { height: 24px; } .rep-pics { margin: 5px 0; gap: 6px; }
-}
