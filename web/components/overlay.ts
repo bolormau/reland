@@ -51,6 +51,7 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
     const near = (p: Place) => p.ok && p.x > -80 && p.y > -80 && p.x < W + 80 && p.y < H + 80;
     const mine = shapes.filter((s) => s.id === selected);
     for (const s of mine) for (const r of s.rings) yield* r.filter(near);
+    for (const s of mine) for (const r of s.rings) yield* r.filter((p) => !near(p)); // a point with a wrong height can be off the screen
     for (const s of shapes) { yield s.centre; yield* s.corners; }
     yield* dots.filter(near);
     for (const s of shapes) if (s.big && s.id !== selected) for (const r of s.rings) yield* r.filter(near);
@@ -65,7 +66,8 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
       const { value: p, done } = work.next();
       if (done) { work = again ? points() : null; again = false; break; }
       const h = v.scene.globe.getHeight(p.carto);
-      if (h !== undefined && Math.abs(h - p.carto.height) > 0.5) { p.carto.height = h; C.Cartographic.toCartesian(p.carto, undefined, p.pos); dirty = true; }
+      // While only coarse terrain is loaded, a height can be far below the ground. The land here is above sea level.
+      if (h !== undefined && h > 0 && Math.abs(h - p.carto.height) > 0.5) { p.carto.height = h; C.Cartographic.toCartesian(p.carto, undefined, p.pos); dirty = true; }
     }
     if (work) frame = requestAnimationFrame(refreshSome);
   }
