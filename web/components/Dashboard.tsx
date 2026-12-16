@@ -111,7 +111,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   return (
     <main className={`app${listOpen ? " list-open" : ""}${selected ? " card-open" : ""}${full ? " sheet-full" : ""}`}>
       <Globe handle={map} areas={areas} selectedId={selectedId} onSelect={select} onFocusArea={focusArea} year={split ? null : year} ai={!split && mode !== "photo" && ai?.id === selectedId ? ai!.data : null} aiYear={measuredYear(stop ?? 2026, aiYears)} change={mode === "change"} boxes={boxes} onYearLoaded={setLoadedYear} onYearFailed={yearFailed} compare={split} onCompare={compare} />
-      <HandControl map={map} onYear={stepYear} />
+      <HandControl map={map} onYear={stepYear} onCompare={() => { if (!selected || !boxes[selected.id]) return false; compare(true); return true; }} />
 
       {listOpen ? (
         <section className="glass sidebar left" aria-label={t(lang, "listLabel")}>

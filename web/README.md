@@ -16,7 +16,7 @@ The map, areas and sheets work without the API. Ask ReLand, the AI explanation a
 | `/map` | 3D map, inspection list, area card and timeline. Each area has its own link, e.g. `/map#omn-02` |
 | `/areas`, `/areas/omn-02` | All areas, and the printable inspection sheet of one area |
 | `/ask` | Ask ReLand, with example questions |
-| `/method` | How the model works and how well it scored |
+| `/method` | How the model works and how well it scored. Not in the menu: the links are on `/` and `/areas` |
 
 ## Where things are
 - `components/Globe.tsx`: the map and the before/after slider on it. `Dashboard.tsx`: the list and the selected area. `AreaCard.tsx`: the details card. `Timeline.tsx`: years, views and legend.
@@ -29,20 +29,24 @@ The map, areas and sheets work without the API. Ask ReLand, the AI explanation a
 - `public/data/mines.json`, `mines.geojson`: built by `scripts/build_areas.py` from Maus et al. (2022) v2. Values that are not calculated yet are `null` and the app says so.
 
 ## Hand control
-On `/map`, the button **Гараар удирдах / Hand control** lets the presenter drive the map with one hand in front of the laptop camera. It is off by default. The mouse, touch and keyboard always work and take over at once: the hand waits until they have been quiet for 1.5 seconds. Below 800px the button is hidden.
+On `/map`, the round hand button (top right) lets the presenter drive the map with one or two hands in front of the laptop camera. It is off by default. The mouse, touch and keyboard always work and take over at once: the hand waits until they have been quiet for 1.5 seconds. Below 800px the button is hidden.
 
 | Gesture | What it does |
 |---|---|
-| Open hand | Moves the map |
-| Pinch, then up or down / left or right | Zooms / turns the map. Further from the start is faster |
+| Open hand | Moves the map. It glides on a little |
+| Fist | Grabs the map. Up and down zooms, left and right turns. It follows the hand directly and stops when the hand stops |
+| Both fists | Pull apart to zoom in, push together to zoom out, turn like a wheel |
 | Point and hold still (0.85 s) | Selects a mine or presses a button. The light follows the palm, not the fingertip, so it is steady. Links are never pressed |
-| Point, then pinch | Drags the years, the 2019/2025 line or a list |
-| Two fingers, move right or left | Next or previous year |
-| Fist | Stops. Held for 0.9 s it pauses, until an open hand is held still for 0.9 s |
+| Two fingers, left or right | Moves the 2019/2025 line from anywhere. Opens the comparison first if it is closed |
+| Three fingers, left or right | Changes the year, one for every 4 to 5 cm |
+| Pinch | Scrolls the list under the light. It can also drag the years and the line, and on the map it works like a fist |
+| Thumbs-up (0.45 s) | Stops everything, so the presenter can talk with both hands. The next one continues |
+
+Why these: grabbing is the most natural way to move a map in the air, but tiring, so the reach is short and the map glides ([Satriadi et al., 2019](https://ilab.ucalgary.ca/publications/vr-2019-satriadi/)). Two hands that shrink or enlarge a thing are also what Tony Stark does in the films ([Smashing Magazine](https://www.smashingmagazine.com/2013/03/sci-fi-interaction-designers-gestural-interfaces/)).
 
 How it works:
-- `lib/hand/gesture.ts`: hand positions in, map actions out. No camera or browser code. Smoothing, dead zones and hold times are in `TUNING`. Distances are in palms, so the same arm movement does the same thing near and far from the camera: a box of about 45 × 30 cm in front of the presenter covers the whole screen, and it moves along when the hand pushes past its edge. It follows one hand, the largest, and ignores others until that hand is gone.
-- `components/HandMagic.ts`: the glowing hand in the preview, and the light, trail and sparks on the map. Drawn at the screen's frame rate and gliding between camera pictures. No sparks or trails with reduced motion.
+- `lib/hand/gesture.ts`: hand positions in, map actions out. No camera or browser code. Smoothing, dead zones and hold times are in `TUNING`. Distances are in palms, so the same arm movement does the same thing near and far from the camera: a box of about 45 × 30 cm in front of the presenter covers the whole screen, and it moves along when the hand pushes past its edge. It follows one hand, the largest, and ignores others until that hand is gone. Only while it is a fist, a second fist of about the same size may join.
+- `components/HandMagic.ts`: the hand floating on the map, with its light, trail and sparks, and the preview. `HandBones.ts` draws the hand itself: bones, wrist, forearm and skin. Drawn at the screen's frame rate and gliding between camera pictures. No sparks or trails with reduced motion.
 - `lib/hand/session.ts`: the camera and its error messages. `public/hand/worker.mjs`: finds the hand in a Web Worker, so the map stays smooth.
 - `components/HandControl.tsx`: the button, preview, guide and cursor. It moves the map through `MapHandle` in `Globe.tsx`.
 - `npm test` plays made-up hands and 5 real recorded ones to the gesture code.

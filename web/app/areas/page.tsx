@@ -45,7 +45,7 @@ export default function Areas() {
           </div>
         </section>
       ))}
-      <p className="source"><T k="areasNote" /></p>
+      <p className="source"><T k="areasNote" /> <Link href="/method"><T k="methodLink" /></Link></p>
     </main>
   );
 }

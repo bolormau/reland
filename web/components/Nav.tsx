@@ -6,7 +6,7 @@ import { toggleLang, toggleTheme, useLang, useTheme } from "@/lib/prefs";
 import Logo from "./Logo";
 import { T } from "./T";
 
-const LINKS: [string, Key][] = [["/map", "navMap"], ["/areas", "navAreas"], ["/ask", "navAsk"], ["/method", "navMethod"]];
+const LINKS: [string, Key][] = [["/map", "navMap"], ["/areas", "navAreas"], ["/ask", "navAsk"]];
 const Svg = ({ d }: { d: string }) => (
   <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 );
