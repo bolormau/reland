@@ -1,4 +1,4 @@
-# Experiment E: Sentinel-1 radar (rule fixed on 12/15, before any radar data was fetched)
+# Experiment E: Sentinel-1 radar, stopped (rule fixed on 12/15, before any radar data was fetched)
 
 **Question.** Does radar help the model find mines that photos miss, and does it cut false alarms?
 
@@ -26,5 +26,20 @@ reference land is not less stable between 2019 and 2026). If fewer than 90% of t
 
 Run: `ml/colab_area_radar.py` in Colab, then `python ml/experiments/radar.py v3_train.csv area_points_yearly.csv radar_points.csv`.
 
-## Results
-Not run yet.
+## Results (12/16): stopped, radar is left out
+The test could not be run. Our rule needs radar for at least 90% of the points of every area, and 19 of the 23 areas have no orbit with 4 images in every summer.
+That is the count from Earth Engine. A second public catalogue (Microsoft Planetary Computer), checked at one point in the middle of each area, is stricter:
+none of the 23 has such an orbit. In the 4 areas that passed in Earth Engine, the 2022 images touch the area but miss its middle.
+
+| Summer images at Tavan Tolgoi | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|
+| Orbit 84, satellite 1A, looking from the west | 10 | 9 | 6 | 2 | 3 | 8 | 17 | 0 |
+| Orbits 62 and 135, satellites 1C and 1D, looking from the east | 0 | 0 | 0 | 0 | 0 | 0 | 14 | 20 |
+
+- **Why it matters.** Radar looks from the side, so the same pit wall looks different from the west and from the east. A model trained on 2019 would see a "change" in 2026
+  even where nothing changed. That is the false alarm we want to avoid.
+- Area 09 has no radar images at all before 2025.
+- The message `If one image has no bands` in the Colab cell has the same cause: some orbits cover only a part of an area, so some batches had no images.
+- **We did not loosen the rule** to make the test run. Nothing is known about whether radar would help the model.
+- **Mistake in our plan:** we should have counted the images before writing the cell.
+- **Later:** all 23 areas have one orbit with at least 4 images in both 2025 and 2026. A model for 2025 onward could use radar if we get new training points for those years.
