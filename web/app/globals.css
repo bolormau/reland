@@ -410,7 +410,7 @@ p.ai-note { display: block; margin: 0; }
 @media (min-width: 2200px) { .nav, .page, .landing, .app .sidebar, .app .timeline, .app .open-list, .app .map-tools, .dot-anchor { zoom: 1.35; } }
 @media (min-width: 3200px) { .nav, .page, .landing, .app .sidebar, .app .timeline, .app .open-list, .app .map-tools, .dot-anchor { zoom: 1.8; } }
 @media print {
-  html { color-scheme: light; }
+  :root[data-theme] { color-scheme: light; } /* as strong as the theme rule, or the page margins print black in the dark theme */
   :root { --text: #000; --muted: #444; --hairline: #bbb; }
   html, body { background: #fff; color: #000; }
   .nav, .no-print { display: none !important; }
