@@ -114,19 +114,22 @@ export default async function ReportPage({ params }: Props) {
           <p className="small"><S k="s4Note" /></p>
         </section>
 
-        <section className="rep-keep">
-          <h2><S k="s5" /></h2>
-          <ul className="rep-finds">{limits(r, "mn").map((_, i) => <li key={i}><Both f={(l) => limits(r, l)[i]} /></li>)}</ul>
-        </section>
+        {/* The last page: the signatures stand at its bottom edge, like on an official paper. */}
+        <div className="rep-last">
+          <section className="rep-keep">
+            <h2><S k="s5" /></h2>
+            <ul className="rep-finds">{limits(r, "mn").map((_, i) => <li key={i}><Both f={(l) => limits(r, l)[i]} /></li>)}</ul>
+          </section>
 
-        <section className="rep-keep">
-          <h2><S k="s6" /></h2>
-          <table className="rep-dates"><tbody>{Object.entries(r.dates).map(([y, d]) => <tr key={y}><th>{y}</th><td>{d.map((x) => x.slice(5).replace("-", "/")).join(", ")}</td></tr>)}</tbody></table>
-          <p className="small"><S k="source" /></p>
-        </section>
+          <section className="rep-keep">
+            <h2><S k="s6" /></h2>
+            <table className="rep-dates"><tbody>{Object.entries(r.dates).map(([y, d]) => <tr key={y}><th>{y}</th><td>{d.map((x) => x.slice(5).replace("-", "/")).join(", ")}</td></tr>)}</tbody></table>
+            <p className="small"><S k="source" /></p>
+          </section>
 
-        <div className="rep-sign"><b><S k="signs" /></b><p><span><S k="who" /></span></p><p><span><S k="sign" /></span></p></div>
-        <footer><S k="foot" /></footer>
+          <div className="rep-sign"><b><S k="signs" /></b><p><span><S k="who" /></span></p><p><span><S k="sign" /></span></p></div>
+          <footer><S k="foot" /></footer>
+        </div>
       </article>
     </main>
   );

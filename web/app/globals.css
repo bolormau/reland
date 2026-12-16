@@ -276,7 +276,7 @@ td:nth-child(2) a { white-space: nowrap; }
 .sheet-checks td { height: 36px; font-weight: 400 !important; } .sheet-checks :is(th, td):is(:nth-child(1), :nth-child(3), :nth-child(4)) { width: 48px; text-align: center; } .sheet-checks :is(th, td):last-child { width: 20%; }
 .sheet-checks i { display: inline-block; width: 14px; height: 14px; border: 1.25px solid #1c1c1e; border-radius: 2px; vertical-align: middle; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .pair svg { display: block; width: 100%; background: #77716a; } .pair figcaption { padding-top: 5px; font-weight: 600; text-align: center; }
-.small, .sheet > footer { color: #55555a; font-size: 11px; }
+.small, :is(.sheet, .rep-last) > footer { color: #55555a; font-size: 11px; }
 .write i { display: block; height: 28px; border-bottom: 1px solid #8e8e93; }
 .conclude { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 8px; padding: 0; list-style: none; font-size: 13px; font-weight: 500; }
 .conclude li { display: inline-flex; align-items: center; gap: 7px; }
@@ -285,7 +285,7 @@ td:nth-child(2) a { white-space: nowrap; }
 .fill p { display: flex; align-items: flex-end; gap: 10px; } .fill p.wide { grid-column: 1 / -1; }
 .fill b { font-weight: 500; white-space: nowrap; } .fill i { flex: 1; height: 20px; border-bottom: 1px solid #8e8e93; }
 .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 26px; } .signs p { height: 46px; display: flex; align-items: flex-end; border-bottom: 1px solid #8e8e93; margin-bottom: 18px; position: relative; } .signs p > span { position: absolute; top: 100%; font-size: 10.5px; color: #55555a; }
-.sheet > footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+:is(.sheet, .rep-last) > footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 
 /* Bits shared by several pages */
 .ai-note { display: inline-block; margin-left: 6px; color: var(--muted); font-size: 12px; font-style: italic; }
@@ -426,7 +426,7 @@ p.ai-note { display: block; margin: 0; }
   /* Measurements in two columns, so the sheet stays on one page. */
   .measures tbody { display: grid; grid-template-columns: 1fr 1fr; } .measures tr { display: grid; grid-template-columns: 1fr auto; align-items: center; }
   .sheet .expert-note { margin-top: 5px; padding: 4px 8px; font-size: 9.5px; line-height: 1.35; }
-  .small, .sheet > footer { font-size: 9px; } .sheet > footer { margin-top: 6px; padding-top: 6px; }
+  .small, :is(.sheet, .rep-last) > footer { font-size: 9px; } :is(.sheet, .rep-last) > footer { margin-top: 6px; padding-top: 6px; }
 }
 
 /* Before/after: the later image is revealed to the right of the handle. */
@@ -603,5 +603,6 @@ p.ai-note { display: block; margin: 0; }
 @media print {
   .rep-scroll { overflow: visible; } .rep-keep, .rep-sample, .rep-sign, .report tr { break-inside: avoid; } .report h2 { break-after: avoid; }
   .rep-plots { break-before: page; } .rep-plot { margin-top: 10px; padding-top: 8px; } .rep-years td { height: 34px; } .rep-finds { margin: 5px 0; } .rep-finds li { margin: 1px 0; } .rep-result { padding: 5px 9px; }
+  .rep-last { break-before: page; display: flex; flex-direction: column; min-height: 272mm; } .rep-last .rep-sign { margin-top: auto; } /* A4 less the page margins is 275 mm */
   .report .rep-place { margin: -4px 0 10px; } .rep-checks td { height: 24px; } .rep-pics { margin: 5px 0; gap: 6px; }
 }
