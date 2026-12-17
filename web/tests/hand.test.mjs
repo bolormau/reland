@@ -29,7 +29,7 @@ function player(screen = nothing, fps = FPS) {
 const sum = (list, key) => list.reduce((a, b) => a + b[key], 0);
 
 test("every pose is recognised, also when the hand leans or is far away", () => {
-  for (const pose of ["open", "point", "two", "three", "fist", "like", "pinch"])
+  for (const pose of ["open", "point", "two", "side", "fist", "like", "ok"])
     for (const tilt of [-0.6, 0, 0.6])
       for (const size of [0.08, 0.2, 0.4]) assert.equal(readPose(hand(pose, 0.5, 0.5, { tilt, size })), pose, `${pose}, tilt ${tilt}, size ${size}`);
 });
@@ -41,9 +41,20 @@ test("real recorded hands are read correctly", () => {
   assert.deepEqual(Object.keys(recorded).sort(), Object.keys(expected).sort());
   for (const [name, { points, world }] of Object.entries(recorded)) assert.equal(readPose({ points: list(points), world: list(world) }), expected[name], name);
 });
-test("three fingers are read with a little finger that is only half folded, and a relaxed open hand stays open", () => {
-  for (const little of [0, 0.2, 0.4, 0.55]) assert.equal(readPose(hand("three", 0.5, 0.5, { curl: [1, 1, 0.95, little] })), "three", `little finger ${little}`);
+test("a hand with its edge to the camera is not an open hand, and halfway it is no gesture", () => {
+  for (const turned of [1, -1]) {
+    for (const yaw of [0, 0.3, 0.6]) assert.equal(readPose(hand("open", 0.5, 0.5, { yaw: yaw * turned })), "open", `${yaw * turned}`);
+    for (const yaw of [1.2, 1.4, 1.57]) assert.equal(readPose(hand("side", 0.5, 0.5, { yaw: yaw * turned }), "open"), "side", `${yaw * turned}`);
+    assert.equal(readPose(hand("open", 0.5, 0.5, { yaw: 0.85 * turned })), "none");
+  }
+  for (const pose of ["fist", "point", "two"]) assert.notEqual(readPose(hand(pose, 0.5, 0.5, { yaw: 1.4 })), "side", pose);
+});
+test("a relaxed open hand stays open", () => {
   for (const curl of [[1, 1, 1, 1], [0.9, 0.9, 0.9, 0.85], [0.95, 0.95, 0.9, 0.8]]) assert.equal(readPose(hand("open", 0.5, 0.5, { curl })), "open", `${curl}`);
+});
+test("OK needs three raised fingers: a pinch with a closed hand does not finish", () => {
+  assert.equal(readPose(hand("ok", 0.5, 0.5, { curl: [0.6, 1, 1, 1] })), "ok");
+  assert.notEqual(readPose(hand("ok", 0.5, 0.5, { curl: [0.55, 0.3, 0.2, 0.2] })), "ok");
 });
 test("a half-closed hand is no gesture", () => assert.equal(readPose(hand("open", 0.5, 0.5, { curl: [0.5, 0.5, 0.5, 0.5] })), "none"));
 
@@ -124,8 +135,8 @@ test("one open hand can zoom first and move the map after that", () => {
   p.play(400, inRoom("open", 0, 0, 0.58));
   assert.ok(sum(p.play(700, (k) => inRoom("open", 0.15 * k, 0, 0.58)).of("pan"), "dx") > 0.3);
 });
-test("a fist or a pinch turns the map left and right, and never zooms or moves it", () => {
-  for (const pose of ["fist", "pinch"])
+test("a fist turns the map left and right, and never zooms or moves it", () => {
+  for (const pose of ["fist"])
     for (const [dx, dy, dz] of [[0.12, 0, 0], [-0.12, 0, 0], [0, 0.12, 0], [0, 0, -0.15]]) {
       const p = player();
       p.play(600, inRoom(pose, 0.05, 0, 0.7));
@@ -137,7 +148,7 @@ test("a fist or a pinch turns the map left and right, and never zooms or moves i
     }
 });
 test("a shaking grip that stays in place does nothing", () => {
-  for (const pose of ["fist", "pinch"]) {
+  for (const pose of ["fist"]) {
     const p = player(), random = seeded();
     assert.ok(p.play(3000, () => hand(pose, 0.5, 0.5, { noise: 0.003, random })).of("grab").every((g) => g.zoom === 0 && g.turn === 0), pose);
   }
@@ -149,54 +160,33 @@ test("letting go ends the grip", () => {
   assert.equal(p.play(300, hand("open", 0.5, 0.5, { size: 0.24 })).of("grab").length, 0);
 });
 
-const fists = (gap, turn = 0, pose = "fist") => { // two closed hands around the middle; gap in picture heights, turn in degrees
-  const a = (turn * Math.PI) / 180, x = (Math.cos(a) * gap) / 2 / ASPECT, y = (Math.sin(a) * gap) / 2;
-  return [hand("fist", 0.5 - x, 0.5 - y), hand(pose, 0.5 + x, 0.5 + y)];
-};
-test("two fists pulled apart zoom in, pushed together zoom out", () => {
+test("a second hand never joins in", () => {
   const p = player();
-  assert.ok(p.play(900, fists(0.5)).last.second, "the second hand is found");
-  const apart = p.play(700, (k) => fists(0.5 + 0.5 * k));
-  assert.ok(sum(apart.of("grab"), "zoom") > 0.6, `${sum(apart.of("grab"), "zoom")}`);
-  assert.ok(Math.abs(sum(apart.of("grab"), "turn")) < 2);
-  assert.equal(apart.last.near, null, "the whole picture is searched for both hands");
-  assert.ok(sum(p.play(700, (k) => fists(1 - 0.5 * k)).of("grab"), "zoom") < -0.5);
+  p.play(900, [hand("fist", 0.35, 0.5), hand("fist", 0.65, 0.5)]);
+  assert.ok(p.play(900, (k) => [hand("fist", 0.35, 0.5), hand("fist", 0.65 + 0.2 * k, 0.5)]).of("grab").every((g) => g.zoom === 0 && g.turn === 0));
 });
-test("two fists turn the map like a wheel, past a full half turn too", () => {
-  const p = player();
-  p.play(900, fists(0.7));
-  const r = p.play(2500, (k) => fists(0.7, 200 * k));
-  assert.ok(Math.abs(sum(r.of("grab"), "turn") + 195) < 20, `${sum(r.of("grab"), "turn")}`);
-  assert.ok(Math.abs(sum(r.of("grab"), "zoom")) < 0.12);
-});
-test("a second hand that is open, or that belongs to someone far away, does not join", () => {
-  for (const extra of [hand("open", 0.75, 0.5), hand("fist", 0.75, 0.5, { size: 0.09 })]) {
-    const p = player();
-    const r = p.play(1500, [hand("fist", 0.4, 0.5), extra]);
-    assert.ok(r.states.every((s) => s.second === null));
-  }
-});
-test("when one of two fists opens, the other one goes on without a jump", () => {
-  const p = player();
-  p.play(900, fists(0.5));
-  p.play(400, (k) => fists(0.5 + 0.2 * k));
-  const r = p.play(1200, fists(0.7, 0, "open"));
-  assert.equal(r.last.second, null);
-  assert.ok(Math.abs(sum(r.of("grab").slice(8), "zoom")) < 0.05);
-});
-test("a pinch on a slider drags it without a jump, and lets go", () => {
+test("a fist right after pointing at a slider or a list drags it without a jump, and lets go", () => {
   const p = player({ target: () => null, grab: () => true });
   const { cursor } = p.play(600, hand("point", 0.5, 0.5)).last;
-  const start = p.play(400, hand("pinch", 0.5, 0.5));
+  const start = p.play(400, hand("fist", 0.5, 0.5));
   assert.equal(start.last.dragging, true);
   assert.ok(start.of("drag").every((a) => Math.abs(a.at.x - cursor.x) < 0.02));
-  const drags = p.play(500, (k) => hand("pinch", 0.5 + 0.12 * k, 0.5)).of("drag");
-  assert.ok(drags.at(-1).at.x - cursor.x > 0.12);
+  const r = p.play(500, (k) => hand("fist", 0.5 + 0.12 * k, 0.5));
+  assert.ok(r.of("drag").at(-1).at.x - cursor.x > 0.12);
+  assert.equal(r.of("grab").length, 0, "the map does not turn");
   assert.equal(p.play(400, hand("open", 0.62, 0.5)).of("drop").length, 1);
+});
+test("a fist that did not point first turns the map, also when the light is over a list", () => {
+  const p = player({ target: () => null, grab: () => true });
+  p.play(600, hand("open"));
+  const r = p.play(900, (k) => hand("fist", 0.5 + 0.1 * k, 0.5));
+  assert.equal(r.of("drag").length, 0);
+  assert.ok(r.of("grab").length > 0);
 });
 test("a hand that disappears while it drags also lets go, once", () => {
   const p = player({ target: () => null, grab: () => true });
-  p.play(700, hand("pinch"));
+  p.play(600, hand("point"));
+  p.play(500, hand("fist"));
   assert.equal(p.play(1500, null).of("drop").length, 1);
 });
 
@@ -237,31 +227,63 @@ test("two fingers move the comparison line from anywhere, with a short reach and
   assert.ok(sum(r.of("split"), "dx") > 0.45, `${sum(r.of("split"), "dx")}`);
   assert.equal(r.of("year").length, 0);
 });
-test("three fingers step through the years, one for every half palm", () => {
+test("a hand held sideways steps through the years, one for every half palm, and does not move the map", () => {
+  for (const yaw of [1.4, -1.4]) { // the left and the right hand
+    const p = player();
+    p.play(600, hand("side", 0.4, 0.5, { yaw }));
+    const years = (from, to, ms) => { const r = p.play(ms, (k) => hand("side", from + (to - from) * Math.min(1, k * 1.4), 0.5, { yaw })); assert.equal(r.of("pan").length + r.of("grab").length, 0); return r.of("year").map((a) => a.by); };
+    assert.deepEqual(years(0.4, 0.58, 1200), [1, 1, 1]); // 1.6 palms, about 14 cm
+    assert.deepEqual(years(0.58, 0.46, 1200), [-1, -1]);
+    assert.deepEqual(years(0.46, 0.46, 1200), []);
+  }
+});
+test("turning the open hand sideways and back changes no year and hardly moves the map", () => {
   const p = player();
-  p.play(600, hand("three", 0.4, 0.5));
-  const years = (from, to, ms) => p.play(ms, (k) => hand("three", from + (to - from) * Math.min(1, k * 1.4), 0.5)).of("year").map((a) => a.by);
-  assert.deepEqual(years(0.4, 0.58, 1200), [1, 1, 1]); // 1.6 palms, about 14 cm
-  assert.deepEqual(years(0.58, 0.46, 1200), [-1, -1]);
-  assert.deepEqual(years(0.46, 0.46, 1200), []);
+  p.play(600, hand("open"));
+  const there = p.play(500, (k) => hand("open", 0.5, 0.5, { yaw: 1.4 * k })), stay = p.play(500, hand("side")), back = p.play(500, (k) => hand("open", 0.5, 0.5, { yaw: 1.4 * (1 - k) })), rest = p.play(500, hand("open"));
+  assert.equal(stay.last.pose, "side");
+  assert.equal(rest.last.pose, "open");
+  const all = [there, stay, back, rest].flatMap((r) => r.actions);
+  assert.equal(all.filter((a) => a.type === "year").length, 0);
+  assert.ok(Math.abs(sum(all.filter((a) => a.type === "pan"), "dx")) < 0.06);
+  assert.ok(Math.abs(sum(all.filter((a) => a.type === "grab"), "zoom")) < 0.15);
 });
 
-test("a thumbs-up stops everything, so the presenter can talk with both hands, and the next one goes on", () => {
+test("OK finishes, so the presenter can talk with both hands, and a thumbs-up starts again", () => {
   const p = player();
-  assert.equal(p.play(1500, hand("like")).last.status, "paused", "once, also when it is held longer");
-  for (const pose of ["open", "fist", "two", "three", "point"]) {
+  assert.equal(p.play(1500, hand("ok")).last.status, "paused");
+  for (const pose of ["open", "fist", "two", "side", "point", "ok"]) {
     const talk = p.play(1200, (k) => hand(pose, 0.5 + 0.1 * Math.sin(k * 12), 0.5), button);
     assert.equal(talk.last.status, "paused", pose);
     assert.equal(talk.actions.length, 0, pose);
   }
-  assert.equal(p.play(1000, null).last.status, "paused", "it stays paused when the hand is gone");
-  assert.equal(p.play(1500, hand("like")).last.status, "ready");
+  assert.equal(p.play(1000, null).last.status, "paused", "it stays finished when the hand is gone");
+  const r = p.play(2500, hand("like"));
+  assert.equal(r.last.status, "ready", "started, also when the thumb stays up");
+  assert.equal(r.of("start").length, 1);
 });
-test("a thumb that goes up for a moment does not pause", () => {
+test("a thumbs-up while it works stops nothing", () => {
   const p = player();
   p.play(600, hand("open"));
-  p.play(250, hand("like"));
+  const r = p.play(2000, hand("like"));
+  assert.equal(r.last.status, "ready");
+  assert.equal(r.actions.length, 0);
+});
+test("an OK or a thumb for a moment does nothing", () => {
+  const p = player();
+  p.play(600, hand("open"));
+  p.play(350, hand("ok"));
   assert.equal(p.play(500, hand("open")).last.status, "ready");
+  p.play(1500, hand("ok"));
+  p.play(350, hand("like"));
+  assert.equal(p.play(500, hand("open")).last.status, "paused");
+});
+test("while the guide is open OK is only practised, and a thumbs-up starts", () => {
+  const p = player({ ...nothing, practice: true });
+  const ok = p.play(1500, hand("ok"));
+  assert.equal(ok.last.status, "ready");
+  assert.equal(ok.last.pose, "ok");
+  assert.equal(p.play(1500, hand("like")).of("start").length, 1);
 });
 
 test("a second person does not take over, whatever they do", () => {
@@ -326,14 +348,11 @@ test("the gestures also work on a slow computer, with 12 pictures a second", () 
   const p = player(nothing, 12);
   p.play(900, hand("open", 0.4, 0.5));
   assert.ok(sum(p.play(700, (k) => hand("open", 0.4 + 0.2 * k, 0.5)).of("pan"), "dx") > 0.35);
-  p.play(700, hand("three", 0.6, 0.5));
-  assert.deepEqual(p.play(1100, (k) => hand("three", 0.6 - 0.13 * k, 0.5)).of("year").map((a) => a.by), [-1, -1]);
-  p.play(900, fists(0.5));
-  assert.ok(sum(p.play(700, (k) => fists(0.5 + 0.5 * k)).of("grab"), "zoom") > 0.5);
-  p.play(900, null);
+  p.play(700, hand("side", 0.6, 0.5));
+  assert.deepEqual(p.play(1100, (k) => hand("side", 0.6 - 0.13 * k, 0.5)).of("year").map((a) => a.by), [-1, -1]);
   p.play(600, hand("point", 0.45, 0.5), button);
   assert.equal(p.play(1200, hand("point", 0.45, 0.5), button).of("press").length, 1);
-  assert.equal(p.play(1800, hand("like", 0.45, 0.5)).last.status, "paused");
+  assert.equal(p.play(1800, hand("ok", 0.45, 0.5)).last.status, "paused");
 });
 test("incomplete data from the model is ignored", () => {
   const p = player();
@@ -341,7 +360,8 @@ test("incomplete data from the model is ignored", () => {
 });
 test("the mouse takes over: the slider is dropped and the cursor goes", () => {
   const p = player({ target: () => null, grab: () => true });
-  p.play(700, hand("pinch"));
+  p.play(600, hand("point"));
+  p.play(500, hand("fist"));
   assert.deepEqual(p.control.release(), [{ type: "drop" }]);
 });
 

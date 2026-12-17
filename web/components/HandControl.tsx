@@ -8,12 +8,14 @@ import { Icon, type MapHandle } from "./Globe";
 import { createMagic } from "./HandMagic";
 import { T } from "./T";
 
-const NAMES: Record<Pose, Key> = { open: "gOpen", point: "gPoint", pinch: "gPinch", two: "gTwo", three: "gThree", fist: "gFist", like: "gLike", none: "gNone" };
-type Drawing = Exclude<Pose, "none"> | "both";
-const GUIDE: [Drawing, Key, Key][] = [
-  ["open", "gOpen", "gOpenDo"], ["fist", "gFist", "gFistDo"], ["both", "gBoth", "gBothDo"], ["point", "gPoint", "gPointDo"],
-  ["two", "gTwo", "gTwoDo"], ["three", "gThree", "gThreeDo"], ["pinch", "gPinch", "gPinchDo"], ["like", "gLike", "gLikeDo"],
+/** What each gesture does (also shown under the preview), and how to make it. One gesture, one tile. */
+type Tile = "move" | "zoom" | "turn" | "select" | "compare" | "years" | "start" | "finish";
+const GUIDE: [Tile, Key, Key][] = [
+  ["move", "gMove", "gMoveHow"], ["zoom", "gZoom", "gZoomHow"], ["turn", "gTurn", "gTurnHow"], ["select", "gSelect", "gSelectHow"],
+  ["compare", "gCompare", "gCompareHow"], ["years", "gYears", "gYearsHow"], ["start", "gStart", "gStartHow"], ["finish", "gFinish", "gFinishHow"],
 ];
+const TILE: Record<Exclude<Pose, "none">, Tile> = { open: "move", fist: "turn", point: "select", two: "compare", side: "years", like: "start", ok: "finish" };
+const tileOf = (pose: Pose, zooming: boolean) => (pose === "none" ? null : zooming ? "zoom" : TILE[pose]);
 const PROBLEMS: Record<Problem, Key> = { denied: "handDenied", noCamera: "handNoCamera", busy: "handBusy", unsupported: "handUnsupported", failed: "handFailed", offline: "handOffline", ended: "handEnded" };
 /** Where to look around the finger for something to press, so a small marker does not need a perfect aim. */
 const AROUND: [number, number][] = [[0, 0], ...[15, 30].flatMap((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((i): [number, number] => [r * Math.cos((i * Math.PI) / 4), r * Math.sin((i * Math.PI) / 4)]))];
@@ -27,20 +29,22 @@ const zero = (): Record<Axis, number> => ({ x: 0, y: 0, zoom: 0, turn: 0 });
 const HAND = "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.500V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-5.990-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820L7 15";
 const LIKE = "M7 10v12M15 5.880L14 10h5.830a2 2 0 0 1 1.920 2.560l-2.330 8A2 2 0 0 1 17.500 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.760a2 2 0 0 0 1.790-1.110L12 2a3.130 3.130 0 0 1 3 3.880Z";
 const HandIcon = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={HAND} /></svg>;
-/** Simple drawings of the gestures: fingers are round lines on a palm. */
-function PoseIcon({ pose }: { pose: Drawing }) {
-  const svg = (children: React.ReactNode) => <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{children}</svg>;
-  if (pose === "open") return svg(<g transform="translate(6 6) scale(1.33)" strokeWidth="1.35"><path d={HAND} /></g>);
-  if (pose === "like") return svg(<g transform="translate(7 5) scale(1.28)" strokeWidth="1.4"><path d={LIKE} /></g>);
-  const fist = <path d="M4 12V8.500a2.500 2.500 0 015 0 2.500 2.500 0 015 0 2.500 2.500 0 015 0 2.500 2.500 0 015 0V17a8 8 0 01-8 8h-3a9 9 0 01-9-9v-1.500A2.500 2.500 0 016.500 12H13a2.500 2.500 0 010 5H9.500M9 8.500V12M14 8.500v3.700M19 8.500V14" />;
-  if (pose === "fist") return svg(<><g transform="translate(8 8)">{fist}</g><path d="M8 39c8 3.500 20 3.500 28 0M11 35.500L7.500 39l4.500 2M33 35.500l3.500 3.500-4.500 2" /></>);
-  if (pose === "both") return svg(<><g transform="translate(1 13) scale(.66)" strokeWidth="2.6">{fist}</g><g transform="translate(43 13) scale(-.66 .66)" strokeWidth="2.6">{fist}</g><path d="M17 8H5M8 5L5 8l3 3M27 8h12M36 5l3 3-3 3" /></>);
-  if (pose === "pinch") return svg(<><path d="M19 20V8.500a2.500 2.500 0 015 0V20M24 19V10a2.500 2.500 0 015 0v11M29 20v-6a2.500 2.500 0 015 0v13a12 12 0 01-12 12c-5 0-8-2-10-6l-3.500-8C6 19 6 15 9.500 12.500" /><path d="M19 22c-3-1-5-3.500-6-7" /><circle cx="11.500" cy="11" r="4" /></>);
-  const up = { point: 1, two: 2, three: 3 }[pose];
-  return svg(<>
-    {[0, 1, 2, 3].map((i) => { const x = 13 + i * 5, top = i < up ? [7, 4, 7][i] : 20; return <path key={i} d={`M${x} 24V${top + 2.5}a2.500 2.500 0 015 0V24`} />; })}
+/** Simple drawings of the gestures, all the same size: the hand above, its movement below. */
+function TileIcon({ tile }: { tile: Tile }) {
+  const svg = (hand: React.ReactNode, move?: React.ReactNode) => <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{hand}{move && <g className="move">{move}</g>}</svg>;
+  const sideways = <path d="M16 51h24M20 47l-4 4 4 4M36 47l4 4-4 4" />;
+  const open = <g transform="translate(11 5) scale(1.42)" strokeWidth="1.27"><path d={HAND} /></g>;
+  if (tile === "move") return svg(open, sideways);
+  if (tile === "zoom") return svg(open, <path d="M4 12V4h8M52 12V4h-8M4 44v8h8M52 44v8h-8" />);
+  if (tile === "start") return svg(<g transform="translate(9 8) scale(1.58)" strokeWidth="1.14"><path d={LIKE} /></g>);
+  if (tile === "turn") return svg(<path transform="translate(12.500 8) scale(1.1)" strokeWidth="1.64" d="M4 12V8.500a2.500 2.500 0 015 0 2.500 2.500 0 015 0 2.500 2.500 0 015 0 2.500 2.500 0 015 0V17a8 8 0 01-8 8h-3a9 9 0 01-9-9v-1.500A2.500 2.500 0 016.500 12H13a2.500 2.500 0 010 5H9.500M9 8.500V12M14 8.500v3.700M19 8.500V14" />, <path d="M14 46c8 6 20 6 28 0M14 52v-6h6M42 52v-6h-6" />);
+  if (tile === "finish") return svg(<><circle cx="18" cy="21" r="7" /><path d="M24 17.500L26.500 8a2.600 2.600 0 015 1.300L29.500 21M31 14l1.500-5.500a2.600 2.600 0 015 1.400L34.500 23M36.500 15.500l.5-1.500a2.600 2.600 0 015 1.500L38 33c-1.500 7-6 12-13 12-6 0-9-4-10-9.500L13.500 26.500" /></>);
+  if (tile === "years") return svg(<path d="M25 42V31c-2.500-2-3.500-5-3-8.500L24.500 8.500a3 3 0 016 0L32 25c.4 5-.5 9-1 12v5M22.200 22c2.800.5 4.300 2.500 4.300 5.500" />, sideways);
+  const up = tile === "compare" ? 2 : 1;
+  return svg(<g transform="translate(5 -1)">
+    {[0, 1, 2, 3].map((i) => { const x = 13 + i * 5, top = i < up ? [7, 4][i] : 20; return <path key={i} d={`M${x} 24V${top + 2.5}a2.500 2.500 0 015 0V24`} />; })}
     <path d="M33 24v5a11 11 0 01-11 11h-1a11 11 0 01-11-11v-2.500A2.500 2.500 0 0112.500 24H20a2.500 2.500 0 010 5h-4" />
-  </>);
+  </g>, tile === "compare" ? sideways : undefined);
 }
 
 type Props = {
@@ -52,15 +56,15 @@ type Props = {
 export default function HandControl({ map, onYear, onCompare }: Props) {
   const lang = useLang();
   const [mode, setMode] = useState<"off" | "starting" | "on" | Problem>("off");
-  const [view, setView] = useState<{ status: State["status"]; pose: Pose; both: boolean; resting: boolean }>({ status: "searching", pose: "none", both: false, resting: false });
+  const [view, setView] = useState<{ status: State["status"]; tile: Tile | null; resting: boolean }>({ status: "searching", tile: null, resting: false });
   const [dark, setDark] = useState(false);
   const [guide, setGuide] = useState(false);
   const [needMine, setNeedMine] = useState(0);
   const session = useRef<Session | null>(null);
   const video = useRef<HTMLVideoElement>(null), sketch = useRef<HTMLCanvasElement>(null);
   const glow = useRef<HTMLCanvasElement>(null), frame = useRef<HTMLDivElement>(null);
-  const now = useRef({ onYear, onCompare, guide });
-  useEffect(() => { now.current = { onYear, onCompare, guide }; });
+  const now = useRef({ onYear, onCompare, guide, begin: () => {} });
+  useEffect(() => { now.current = { onYear, onCompare, guide, begin: () => { if (guide) showGuide(false); } }; });
   const running = mode === "starting" || mode === "on";
 
   function showGuide(open: boolean) {
@@ -95,7 +99,7 @@ export default function HandControl({ map, onYear, onCompare }: Props) {
     const halt = () => { left = zero(); speed = zero(); };
     const slide = { on: false, at: 0, to: 0, asked: -Infinity, ready: 0 }; // the comparison line
     let held: { kind: "split" | "years" | "scroll"; el?: Element; y: number } | null = null;
-    setView({ status: "searching", pose: "none", both: false, resting: false });
+    setView({ status: "searching", tile: null, resting: false });
 
     const px = (at: Spot) => ({ x: at.x * (innerWidth - 1), y: at.y * (innerHeight - 1) });
     /** The control or the mine under the finger. */
@@ -116,7 +120,7 @@ export default function HandControl({ map, onYear, onCompare }: Props) {
       }
       return null;
     }
-    /** The slider or list under the finger that a pinch can take hold of. */
+    /** The slider or list under the finger that a fist can take hold of. */
     function hold(at: Spot): typeof held {
       if (now.current.guide) return null;
       const p = px(at), line = map.current?.splitX();
@@ -159,6 +163,7 @@ export default function HandControl({ map, onYear, onCompare }: Props) {
       if (a.type === "press") { const p = px(a.at); magic.burst(p.x, p.y); return find(a.at)?.press(); }
       if (a.type === "drag") return drag(a.at);
       if (a.type === "drop") { held = null; return; }
+      if (a.type === "start") return now.current.begin();
       if (now.current.guide) return; // practice: the map waits until the guide is closed
       if (a.type === "pan") { push("x", a.dx * innerHeight); push("y", a.dy * innerHeight); }
       if (a.type === "grab") { push("zoom", a.zoom); push("turn", a.turn); }
@@ -170,9 +175,9 @@ export default function HandControl({ map, onYear, onCompare }: Props) {
     /** The light on the map, and a frame around the control it would press. */
     function point(s: State | null, hands: Hand[] = [], aspect = 16 / 9) {
       const f = frame.current;
-      const at = s?.second ? { x: 0.5, y: 0.45 } : s?.cursor ?? s?.palm ?? null, aiming = !!s?.cursor && !s.dragging;
+      const at = s?.cursor ?? s?.palm ?? null, aiming = !!s?.cursor && !s.dragging;
       const target = aiming && at ? find(at) : null;
-      magic.show({ hands, chosen: s?.hand ?? null, second: s?.second ?? null, aspect, pose: s?.pose ?? "none", status: s?.status ?? "searching", palm: at && px(at), hold: s?.hold ?? 0, dragging: !!s?.dragging, target: !!target || (s?.pose === "point" && !!at && hold(at) !== null) });
+      magic.show({ hands, chosen: s?.hand ?? null, aspect, pose: s?.pose ?? "none", status: s?.status ?? "searching", palm: at && px(at), hold: s?.hold ?? 0, dragging: !!s?.dragging, target: !!target || (s?.pose === "point" && !!at && hold(at) !== null) });
       if (glow.current) glow.current.dataset.at = at ? `${Math.round(px(at).x)},${Math.round(px(at).y)}` : ""; // read by the browser checks
       if (!f) return;
       f.hidden = !target?.el;
@@ -183,14 +188,14 @@ export default function HandControl({ map, onYear, onCompare }: Props) {
 
     const onHands = (hands: Hand[], at: number, aspect: number, ms: number) => {
       const resting = performance.now() < restUntil;
-      const s = resting ? null : control.step(at, hands, { target: (p) => find(p)?.name ?? null, grab: (p) => { held = hold(p); return held !== null; } }, aspect);
-      const grips = s?.pose === "fist" || s?.pose === "pinch";
-      if (s?.pose === "like" || s?.status === "paused" || (grips && !gripped)) halt(); // a thumbs-up or a new grip catches the map while it glides
+      const s = resting ? null : control.step(at, hands, { target: (p) => find(p)?.name ?? null, grab: (p) => { held = hold(p); return held !== null; }, practice: now.current.guide }, aspect);
+      const grips = s?.pose === "fist";
+      if (s?.pose === "ok" || s?.status === "paused" || (grips && !gripped)) halt(); // an OK or a new grip catches the map while it glides
       gripped = grips;
       s?.actions.forEach(act);
       point(s, hands, aspect);
       if (sketch.current) sketch.current.dataset.ms = ms.toFixed(1); // read by the speed check in web/README.md
-      const next = { status: s?.status ?? "ready", pose: s?.pose ?? "none", both: !!s?.second, resting } as const, key = JSON.stringify(next);
+      const next = { status: s?.status ?? "ready", tile: s ? tileOf(s.pose, s.zooming) : null, resting } as const, key = JSON.stringify(next);
       if (key !== shown) { shown = key; setView(next); }
       return s?.near ?? null;
     };
@@ -240,7 +245,7 @@ export default function HandControl({ map, onYear, onCompare }: Props) {
   const problem = !running && mode !== "off" ? PROBLEMS[mode as Problem] : null;
   const label = t(lang, running ? "handOff" : "handOn");
   const line: Key = mode === "starting" ? "handStarting" : needMine ? "handNeedMine" : view.resting ? "handResting" : view.status === "paused" ? "handPaused"
-    : view.status === "searching" ? (dark ? "handDark" : "handSearching") : view.both ? "gBoth" : NAMES[view.pose];
+    : view.status === "searching" ? (dark ? "handDark" : "handSearching") : GUIDE.find(([tile]) => tile === view.tile)?.[1] ?? "gNone";
   return (
     <>
       <button className={`glass hand-toggle${running ? " on" : ""}`} data-nohand onClick={toggle} aria-pressed={running} aria-label={label} title={label}><HandIcon /></button>
@@ -273,14 +278,16 @@ export default function HandControl({ map, onYear, onCompare }: Props) {
         <section className="glass hand-guide" role="dialog" aria-label={t(lang, "handGuide")}>
           <h2><T k="handGuide" /></h2>
           <ul>
-            {GUIDE.map(([pose, name, what]) => (
-              <li key={name} className={view.status === "ready" && (view.both ? "both" : view.pose) === pose ? "now" : undefined}>
-                <PoseIcon pose={pose} /><div><b><T k={name} /></b><span><T k={what} /></span></div>
+            {GUIDE.map(([tile, what, how]) => (
+              <li key={tile} className={view.status === "ready" && view.tile === tile ? "now" : undefined}>
+                <TileIcon tile={tile} /><b><T k={what} /></b><span><T k={how} /></span>
               </li>
             ))}
           </ul>
-          <p className="muted"><T k="handPrivacy" /></p>
-          <button className="primary" onClick={() => showGuide(false)}><T k="handBegin" /></button>
+          <footer>
+            <p className="muted"><T k="handPrivacy" /></p>
+            <button className="primary" onClick={() => showGuide(false)}><T k="handBegin" /></button>
+          </footer>
         </section>
         </>
       )}

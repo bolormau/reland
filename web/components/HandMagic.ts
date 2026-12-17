@@ -5,7 +5,7 @@ import { drawBones } from "./HandBones";
  *  Both are drawn at the screen's frame rate and glide between camera pictures, so they never jump.
  *  With reduced motion there are no sparks or trails. */
 export type Look = {
-  hands: Hand[]; chosen: Hand | null; second: Hand | null; aspect: number; pose: Pose; status: Status;
+  hands: Hand[]; chosen: Hand | null; aspect: number; pose: Pose; status: Status;
   palm: { x: number; y: number } | null; // page pixels, where the light is
   hold: number; dragging: boolean; target: boolean; // something under the light that can be pressed
 };
@@ -15,8 +15,7 @@ const TIPS = [4, 8, 12, 16, 20];
 const SKY = "125, 211, 252", LILAC = "196, 181, 253";
 
 type P = { x: number; y: number };
-const HOLDS: Pose[] = ["fist", "pinch"];
-const centre = (p: P[]) => { const c = { x: 0, y: 0 }; for (const i of [0, 5, 9, 13, 17]) { c.x += p[i].x / 5; c.y += p[i].y / 5; } return c; };
+const HOLDS: Pose[] = ["fist"];
 function glow(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, a: number) {
   const f = g.createRadialGradient(x, y, 0, x, y, r);
   f.addColorStop(0, `rgba(${color}, ${a})`); f.addColorStop(1, `rgba(${color}, 0)`);
@@ -26,8 +25,8 @@ function glow(g: CanvasRenderingContext2D, x: number, y: number, r: number, colo
 export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElement) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let look: Look | null = null, raf = 0, last = performance.now(), dead = false;
-  // Both hands, gliding towards the newest picture. Units: picture heights.
-  let shown: P[] | null = null, shown2: P[] | null = null, palm = 0;
+  // The hand, gliding towards the newest picture. Units: picture heights.
+  let shown: P[] | null = null;
   let light: P | null = null, fade = 0, spin = 0, ring = 0, hold = 0;
   let sparks: Spark[] = [], waves: { x: number; y: number; born: number }[] = [];
   const tipsBefore: { x: number; y: number }[] = [];
@@ -59,9 +58,8 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     if (!look) return;
     const px = (list: P[]) => list.map((q) => ({ x: (q.x / look!.aspect) * W, y: q.y * H }));
     for (const h of look.hands) // other hands: faint and grey, so the presenter sees they are ignored
-      if (h !== look.chosen && h !== look.second) drawBones(g, h.points.map((q) => ({ x: q.x * W, y: q.y * H })), { tint: "200, 200, 205", alpha: 0.3, glow: false });
-    shown = follow(shown, look.chosen, dt); shown2 = follow(shown2, look.second, dt);
-    if (shown2) drawBones(g, px(shown2), { tint: LILAC });
+      if (h !== look.chosen) drawBones(g, h.points.map((q) => ({ x: q.x * W, y: q.y * H })), { tint: "200, 200, 205", alpha: 0.3, glow: false });
+    shown = follow(shown, look.chosen, dt);
     if (!shown) return;
     const p = px(shown), asleep = look.status === "paused";
     drawBones(g, p, { tint: asleep ? "200, 200, 205" : SKY, alpha: asleep ? 0.6 : 1 });
@@ -80,30 +78,6 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     previewSparks = previewSparks.filter((s) => now - s.born < 500).slice(-60);
     for (const s of previewSparks) glow(g, s.x, s.y - (now - s.born) / 60, 3, SKY, 0.6 * (1 - (now - s.born) / 500));
     g.restore();
-  }
-
-  /** Two fists: their lights float around the middle of the map. Returns the places of both. */
-  function pair(dt: number): [P, P] | null {
-    if (!shown || !shown2 || !light) return null;
-    const a = centre(shown), b = centre(shown2), now = Math.max(Math.hypot(shown[0].x - shown[9].x, shown[0].y - shown[9].y), Math.hypot(shown[5].x - shown[17].x, shown[5].y - shown[17].y) * 1.3);
-    palm = palm ? palm + (now - palm) * (1 - Math.exp(-dt * 3)) : now;
-    const scale = Math.min(90, Math.max(48, screen.clientHeight * 0.07)) / palm, half = { x: ((b.x - a.x) / 2) * scale, y: ((b.y - a.y) / 2) * scale };
-    return [{ x: light.x - half.x, y: light.y - half.y }, { x: light.x + half.x, y: light.y + half.y }];
-  }
-  /** A living line of light between the two hands. */
-  function beam(g: CanvasRenderingContext2D, a: P, b: P, now: number) {
-    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / d, ny = (b.x - a.x) / d;
-    for (const [w, alpha, color, phase] of [[7, 0.16, LILAC, 0], [2.5, 0.5, SKY, 1], [1.2, 0.9, "255, 255, 255", 2]] as const) {
-      g.beginPath();
-      for (let i = 0; i <= 24; i++) {
-        const t = i / 24, wave = calm ? 0 : Math.sin(Math.PI * t) * Math.sin(t * 9 + now / 130 + phase) * Math.min(12, d * 0.05);
-        g.lineTo(a.x + (b.x - a.x) * t + nx * wave, a.y + (b.y - a.y) * t + ny * wave);
-      }
-      g.lineWidth = w; g.strokeStyle = `rgba(${color}, ${alpha * fade})`; g.stroke();
-    }
-    glow(g, a.x, a.y, 46, SKY, 0.35 * fade); glow(g, b.x, b.y, 46, LILAC, 0.4 * fade);
-    for (const q of [a, b]) { glow(g, q.x, q.y, 9, "255, 255, 255", 0.95 * fade); g.beginPath(); g.arc(q.x, q.y, 22, 0, 2 * Math.PI); g.lineWidth = 1.4; g.strokeStyle = `rgba(255, 255, 255, ${0.7 * fade})`; g.stroke(); }
-    if (Math.random() < 0.5) { const t = Math.random(); spark(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 24, 600); }
   }
 
   function drawScreen(dt: number, now: number) {
@@ -136,14 +110,12 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
       g.lineWidth = 2.5 * (1 - a); g.strokeStyle = `rgba(255,255,255,${0.9 * (1 - a)})`; g.stroke();
     }
     if (!light || fade < 0.01 || !look) return;
-    const both = pair(dt);
     const { x, y } = light, pose = look.pose, asleep = look.status === "paused", f = fade;
     spin += dt * (pose === "open" ? 1.6 : 0.8);
     const goal = asleep ? 12 : pose === "open" ? 30 : HOLDS.includes(pose) ? 24 : 18;
     ring += (goal - ring) * (1 - Math.exp(-dt * 12));
     hold += (look.hold - hold) * (1 - Math.exp(-dt * 20));
     if (asleep) { glow(g, x, y, 22, "200, 200, 205", 0.35 * f); glow(g, x, y, 4, "255, 255, 255", 0.6 * f); return; }
-    if (both) beam(g, ...both, now); // energy between two fists
     glow(g, x, y, ring * 2.2, look.target ? LILAC : SKY, (look.target ? 0.5 : 0.32) * f); // halo
     g.beginPath(); g.arc(x, y, ring, 0, 2 * Math.PI);
     g.lineWidth = look.dragging ? 3 : 1.4; g.strokeStyle = `rgba(255,255,255,${(look.dragging ? 0.95 : 0.6) * f})`; g.stroke();

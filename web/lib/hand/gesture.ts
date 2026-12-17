@@ -7,34 +7,36 @@ export type Hand = {
   points: Point[]; // the 21 MediaPipe landmarks in the picture
   world: Point[]; // the same landmarks in metres, so a tilted finger still has its real length
 };
-export type Pose = "open" | "point" | "pinch" | "two" | "three" | "fist" | "like" | "none";
+export type Pose = "open" | "point" | "two" | "side" | "fist" | "like" | "ok" | "none";
 export type Spot = { x: number; y: number }; // on the screen, 0 to 1
 export type Action =
   | { type: "pan"; dx: number; dy: number } // share of the screen height
   | { type: "grab"; zoom: number; turn: number } // the map is held: zoom in e-folds, turn in degrees. Sent in every picture, also when nothing moves
   | { type: "split"; dx: number } // the comparison line, share of the screen width
   | { type: "press"; at: Spot }
-  | { type: "drag"; at: Spot } // moves what the pinch took hold of
+  | { type: "drag"; at: Spot } // moves what the fist took hold of
   | { type: "drop" }
-  | { type: "year"; by: 1 | -1 };
+  | { type: "year"; by: 1 | -1 }
+  | { type: "start" }; // a thumbs-up
 type Room = { x: number; y: number; z: number };
 export type Status = "searching" | "ready" | "paused";
 export type State = {
   status: Status;
   pose: Pose; // the recognised gesture, after the hold time
   hand: Hand | null; // the one hand that is followed
-  second: Hand | null; // the other hand, while both hold the map
   palm: Spot | null; // where the hand is on the screen, in every pose
   near: { x: number; y: number; r: number } | null; // where to look for it in the next picture; null = look everywhere
-  cursor: Spot | null; // shown while pointing or pinching
-  hold: number; // 0 to 1: the press, pause or resume that is filling up
+  cursor: Spot | null; // shown while pointing or dragging
+  hold: number; // 0 to 1: the press, start or finish that is filling up
   dragging: boolean;
+  zooming: boolean; // an open hand that zooms, not moves
   actions: Action[];
 };
 /** What the screen knows and the hand does not. */
 export type Screen = {
   target: (at: Spot) => string | null; // a name for the thing that a press would hit
-  grab: (at: Spot) => boolean; // true when a pinch here takes hold of a slider or a list
+  grab: (at: Spot) => boolean; // true when a fist here takes hold of a slider or a list
+  practice?: boolean; // the guide is open
 };
 
 export const TUNING = {
@@ -44,7 +46,8 @@ export const TUNING = {
   remember: 10_000, // ms during which a much smaller hand cannot take over
   settle: 130, settleOut: 220, // ms a new pose must last; longer to leave a grip, which flickers most
   press: 850, pressRadius: 0.03, // hold still on one thing; share of the screen
-  like: 450, // hold a thumbs-up to stop, and again to go on
+  sign: 550, // hold a thumbs-up to start, OK to finish
+  takeHold: 900, // ms after pointing in which a fist takes hold of a slider or a list
   // Below, distances are in palms (wrist to middle knuckle, about 9 cm), so the same arm movement does the same thing
   // whether the presenter stands 0.5 or 2 m from the camera.
   box: { w: 5, h: 3.2 }, // the hand moves in this box; it covers the whole screen and follows the hand at its edges
@@ -52,8 +55,6 @@ export const TUNING = {
   panDead: 0.15, depthDead: 0.35, panGain: 1.3, depthGain: 0.75, panRest: 350,
   lens: 1.35, farthest: 1.4, // a laptop camera sees about 40 degrees up and down; beyond 1.4 m the distance is too shaky to use in full
   grabDead: 0.18, grabTurn: 32, // a fist turns the map, in degrees per palm
-  // Both fists: like a wheel in the air. Pulled apart to twice the distance = a bit more than twice as close. The map turns as far as the hands.
-  duoDead: 0.2, duoZoom: 1.3, duoLook: 5, duoLost: 350, // look for the second hand in every 5th picture; ms it may be missing
   splitDead: 0.12, splitReach: 3, // palms for the whole width of the screen
   yearStep: 0.5,
   tooFast: 16, // palms per second (about 1.4 m/s): an arm that drops, not a gesture
@@ -93,14 +94,17 @@ export function readPose({ world: w }: Hand, was: Pose = "none"): Pose {
   const folded: Pose = dist(w[4], w[6]) / palm > (like ? 0.45 : 0.55) && (top - w[4].y) / palm > (like ? 0.08 : 0.18) ? "like" : "fist";
   // In a fist the thumb also lies near the index tip, but there every finger is folded tight.
   if (s.every((v) => v < 0.5)) return folded;
-  if (gap < (was === "pinch" ? 0.6 : 0.34) && s[0] > (was === "pinch" ? 0.35 : 0.42)) return "pinch";
+  // OK: thumb and index finger make a ring, the other three stay up.
+  const ok = was === "ok";
+  if (gap < (ok ? 0.55 : 0.38) && s[0] < 0.95 && s[1] > (ok ? 0.68 : 0.76) && s[2] > (ok ? 0.64 : 0.72) && s[3] > (ok ? 0.6 : 0.68)) return "ok";
   const up = (i: number, pose: Pose) => s[i] > (was === pose ? 0.8 : 0.88);
   const down = (i: number, pose: Pose) => s[i] < (was === pose ? 0.84 : 0.78);
-  // Three fingers: most people cannot fold the little finger all the way, so half-bent is enough, or the thumb that holds it down.
-  const three = was === "three", held = Math.min(dist(w[4], w[18]), dist(w[4], w[19]), dist(w[4], w[20])) / palm < (three ? 0.5 : 0.4);
-  const bent = s[3] < (three ? 0.9 : 0.84) || (s[3] < s[2] - (three ? 0.04 : 0.08) && s[3] < 0.92) || held;
-  if (up(0, "three") && up(1, "three") && s[2] > (three ? 0.78 : 0.84) && bent) return "three";
-  if (up(0, "open") && up(1, "open") && up(2, "open") && !bent) return "open";
+  // A flat hand. `facing` is how much of the palm the camera sees: about 0.7 from the front, under 0.25 for a hand with its
+  // edge to the camera. Halfway it is no gesture. A hand that points at the camera is not sideways, so the palm must not look short.
+  const ax = w[17].x - w[5].x, ay = w[17].y - w[5].y, bx = w[9].x - w[0].x, by = w[9].y - w[0].y;
+  const facing = Math.abs(ax * by - ay * bx) / palm ** 2, side = was === "side";
+  if (facing < (side ? 0.4 : 0.32) && Math.hypot(bx, by) / palm > 0.6) { if (s[0] > 0.8 && s[1] > 0.8 && s[2] > 0.72 && s[3] > 0.66) return "side"; }
+  else if (facing > (was === "open" ? 0.36 : 0.42) && up(0, "open") && up(1, "open") && up(2, "open") && s[3] > (was === "open" ? 0.68 : 0.76)) return "open";
   if (up(0, "two") && up(1, "two") && down(2, "two") && down(3, "two")) return "two";
   if (up(0, "point") && down(1, "point") && down(2, "point") && down(3, "point")) return "point";
   if ([0, 1, 2, 3].every((i) => down(i, folded))) return folded;
@@ -148,17 +152,15 @@ export function createControl() {
   // Our own clock. When the page freezes for a second, that second was not spent holding still, so it does not count.
   let clock = 0, lastStep: number | null = null;
   let lastSize = 0, lastSeen = -Infinity, aspect = 16 / 9;
-  let paused = false, likeAt: number | null = null, liked = false;
-  let cursor: Spot | null = null, pointedAt = -Infinity;
+  let paused = false, signAt: number | null = null, signed = false;
+  let cursor: Spot | null = null, pointed: { at: Spot; t: number } | null = null;
   let dwell: { key: string; at: Spot; t: number } | null = null, pressed: string | null = null, pressedT = -Infinity, away = 0;
   // The open hand. `lean` remembers which way it went in the last moment, to tell moving from zooming.
   const idle = () => ({ last: null as Room | null, lean: { x: 0, y: 0, z: 0 }, does: null as "pan" | "zoom" | null, movedAt: 0 });
   let pan = idle();
-  let pinch: { from: Spot; cursor: Spot; grabbed: boolean } | null = null; // a pinch on a slider or a list
+  let held: { from: Spot; cursor: Spot } | null = null; // a slider or a list in the fist
   // The map in a fist.
   let grab: { last: number; lean: number; turning: boolean } | null = null;
-  let duo: { at: Spot; seen: number; since: number; smooth: ReturnType<typeof smoother>[]; gap: number; angle: number; from: { gap: number; angle: number }; started: boolean } | null = null;
-  let looks = 0; // pictures since the grip began
   let year: { from: Spot; far: Spot; by: 1 | -1 | 0 } | null = null; // far: the furthest point in this direction
   let line: { last: Spot; started: boolean } | null = null;
 
@@ -175,9 +177,9 @@ export function createControl() {
 
   /** Forget the running gesture. Returns the drop, when something was held. */
   function letGo(): Action[] {
-    const held = pinch?.grabbed;
-    pan = idle(); pinch = null; grab = null; duo = null; looks = 0; year = null; line = null; dwell = null;
-    return held ? [{ type: "drop" }] : [];
+    const drop = !!held;
+    pan = idle(); held = null; grab = null; year = null; line = null; dwell = null;
+    return drop ? [{ type: "drop" }] : [];
   }
 
   function choose(hands: Hand[], t: number): Hand | null {
@@ -196,34 +198,16 @@ export function createControl() {
     return hands.filter((h) => size(h) >= floor).sort((a, b) => size(b) - size(a))[0] ?? null; // the largest is the closest: the presenter
   }
 
-  /** The other hand of the presenter: also closed, about as big, and within the reach of two arms. */
-  function other(hands: Hand[], main: Hand, palm: Spot, t: number, at: number): { hand: Hand; palm: Spot } | null {
-    let best: Hand | null = null, near = Infinity;
-    for (const h of hands) {
-      if (h === main) continue;
-      const p = palmOf(h), size = sizeOf(h, aspect), pose = readPose(h, duo ? "fist" : "none");
-      const d = duo ? far(duo.at, p) : far(palm, p);
-      if ((pose !== "fist" && pose !== "pinch") || size < me!.unit * 0.6 || size > me!.unit * 1.7 || d > (duo ? 3 : 11) || far(palm, p) < 0.7) continue;
-      if (d < near) { near = d; best = h; }
-    }
-    if (!best) { if (duo && t - duo.seen > K.duoLost) { duo = null; grab = null; } return null; }
-    const raw = palmOf(best);
-    duo ??= { at: raw, seen: t, since: t, smooth: [smoother(), smoother()], gap: 0, angle: 0, from: { gap: 0, angle: 0 }, started: false };
-    duo.at = raw; duo.seen = t;
-    const [sx, sy] = duo.smooth;
-    return { hand: best, palm: { x: sx(raw.x, at, me!.unit / aspect), y: sy(raw.y, at, me!.unit) } };
-  }
-
   /** One camera picture, taken at `at` ms. `ratio` is its width divided by its height. */
   function step(at: number, hands: Hand[], screen: Screen, ratio = 16 / 9): State {
     clock += lastStep === null ? 0 : Math.min(120, Math.max(1, at - lastStep));
     lastStep = at; aspect = ratio;
     const t = clock;
     const actions: Action[] = [];
-    let spot: Spot | null = null, second: Hand | null = null, wide = false;
+    let spot: Spot | null = null;
     const say = (status: Status, hand: Hand | null, hold = 0): State => ({
-      status, pose: me?.ready ? me.pose : "none", hand, second, palm: spot, cursor, hold: clamp(hold), dragging: !!pinch?.grabbed, actions,
-      near: me?.ready && hand && !wide ? { ...palmOf(hand), r: lastSize * 2.6 + 0.12 } : null,
+      status, pose: me?.ready ? me.pose : "none", hand, palm: spot, cursor, hold: clamp(hold), dragging: !!held, zooming: pan.does === "zoom", actions,
+      near: me?.ready && hand ? { ...palmOf(hand), r: lastSize * 2.6 + 0.12 } : null,
     });
 
     const hand = choose(hands.filter((h) => h.points.length === 21 && h.world.length === 21), t);
@@ -259,53 +243,42 @@ export function createControl() {
     const now = readPose(hand, me.pose);
     if (now !== me.next) { me.next = now; me.nextAt = t; }
     const changing = me.next !== me.pose;
-    if (changing && t - me.nextAt >= (me.pose === "pinch" || me.pose === "fist" ? K.settleOut : K.settle)) {
+    if (changing && t - me.nextAt >= (me.pose === "fist" ? K.settleOut : K.settle)) {
       actions.push(...letGo());
       me.pose = me.next;
-      if (me.pose !== "point" && me.pose !== "pinch") cursor = null;
+      if (me.pose !== "point") cursor = null;
     } else if (changing) {
-      pan.last = null; dwell = null; wide = !!duo;
+      pan.last = null; dwell = null;
       return say(paused ? "paused" : "ready", hand);
     }
     if (me.pose !== "point") away++;
     if (leaving || speed > K.tooFast) { actions.push(...letGo()); return say(paused ? "paused" : "ready", hand); }
 
-    // Thumbs-up: everything stops. Once more, and it goes on. In between the presenter can talk with both hands.
-    if (me.pose === "like") {
+    // Thumbs-up starts, OK finishes. In between the presenter can talk with both hands. While the guide is open, OK is only practised.
+    if (screen.practice) paused = false;
+    if (me.pose === "like" || me.pose === "ok") {
       cursor = null;
-      likeAt ??= t;
-      const held = (t - likeAt) / K.like;
-      if (liked) return say(paused ? "paused" : "ready", hand);
-      if (held < 1) return say(paused ? "paused" : "ready", hand, held);
-      liked = true; paused = !paused;
+      signAt ??= t;
+      const start = me.pose === "like", works = start ? paused || !!screen.practice : !paused && !screen.practice, part = (t - signAt) / K.sign;
+      if (signed || !works || part < 1) return say(paused ? "paused" : "ready", hand, works && !signed ? part : 0);
+      signed = true; paused = !start;
+      if (start) actions.push({ type: "start" });
       return say(paused ? "paused" : "ready", hand);
     }
-    likeAt = null; liked = false;
+    signAt = null; signed = false;
     if (paused) { cursor = null; return say("paused", hand); }
 
-    if (me.pose === "fist" || (me.pose === "pinch" && !pinch)) {
-      if (me.pose === "pinch" && !grab) { // a pinch first tries to take hold of a slider or a list. It takes hold where the hand pointed just before.
-        const on = cursor && t - pointedAt < 900 ? cursor : spot;
-        if (screen.grab(on)) { pinch = { from: palm, cursor: on, grabbed: true }; cursor = on; return say("ready", hand); }
-      }
-      cursor = null;
-      const two = other(hands, hand, palm, t, at);
-      // One hand is followed closely. To find the second one, now and then the whole picture is searched.
-      wide = !!duo || looks++ % K.duoLook === 0;
-      if (duo) {
-        grab = null;
-        if (!two) { actions.push({ type: "grab", zoom: 0, turn: 0 }); return say("ready", hand); }
-        second = two.hand;
-        const d = palms(palm, two.palm), gap = Math.max(0.5, Math.hypot(d.x, d.y));
-        let angle = (Math.atan2(d.y, d.x) * 180) / Math.PI;
-        while (duo.gap && angle - duo.angle > 180) angle -= 360;
-        while (duo.gap && angle - duo.angle < -180) angle += 360;
-        if (!duo.gap || t - duo.since < K.settle) { duo.gap = gap; duo.angle = angle; duo.from = { gap, angle }; }
-        // It starts only after a real movement, and from there, without a jump.
-        else if (!duo.started && (Math.abs(gap - duo.from.gap) > K.duoDead || Math.abs(angle - duo.from.angle) > 6)) { duo.started = true; duo.gap = gap; duo.angle = angle; }
-        const on = duo.started;
-        actions.push({ type: "grab", zoom: on ? Math.log(gap / duo.gap) * K.duoZoom : 0, turn: on ? duo.angle - angle : 0 }); // the map turns with the hands
-        duo.gap = gap; duo.angle = angle;
+    if (me.pose === "fist" && held) {
+      const d = palms(held.from, palm);
+      cursor = { x: clamp(held.cursor.x + d.x / K.box.w), y: clamp(held.cursor.y + d.y / K.box.h) };
+      actions.push({ type: "drag", at: cursor });
+      return say("ready", hand);
+    }
+    if (me.pose === "fist") {
+      // Closing the hand takes hold of a slider or a list, but only right after pointing at it. Otherwise a fist always turns the map.
+      if (!grab && pointed && t - pointed.t < K.takeHold && screen.grab(pointed.at)) {
+        held = { from: palm, cursor: pointed.at };
+        cursor = pointed.at;
         return say("ready", hand);
       }
       if (!grab) { grab = { last: room.x, lean: 0, turning: false }; actions.push({ type: "grab", zoom: 0, turn: 0 }); return say("ready", hand); }
@@ -346,7 +319,7 @@ export function createControl() {
       return say("ready", hand);
     }
 
-    if (me.pose === "three") {
+    if (me.pose === "side") {
       year ??= { from: palm, far: palm, by: 0 };
       if (palms(year.far, palm).x * year.by > 0) year.far = palm;
       const on = palms(year.from, palm).x, back = palms(year.far, palm).x;
@@ -361,29 +334,22 @@ export function createControl() {
       return say("ready", hand);
     }
 
-    if (me.pose === "pinch" && pinch) {
-      const d = palms(pinch.from, palm);
-      cursor = { x: clamp(pinch.cursor.x + d.x / K.box.w), y: clamp(pinch.cursor.y + d.y / K.box.h) };
-      actions.push({ type: "drag", at: cursor });
-      return say("ready", hand);
-    }
-
     if (me.pose === "point") {
       if (away > 8) pressed = null; // the hand did something else in between, so it is a new press
       away = 0;
-      cursor = spot; pointedAt = t;
+      cursor = spot; pointed = { at: spot, t };
       const key = screen.target(cursor);
       if (key !== pressed) pressed = null; // after a press the hand must leave before it can press the same thing again
       if (!key || key === pressed) { dwell = null; return say("ready", hand); }
       const moved = dwell ? Math.hypot(cursor.x - dwell.at.x, cursor.y - dwell.at.y) : 0;
       if (!dwell || dwell.key !== key || moved > K.pressRadius) dwell = { key, at: cursor, t };
-      const held = (t - dwell.t) / K.press;
-      if (held >= 1) {
+      const part = (t - dwell.t) / K.press;
+      if (part >= 1) {
         actions.push({ type: "press", at: cursor });
         pressed = key; pressedT = t; dwell = null;
         return say("ready", hand, 1);
       }
-      return say("ready", hand, held);
+      return say("ready", hand, part);
     }
     return say("ready", hand);
   }

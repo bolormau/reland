@@ -31,12 +31,14 @@ self.onmessage = async ({ data }) => {
       const { FilesetResolver, HandLandmarker } = await import(`${data.lib}/vision_bundle.mjs`);
       const files = await FilesetResolver.forVisionTasks(`${self.location.origin}${data.lib}/wasm`, true);
       const { default: loader } = await import(files.wasmLoaderPath);
-      const make = (numHands) => (self.ModuleFactory = loader, HandLandmarker).createFromOptions(files, { // the library clears the loader after each use
+      const make = (numHands, sure) => (self.ModuleFactory = loader, HandLandmarker).createFromOptions(files, { // the library clears the loader after each use
         baseOptions: { modelAssetPath: data.model, delegate: "CPU" }, // the graphics card is busy with the map, and was slower in our test
-        runningMode: "VIDEO", numHands, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.6,
+        runningMode: "VIDEO", numHands, minHandDetectionConfidence: sure, minHandPresenceConfidence: sure, minTrackingConfidence: sure,
       });
-      choose = await make(2);
-      follow = await make(1);
+      // A hand with its edge to the camera is hard to see. At 0.4 it was found in 48 of 72 test pictures, at 0.6 in 25.
+      // The known hand may be that uncertain. A new one must be clearer, so the background is not taken for a hand.
+      choose = await make(2, 0.5);
+      follow = await make(1, 0.4);
       self.postMessage({ type: "ready" });
     } catch (e) {
       self.postMessage({ type: "failed", message: String(e?.message ?? e) });
