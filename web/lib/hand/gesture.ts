@@ -48,8 +48,10 @@ export const TUNING = {
   // whether the presenter stands 0.5 or 2 m from the camera.
   box: { w: 5, h: 3.2 }, // the hand moves in this box; it covers the whole screen and follows the hand at its edges
   panDead: 0.15, panGain: 1.3, panRest: 350,
-  // A fist holds the map: it follows the hand at once, and stops when the hand stops. Zoom in e-folds per palm (0.7 = twice as close), turn in degrees per palm.
-  grabDead: 0.18, grabZoom: 0.7, grabTurn: 32,
+  // A fist holds the map: closer to the camera = closer on the map, left and right turns. It follows the hand at once, and stops when the hand stops.
+  // Zoom in e-folds per palm (0.7 = twice as close), turn in degrees per palm.
+  grabDead: 0.18, depthDead: 0.3, grabZoom: 0.75, grabTurn: 32,
+  lens: 1.35, farthest: 1.4, // a laptop camera sees about 40 degrees up and down; beyond 1.4 m the distance is too shaky to use in full
   // Both fists: like a wheel in the air. Pulled apart to twice the distance = a bit more than twice as close. The map turns as far as the hands.
   duoDead: 0.2, duoZoom: 1.3, duoLook: 5, duoLost: 350, // look for the second hand in every 5th picture; ms it may be missing
   splitDead: 0.12, splitReach: 3, // palms for the whole width of the screen
@@ -61,6 +63,15 @@ export const TUNING = {
 const K = TUNING;
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+/** Distance to the camera in metres. It compares the palm in the picture with the same palm in metres, so a tilted hand does not look farther away. */
+function distance(h: Hand, aspect: number) {
+  const at = [0, 1, 5, 9, 13, 17];
+  const spread = (list: Point[], k: number) => {
+    const cx = at.reduce((a, i) => a + list[i].x, 0) / at.length, cy = at.reduce((a, i) => a + list[i].y, 0) / at.length;
+    return Math.sqrt(at.reduce((a, i) => a + ((list[i].x - cx) * k) ** 2 + (list[i].y - cy) ** 2, 0));
+  };
+  return (K.lens * spread(h.world, 1)) / Math.max(1e-4, spread(h.points, aspect));
+}
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
 /** 1 = a straight finger, under 0.7 = folded. Finger 1 is the index, 4 the little finger. */
@@ -84,8 +95,11 @@ export function readPose({ world: w }: Hand, was: Pose = "none"): Pose {
   if (gap < (was === "pinch" ? 0.6 : 0.34) && s[0] > (was === "pinch" ? 0.35 : 0.42)) return "pinch";
   const up = (i: number, pose: Pose) => s[i] > (was === pose ? 0.8 : 0.88);
   const down = (i: number, pose: Pose) => s[i] < (was === pose ? 0.84 : 0.78);
-  if (up(0, "open") && up(1, "open") && up(2, "open") && s[3] > (was === "open" ? 0.68 : 0.76)) return "open";
-  if (up(0, "three") && up(1, "three") && up(2, "three") && s[3] < (was === "three" ? 0.76 : 0.68)) return "three";
+  // Three fingers: most people cannot fold the little finger all the way, so half-bent is enough, or the thumb that holds it down.
+  const three = was === "three", held = Math.min(dist(w[4], w[18]), dist(w[4], w[19]), dist(w[4], w[20])) / palm < (three ? 0.5 : 0.4);
+  const bent = s[3] < (three ? 0.9 : 0.84) || (s[3] < s[2] - (three ? 0.04 : 0.08) && s[3] < 0.92) || held;
+  if (up(0, "three") && up(1, "three") && s[2] > (three ? 0.78 : 0.84) && bent) return "three";
+  if (up(0, "open") && up(1, "open") && up(2, "open") && !bent) return "open";
   if (up(0, "two") && up(1, "two") && down(2, "two") && down(3, "two")) return "two";
   if (up(0, "point") && down(1, "point") && down(2, "point") && down(3, "point")) return "point";
   if ([0, 1, 2, 3].every((i) => down(i, folded))) return folded;
@@ -138,7 +152,7 @@ export function createControl() {
   let pan = { from: null as Spot | null, moving: false, movedAt: 0 };
   let pinch: { from: Spot; cursor: Spot; grabbed: boolean } | null = null; // a pinch on a slider or a list
   // The map in one hand. `lean` remembers which way the hand went in the last moment, to tell zooming from turning.
-  let grab: { last: Spot; lean: Spot; axis: "zoom" | "turn" | null; started: boolean } | null = null;
+  let grab: { last: { x: number; z: number }; lean: { x: number; z: number }; depth: ReturnType<typeof smoother>; axis: "zoom" | "turn" | null } | null = null;
   let duo: { at: Spot; seen: number; since: number; smooth: ReturnType<typeof smoother>[]; gap: number; angle: number; from: { gap: number; angle: number }; started: boolean } | null = null;
   let looks = 0; // pictures since the grip began
   let year: { from: Spot; far: Spot; by: 1 | -1 | 0 } | null = null; // far: the furthest point in this direction
@@ -286,14 +300,19 @@ export function createControl() {
         duo.gap = gap; duo.angle = angle;
         return say("ready", hand);
       }
-      if (!grab) { grab = { last: palm, lean: { x: 0, y: 0 }, axis: null, started: false }; actions.push({ type: "grab", zoom: 0, turn: 0 }); return say("ready", hand); }
-      const d = palms(grab.last, palm), fade = Math.exp(-dt / 0.35);
-      grab.last = palm;
-      grab.lean = { x: grab.lean.x * fade + d.x, y: grab.lean.y * fade + d.y };
-      // One thing at a time: up and down zooms, left and right turns. A clear move the other way switches, without letting go.
-      const lx = Math.abs(grab.lean.x), ly = Math.abs(grab.lean.y);
-      if (Math.max(lx, ly) > K.grabDead && (!grab.axis || (grab.axis === "zoom" ? lx > 2 * ly : ly > 2 * lx))) grab.axis = ly > lx ? "zoom" : "turn";
-      actions.push({ type: "grab", zoom: grab.axis === "zoom" ? -d.y * K.grabZoom : 0, turn: grab.axis === "turn" ? d.x * K.grabTurn : 0 });
+      // Where the fist is in the room, in palms. A hand that comes closer also slides outwards in the picture; in the room it does not.
+      const metres = distance(hand, aspect);
+      grab ??= { last: { x: NaN, z: 0 }, lean: { x: 0, z: 0 }, depth: smoother(0.8, 0.5), axis: null };
+      const near = grab.depth(Math.log(metres), at, 0.092 / Math.min(metres, K.farthest));
+      const here = { x: ((palm.x - 0.5) * aspect * Math.exp(near)) / K.lens / 0.092, z: near };
+      if (Number.isNaN(grab.last.x)) { grab.last = here; actions.push({ type: "grab", zoom: 0, turn: 0 }); return say("ready", hand); }
+      const d = { x: here.x - grab.last.x, z: ((here.z - grab.last.z) * Math.min(metres, K.farthest)) / 0.092 }, fade = Math.exp(-dt / 0.35);
+      grab.last = here;
+      grab.lean = { x: grab.lean.x * fade + d.x, z: grab.lean.z * fade + d.z };
+      // One thing at a time: closer and farther zooms, left and right turns. A clear move the other way switches, without letting go.
+      const lx = Math.abs(grab.lean.x) / K.grabDead, lz = Math.abs(grab.lean.z) / K.depthDead;
+      if (Math.max(lx, lz) > 1 && (!grab.axis || (grab.axis === "zoom" ? lx > 2 * lz : lz > 2 * lx))) grab.axis = lz > lx ? "zoom" : "turn";
+      actions.push({ type: "grab", zoom: grab.axis === "zoom" ? -d.z * K.grabZoom : 0, turn: grab.axis === "turn" ? d.x * K.grabTurn : 0 });
       return say("ready", hand);
     }
 

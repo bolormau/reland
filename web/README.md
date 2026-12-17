@@ -34,11 +34,11 @@ On `/map`, the round hand button (top right) lets the presenter drive the map wi
 | Gesture | What it does |
 |---|---|
 | Open hand | Moves the map. It glides on a little |
-| Fist | Grabs the map. Up and down zooms, left and right turns. It follows the hand directly and stops when the hand stops |
+| Fist | Grabs the map. Closer to the camera zooms in, farther away zooms out, left and right turns. About 10 cm is twice as close. It follows the hand directly and stops when the hand stops |
 | Both fists | Pull apart to zoom in, push together to zoom out, turn like a wheel |
 | Point and hold still (0.85 s) | Selects a mine or presses a button. The light follows the palm, not the fingertip, so it is steady. Links are never pressed |
 | Two fingers, left or right | Moves the 2019/2025 line from anywhere. Opens the comparison first if it is closed |
-| Three fingers, left or right | Changes the year, one for every 4 to 5 cm |
+| Three fingers, left or right | Changes the year, one for every 4 to 5 cm. The little finger may stay half open |
 | Pinch | Scrolls the list under the light. It can also drag the years and the line, and on the map it works like a fist |
 | Thumbs-up (0.45 s) | Stops everything, so the presenter can talk with both hands. The next one continues |
 
@@ -46,8 +46,8 @@ Why these: grabbing is the most natural way to move a map in the air, but tiring
 
 How it works:
 - `lib/hand/gesture.ts`: hand positions in, map actions out. No camera or browser code. Smoothing, dead zones and hold times are in `TUNING`. Distances are in palms, so the same arm movement does the same thing near and far from the camera: a box of about 45 × 30 cm in front of the presenter covers the whole screen, and it moves along when the hand pushes past its edge. It follows one hand, the largest, and ignores others until that hand is gone. Only while it is a fist, a second fist of about the same size may join.
-- `components/HandMagic.ts`: the hand floating on the map, with its light, trail and sparks, and the preview. `HandBones.ts` draws the hand itself: bones, wrist, forearm and skin. Drawn at the screen's frame rate and gliding between camera pictures. No sparks or trails with reduced motion.
-- `lib/hand/session.ts`: the camera and its error messages. `public/hand/worker.mjs`: finds the hand in a Web Worker, so the map stays smooth.
+- `components/HandMagic.ts`: the light, trail and sparks on the map, and the preview, where `HandBones.ts` draws the hand with its bones.
+- `lib/hand/session.ts`: the camera and its error messages. If the hand finder crashes, does not load or is silent for 8 seconds, it starts a new one by itself, up to 3 times in a row. `public/hand/worker.mjs`: finds the hand in a Web Worker, so the map stays smooth.
 - `components/HandControl.tsx`: the button, preview, guide and cursor. It moves the map through `MapHandle` in `Globe.tsx`.
 - `npm test` plays made-up hands and 5 real recorded ones to the gesture code.
 
@@ -57,7 +57,7 @@ Files: the library (`@mediapipe/tasks-vision`) and the model are both Apache 2.0
 
 Speed on a MacBook with an M2, production build, headless Chrome at 1440×900 with a drawn hand: the map ran at 60 frames per second with hand control off and on, and about 29 pictures per second were checked. On a low battery Chrome drops everything to 30 frames per second, so keep the laptop plugged in for a demo.
 
-Good to know: the camera needs `https` or `localhost`. Start about 1 m from the laptop, with light on the hand. The best distance still has to be tried with a real hand. Gloves, jewellery or something in the hand make it less reliable.
+Good to know: the camera needs `https` or `localhost`, and the server must still run when the button is clicked. For a rehearsal, use the Vercel preview of the branch. Start about 1 m from the laptop, with light on the hand. The best distance still has to be tried with a real hand. Gloves, jewellery or something in the hand make it less reliable.
 
 ## Deploy
 Vercel builds this folder when a merge to `main` changes `web/` or `data/expert/`. The skip command in the project settings runs inside `web/`: `git diff --quiet HEAD^ HEAD -- . ../data/expert/`. The `.vercelignore` in the repo root is shared with the API, so never list `/web` there: it deletes this app before the build.

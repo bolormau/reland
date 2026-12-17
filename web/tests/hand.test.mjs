@@ -41,6 +41,10 @@ test("real recorded hands are read correctly", () => {
   assert.deepEqual(Object.keys(recorded).sort(), Object.keys(expected).sort());
   for (const [name, { points, world }] of Object.entries(recorded)) assert.equal(readPose({ points: list(points), world: list(world) }), expected[name], name);
 });
+test("three fingers are read with a little finger that is only half folded, and a relaxed open hand stays open", () => {
+  for (const little of [0, 0.2, 0.4, 0.55]) assert.equal(readPose(hand("three", 0.5, 0.5, { curl: [1, 1, 0.95, little] })), "three", `little finger ${little}`);
+  for (const curl of [[1, 1, 1, 1], [0.9, 0.9, 0.9, 0.85], [0.95, 0.95, 0.9, 0.8]]) assert.equal(readPose(hand("open", 0.5, 0.5, { curl })), "open", `${curl}`);
+});
 test("a half-closed hand is no gesture", () => assert.equal(readPose(hand("open", 0.5, 0.5, { curl: [0.5, 0.5, 0.5, 0.5] })), "none"));
 
 test("an open hand drags the map the way it moves", () => {
@@ -71,32 +75,55 @@ test("an arm that drops out of the picture does not throw the map", () => {
   assert.ok(sum(r.of("pan"), "dy") < 0.1, `moved ${sum(r.of("pan"), "dy")}`);
 });
 
-test("a fist or a pinch holds the map: up and down zooms, left and right turns, never both", () => {
+/** How big a hand looks (palm length in the picture) at a distance in metres. */
+const at = (metres) => (TUNING.lens * 0.092) / metres;
+/** A hand `x`, `y` metres from the middle of the picture. A hand that comes closer also slides outwards in the picture. */
+const inRoom = (pose, x, y, metres, more) => hand(pose, 0.5 + (x * TUNING.lens) / metres / ASPECT, 0.5 + (y * TUNING.lens) / metres, { size: at(metres), ...more });
+test("a fist or a pinch holds the map: closer zooms in, farther zooms out, left and right turns, never both", () => {
   for (const pose of ["fist", "pinch"])
-    for (const [dx, dy, key, sign] of [[0, -0.3, "zoom", 1], [0, 0.3, "zoom", -1], [0.18, 0, "turn", 1], [-0.18, 0, "turn", -1]]) {
+    for (const [dx, dz, key, sign] of [[0, -0.12, "zoom", 1], [0, 0.12, "zoom", -1], [0.12, 0, "turn", 1], [-0.12, 0, "turn", -1]]) {
       const p = player();
-      p.play(600, hand(pose));
-      const grabs = p.play(600, (k) => hand(pose, 0.5 + dx * k, 0.5 + dy * k)).of("grab");
-      const other = key === "zoom" ? "turn" : "zoom", least = key === "zoom" ? 0.6 : 25;
+      p.play(600, inRoom(pose, 0, 0, 0.65));
+      const grabs = p.play(800, (k) => inRoom(pose, dx * Math.min(1, k * 1.5), 0, 0.65 + dz * Math.min(1, k * 1.5))).of("grab");
+      const other = key === "zoom" ? "turn" : "zoom", least = key === "zoom" ? 0.55 : 25;
       assert.ok(sum(grabs, key) * sign > least, `${pose} ${key} ${sum(grabs, key)}`);
       assert.ok(grabs.every((g) => g[other] === 0));
     }
 });
+test("a fist at the side that comes closer zooms and does not turn, although it slides outwards in the picture", () => {
+  const p = player();
+  p.play(600, inRoom("fist", 0.18, 0.08, 0.75));
+  const grabs = p.play(900, (k) => inRoom("fist", 0.18, 0.08, 0.75 - 0.2 * k)).of("grab");
+  assert.ok(sum(grabs, "zoom") > 0.9, `${sum(grabs, "zoom")}`);
+  assert.equal(sum(grabs, "turn"), 0);
+});
+test("a fist that only moves up and down, or leans, does not zoom", () => {
+  const p = player();
+  p.play(600, inRoom("fist", 0, 0, 0.65));
+  assert.ok(Math.abs(sum(p.play(800, (k) => inRoom("fist", 0, -0.15 * k, 0.65)).of("grab"), "zoom")) < 0.05);
+  assert.ok(Math.abs(sum(p.play(800, (k) => inRoom("fist", 0, -0.15, 0.65, { tilt: 0.5 * k })).of("grab"), "zoom")) < 0.25);
+});
+test("the same push zooms about the same near and far", () => {
+  const pushed = (m) => { const p = player(); p.play(700, inRoom("fist", 0, 0, m)); return sum(p.play(900, (k) => inRoom("fist", 0, 0, m - 0.15 * Math.min(1, k * 1.5))).of("grab"), "zoom"); };
+  const near = pushed(0.6), far = pushed(1.3);
+  assert.ok(Math.abs(near - far) / near < 0.3, `${near} ${far}`);
+});
 test("the map stays with the hand: it stops when the hand stops, and goes back when the hand goes back", () => {
   const p = player();
-  p.play(600, hand("fist"));
-  const there = p.play(500, (k) => hand("fist", 0.5, 0.5 - 0.25 * k));
-  const rest = p.play(1500, hand("fist", 0.5, 0.25));
-  assert.ok(Math.abs(sum(rest.actions.slice(15), "zoom")) < 0.02, "still");
-  const back = p.play(900, (k) => hand("fist", 0.5, 0.25 + 0.25 * Math.min(1, k * 2)));
+  p.play(600, inRoom("fist", 0, 0, 0.7));
+  const there = p.play(600, (k) => inRoom("fist", 0, 0, 0.7 - 0.15 * k));
+  const rest = p.play(1500, inRoom("fist", 0, 0, 0.55));
+  assert.ok(Math.abs(sum(rest.actions.slice(15), "zoom")) < 0.03, "still");
+  const back = p.play(1200, (k) => inRoom("fist", 0, 0, 0.55 + 0.15 * Math.min(1, k * 2)));
   const total = sum([...there.actions, ...rest.actions, ...back.actions], "zoom");
-  assert.ok(Math.abs(total) < 0.2, `${total}`);
+  assert.ok(Math.abs(total) < 0.3, `${total}`);
 });
 test("one grip can zoom first and turn after that", () => {
   const p = player();
-  p.play(600, hand("fist"));
-  p.play(500, (k) => hand("fist", 0.5, 0.5 - 0.25 * k));
-  assert.ok(sum(p.play(600, (k) => hand("fist", 0.5 + 0.2 * k, 0.25)).of("grab"), "turn") > 20);
+  p.play(600, inRoom("fist", 0, 0, 0.7));
+  p.play(600, (k) => inRoom("fist", 0, 0, 0.7 - 0.12 * k));
+  p.play(500, inRoom("fist", 0, 0, 0.58));
+  assert.ok(sum(p.play(700, (k) => inRoom("fist", 0.15 * k, 0, 0.58)).of("grab"), "turn") > 20);
 });
 test("a shaking grip that stays in place does nothing", () => {
   for (const pose of ["fist", "pinch"]) {
@@ -107,8 +134,8 @@ test("a shaking grip that stays in place does nothing", () => {
 test("letting go ends the grip", () => {
   const p = player();
   p.play(600, hand("fist"));
-  p.play(300, (k) => hand("fist", 0.5, 0.5 - 0.15 * k));
-  assert.equal(p.play(300, hand("open", 0.5, 0.35)).of("grab").length, 0);
+  p.play(300, (k) => hand("fist", 0.5, 0.5, { size: 0.2 + 0.04 * k }));
+  assert.equal(p.play(300, hand("open", 0.5, 0.5, { size: 0.24 })).of("grab").length, 0);
 });
 
 const fists = (gap, turn = 0, pose = "fist") => { // two closed hands around the middle; gap in picture heights, turn in degrees

@@ -1,13 +1,13 @@
 import type { Hand, Pose, Status } from "@/lib/hand/gesture";
 import { drawBones } from "./HandBones";
 
-/** The look of hand control: a glowing hand in the preview, and the same hand floating on the map, with a light where it works.
+/** The look of hand control: a glowing hand in the preview, and on the map only a light where the hand is.
  *  Both are drawn at the screen's frame rate and glide between camera pictures, so they never jump.
  *  With reduced motion there are no sparks or trails. */
 export type Look = {
   hands: Hand[]; chosen: Hand | null; second: Hand | null; aspect: number; pose: Pose; status: Status;
   palm: { x: number; y: number } | null; // page pixels, where the light is
-  hold: number; dragging: boolean; faint: boolean; target: boolean; // something under the light that can be pressed
+  hold: number; dragging: boolean; target: boolean; // something under the light that can be pressed
 };
 type Spark = { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number; hue: number };
 
@@ -27,7 +27,7 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let look: Look | null = null, raf = 0, last = performance.now(), dead = false;
   // Both hands, gliding towards the newest picture. Units: picture heights.
-  let shown: P[] | null = null, shown2: P[] | null = null, palm = 0, lift = { x: 0, y: 0 };
+  let shown: P[] | null = null, shown2: P[] | null = null, palm = 0;
   let light: P | null = null, fade = 0, spin = 0, ring = 0, hold = 0;
   let sparks: Spark[] = [], waves: { x: number; y: number; born: number }[] = [];
   const tipsBefore: { x: number; y: number }[] = [];
@@ -82,23 +82,13 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     g.restore();
   }
 
-  /** The hand on the map. While pointing, the fingertip is on the light, so it touches what it presses. Two fists float around the middle of the map. Returns the places of both. */
-  function drawHologram(g: CanvasRenderingContext2D, dt: number): [P, P] | null {
-    if (!shown || !light || !look) return null;
-    const c = centre(shown), across = Math.hypot(shown[5].x - shown[17].x, shown[5].y - shown[17].y) * 1.3;
-    const now = Math.max(Math.hypot(shown[0].x - shown[9].x, shown[0].y - shown[9].y), across);
-    palm = palm ? palm + (now - palm) * (1 - Math.exp(-dt * 3)) : now; // smoothed, so the hand does not grow and shrink
-    const scale = Math.min(84, Math.max(44, screen.clientHeight * 0.066)) / palm;
-    const c2 = shown2 && centre(shown2);
-    const tip = c2 ? { x: (c.x + c2.x) / 2, y: (c.y + c2.y) / 2 } : look.pose === "point" ? shown[8] : look.pose === "pinch" ? { x: (shown[4].x + shown[8].x) / 2, y: (shown[4].y + shown[8].y) / 2 } : c;
-    const k = 1 - Math.exp(-dt * 12);
-    lift.x += (tip.x - c.x - lift.x) * k; lift.y += (tip.y - c.y - lift.y) * k;
-    const place = (q: P) => ({ x: light!.x + (q.x - c.x - lift.x) * scale, y: light!.y + (q.y - c.y - lift.y) * scale });
-    const asleep = look.status === "paused", alpha = fade * (asleep ? 0.4 : look.faint ? 0.3 : 0.82); // faint: the guide is open, so its words stay readable
-    drawBones(g, shown.map(place), { tint: asleep ? "200, 200, 205" : SKY, alpha });
-    if (!shown2 || !c2) return null;
-    drawBones(g, shown2.map(place), { tint: LILAC, alpha });
-    return [place(c), place(c2)];
+  /** Two fists: their lights float around the middle of the map. Returns the places of both. */
+  function pair(dt: number): [P, P] | null {
+    if (!shown || !shown2 || !light) return null;
+    const a = centre(shown), b = centre(shown2), now = Math.max(Math.hypot(shown[0].x - shown[9].x, shown[0].y - shown[9].y), Math.hypot(shown[5].x - shown[17].x, shown[5].y - shown[17].y) * 1.3);
+    palm = palm ? palm + (now - palm) * (1 - Math.exp(-dt * 3)) : now;
+    const scale = Math.min(90, Math.max(48, screen.clientHeight * 0.07)) / palm, half = { x: ((b.x - a.x) / 2) * scale, y: ((b.y - a.y) / 2) * scale };
+    return [{ x: light.x - half.x, y: light.y - half.y }, { x: light.x + half.x, y: light.y + half.y }];
   }
   /** A living line of light between the two hands. */
   function beam(g: CanvasRenderingContext2D, a: P, b: P, now: number) {
@@ -112,6 +102,7 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
       g.lineWidth = w; g.strokeStyle = `rgba(${color}, ${alpha * fade})`; g.stroke();
     }
     glow(g, a.x, a.y, 46, SKY, 0.35 * fade); glow(g, b.x, b.y, 46, LILAC, 0.4 * fade);
+    for (const q of [a, b]) { glow(g, q.x, q.y, 9, "255, 255, 255", 0.95 * fade); g.beginPath(); g.arc(q.x, q.y, 22, 0, 2 * Math.PI); g.lineWidth = 1.4; g.strokeStyle = `rgba(255, 255, 255, ${0.7 * fade})`; g.stroke(); }
     if (Math.random() < 0.5) { const t = Math.random(); spark(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 24, 600); }
   }
 
@@ -145,16 +136,14 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
       g.lineWidth = 2.5 * (1 - a); g.strokeStyle = `rgba(255,255,255,${0.9 * (1 - a)})`; g.stroke();
     }
     if (!light || fade < 0.01 || !look) return;
-    g.globalCompositeOperation = "source-over";
-    const other = drawHologram(g, dt);
-    g.globalCompositeOperation = "lighter";
+    const both = pair(dt);
     const { x, y } = light, pose = look.pose, asleep = look.status === "paused", f = fade;
     spin += dt * (pose === "open" ? 1.6 : 0.8);
     const goal = asleep ? 12 : pose === "open" ? 30 : HOLDS.includes(pose) ? 24 : 18;
     ring += (goal - ring) * (1 - Math.exp(-dt * 12));
     hold += (look.hold - hold) * (1 - Math.exp(-dt * 20));
     if (asleep) { glow(g, x, y, 22, "200, 200, 205", 0.35 * f); glow(g, x, y, 4, "255, 255, 255", 0.6 * f); return; }
-    if (other) beam(g, ...other, now); // energy between two fists
+    if (both) beam(g, ...both, now); // energy between two fists
     glow(g, x, y, ring * 2.2, look.target ? LILAC : SKY, (look.target ? 0.5 : 0.32) * f); // halo
     g.beginPath(); g.arc(x, y, ring, 0, 2 * Math.PI);
     g.lineWidth = look.dragging ? 3 : 1.4; g.strokeStyle = `rgba(255,255,255,${(look.dragging ? 0.95 : 0.6) * f})`; g.stroke();
@@ -168,7 +157,7 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
       g.lineWidth = 7; g.strokeStyle = `rgba(${LILAC}, ${0.35 * f})`; g.stroke();
       g.lineWidth = 3; g.strokeStyle = `rgba(255,255,255,${0.95 * f})`; g.stroke();
     }
-    glow(g, x, y, 9, "255, 255, 255", (HOLDS.includes(pose) || pose === "open" ? 0.45 : 0.95) * f); // core
+    glow(g, x, y, 9, "255, 255, 255", 0.95 * f); // core
   }
 
   function frame(now: number) {
