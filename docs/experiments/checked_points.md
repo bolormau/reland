@@ -59,5 +59,30 @@ python ml/build_check_page.py check_points          # writes check_points.html
 python ml/score_check_points.py check_points labels_first.csv labels_second.csv labels_last_look.csv
 ```
 
-## Results
-Not checked yet.
+## Results (12/17): all six rules pass
+**Answers.** 283 of 300 sure (94%): 74 mine, 209 not mine, 17 not sure. The second person agrees on 26 of the 29 points where both are sure (90%).
+
+| Weighted to all 10,350 points | Current model | New model |
+|---|---|---|
+| Finds mine points | 51% (90% range 32 to 69) | 67% (48 to 86) |
+| False alarms on "not mine" points | 20.5% | 19.1% |
+| Of the points it calls mine, really mine | 28% (17 to 42) | 36% (24 to 50) |
+| Right answers | 75.6% | 79.0% |
+| Tavan Tolgoi: finds mine points | 34% | 76% |
+| Tavan Tolgoi: false alarms | 0% | 8% |
+
+- The gain in right answers is 3.4 points (90% range 1.8 to 4.9).
+- Where the two models disagree (136 sure points), the new model is right 99 times and the current one 37 times.
+
+**What this does not mean.**
+- **Both models call too much land mine.** By eye about 14% of the points are mine (90% range 10 to 18); the models say 25% and 26%. Most false alarms lie inside the
+  2019 borders, where natural ground between pits was drawn as mine. So the models can say where to look first, but their areas are not exact.
+- "Right answers" alone must not be a headline: calling every point "not mine" would be right 86% of the time, and would find no mine at all.
+- This checks one summer, 2025. It does not check the size of the change between years.
+
+**Does the result depend on our choices?** Looked at after scoring, so these do not decide anything. Rules 3 to 6 still pass with the second try alone, with only the points where both
+tries agree, without the five discussed points, with every "not sure" counted as mine or as not mine, and with the second person's answers for their 30 points.
+Drawing whole areas again gives a 90% range of +1.1 to +6.1 points. With the rejected first try, rule 3 fails narrowly (-0.2 to +2.9).
+
+**How carefully it was checked.** In the last look (74 points: 41 mine, 29 not mine, 4 not sure), half of the answers took about 3 seconds or less. Two of its points were
+discussed with the AI assistant before any scoring; from the pictures and answer times they are most likely 278 and 295 (to check). The checker made the final choice.
