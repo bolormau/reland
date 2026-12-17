@@ -10,8 +10,9 @@ def main(folder):
     assert len(data) == 300 and all(set(d) == {"n", "lon", "lat", "date", "res", "pics"} for d in data), "the page must not hold answers or area names"
     page = (Path(__file__).parent / "check_points.html").read_text()
     assert page.count("/*DATA*/[]") == 1
-    (folder / "check_points.html").write_text(page.replace("/*DATA*/[]", json.dumps(data, separators=(",", ":"))))
-    print(folder / "check_points.html", round((folder / "check_points.html").stat().st_size / 1e6, 1), "MB")
+    for name, part in (("check_points.html", data), ("check_30_second_person.html", [d for d in data if d["n"] <= 30])):
+        (folder / name).write_text(page.replace("/*DATA*/[]", json.dumps(part, separators=(",", ":"))))
+        print(folder / name, len(part), "points", round((folder / name).stat().st_size / 1e6, 2), "MB")
 
 
 if __name__ == "__main__":

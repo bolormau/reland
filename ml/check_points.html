@@ -163,7 +163,7 @@ function csv() {
   return ["n,answer,different_2026,who,at", ...pts().filter((p) => ans[p.n]).map((p) => [p.n, ans[p.n].answer, ans[p.n].diff ? 1 : 0, q(who), ans[p.n].at].join(","))].join("\n") + "\n";
 }
 $("#start").onsubmit = (e) => {
-  e.preventDefault(); who = $("#who").value.trim(); if (!who) return; size = +(e.submitter?.value || 300);
+  e.preventDefault(); who = $("#who").value.trim(); if (!who) return; size = +(e.submitter?.value || DATA.length);
   try { ans = JSON.parse(localStorage.getItem(key()) || "{}"); } catch { ans = {}; }
   $("#start").style.display = "none"; $("#work").style.display = "grid"; $("#jump").click();
 };
@@ -189,6 +189,9 @@ addEventListener("keydown", (e) => {
   if (v) answer(v); else if (e.key === "4") { $("#diff").checked = !$("#diff").checked; $("#diff").onchange(); }
   else if (e.key === "ArrowLeft") go(i - 1); else if (e.key === "ArrowRight") go(i + 1); else if (e.key === "+" || e.key === "=") $("#inn").click(); else if (e.key === "-") $("#out").click();
 });
+if (DATA.length === 30) { // the small file for the second person has one mode only
+  document.querySelector('[name="set"][value="300"]').remove(); const b = $('[name="set"]'); b.className = "main"; b.innerHTML = '<span data-l="mn">30 цэгийг эхлэх</span><span data-l="en">Start the 30 points</span>';
+}
 addEventListener("resize", () => who && sharp(pts()[i])); lang("mn");
 </script>
 </body>
