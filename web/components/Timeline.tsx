@@ -3,12 +3,12 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import { Icon, SplitIcon } from "./Globe";
 import { T } from "./T";
-import { MEASURED, measuredYear, type Area, type Photo } from "./types";
+import { LAST, MEASURED, measuredYear, type Area, type Photo } from "./types";
 
 export type Mode = "photo" | "ai" | "change";
 /** The stops of each view. null is the sharpest photo. The AI view has one stop per year the model was run for. */
 export const stopsFor = (mode: Mode, aiYears: number[] = MEASURED): (number | null)[] =>
-  mode === "photo" ? [2019, 2020, 2021, 2022, 2023, 2024, 2025, null] : mode === "ai" ? [...aiYears].sort((a, b) => a - b) : [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+  mode === "photo" ? [2019, 2020, 2021, 2022, 2023, 2024, 2025, null] : mode === "ai" ? [...aiYears].sort((a, b) => a - b) : [2019, 2020, 2021, 2022, 2023, 2024, 2025];
 
 type Props = {
   mode: Mode; stop: number | null; loading: boolean; playing: boolean; photo?: Photo; area: Area; aiYears: number[];
@@ -20,8 +20,8 @@ type Props = {
 export default function Timeline({ mode, stop, loading, playing, photo, area, aiYears, onMode, onStop, onPlay, split = false, onSplit }: Props) {
   const stops = stopsFor(mode, aiYears), n = stops.length, at = Math.max(0, stops.indexOf(stop));
   const centre = (i: number) => `${((i + 0.5) / n) * 100}%`;
-  const sharp = stop === null || stop === 2026;
-  const measured = measuredYear(stop ?? 2026, aiYears);
+  const sharp = stop === null;
+  const measured = measuredYear(stop ?? Number(LAST), aiYears);
   const measuredArea = area.model_area_km2?.[measured];
   const lang = useLang();
   return (

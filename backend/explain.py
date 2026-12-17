@@ -18,6 +18,7 @@ load_dotenv(ROOT / ".env")
 # If the first model is busy, the next one is used.
 MODELS = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash").split(",")
 
+FIRST, MID, LAST = 2019, 2023, 2025  # the years that ml/build_changes.py compares
 STATUS = {"growth": "талбай тэлсэн", "decline": "талбай багассан", "unclear": "тодорхой өөрчлөлт илрээгүй",
           "too_small": "талбай хэт жижиг тул өөрчлөлтийг хэмжих боломжгүй",
           "unreliable": "загвар энэ бүсэд найдвартай ажиллаагүй тул өөрчлөлтийг автоматаар хэмжээгүй, зургаас болон газар дээр нь шалгах шаардлагатай"}
@@ -78,7 +79,7 @@ def ready() -> bool:
 
 
 def trend_text(a: dict) -> str | None:
-    """The 8-year trend in words. The verdict (steady growth, steady decline, no clear trend) is made here in code."""
+    """The trend over all measured years in words. The verdict (steady growth, steady decline, no clear trend) is made here in code."""
     t = a.get("trend")
     if not t:
         return None
@@ -95,17 +96,18 @@ def facts(a: dict) -> dict:
     f = {"нэр": a["name"] or f"Бүс {a['id'][-2:]}"}
     status = a.get("change_status")
     if status in ("growth", "decline"):
-        f["2019-2026 оны талбайн өөрчлөлт"] = f"{abs(a['change_km2'])} км² {'тэлсэн' if status == 'growth' else 'багассан'}"
+        f[f"{FIRST}-{LAST} оны талбайн өөрчлөлт"] = f"{abs(a['change_km2'])} км² {'тэлсэн' if status == 'growth' else 'багассан'}"
     else:
         f["2019 онд зурагласан талбай"] = f"{a['area_km2']['2019']} км²"
         if status:
             f["өөрчлөлтийн дүгнэлт"] = STATUS[status]
     if t := trend_text(a):
-        f["2019-2026 оны жил бүрийн хэмжилтийн хандлага"] = t
+        f[f"{FIRST}-{LAST} оны жил бүрийн хэмжилтийн хандлага"] = t
     if p := a.get("point_change"):
         if (o := outside_text(p)):
             f["2019 оны хилийн гаднах 1 км доторх шинэ хөндөлт"] = o
-        f["2019 оны хил доторх газар"] = f"цэгийн {p['in_stay_pct']}% нь хөндөгдсөн хэвээр, {p['in_back_pct']}% нь сэргэсэн байж болзошгүй (газар дээр нь батлах шаардлагатай)"
+        f["2019 оны хил доторх газар"] = f"цэгийн {p['in_stay_pct']}% нь хөндөгдсөн хэвээр, " + (f"{p['in_back_pct']}% нь сэргэсэн байж болзошгүй (газар дээр нь батлах шаардлагатай)"
+                                       if p["in_back_pct"] else "сэргэсэн байж болзошгүй цэг илрээгүй")
     if note := EXPERT.get(a["id"]):
         f["шинжээчийн урьдчилсан тэмдэглэл"] = note["mn"]
     return f
@@ -122,16 +124,22 @@ def outside_text(p: dict) -> str | None:
     new_out, new_ref = round(n_out * p["out_new_pct"] / 100), round(n_ref * p["ref_new_pct"] / 100)
     pval = fisher_exact([[new_out, n_out - new_out], [new_ref, n_ref - new_ref]], alternative="greater")[1]
     if new_out == 0:
-        return f"хилийн гаднах {n_out} цэгийн аль нь ч 2019-2026 онд шинээр уурхай болоогүй"
+        return f"хилийн гаднах {n_out} цэгийн аль нь ч {FIRST}-{LAST} онд шинээр уурхай болоогүй"
     verdict = ("хуурамч дохионы түвшнээс илүү өндөр, хилийн гадна шинэ хөндөлт гарсныг харуулна" if pval < 0.05 else
                "зөвхөн эдгээр цэгээр харвал хуурамч дохионы түвшнээс ялгагдахгүй (нийт талбайн өөрчлөлтийн дүгнэлтийг өөрчлөхгүй)")
-    return (f"хилийн гаднах {n_out} цэгийн {new_out} нь ({p['out_new_pct']}%) 2019 онд уурхай биш байсан бол 2026 онд уурхай гэж гарсан; "
+    return (f"хилийн гаднах {n_out} цэгийн {new_out} нь ({p['out_new_pct']}%) {FIRST} онд уурхай биш байсан бол {LAST} онд уурхай гэж гарсан; "
             f"хөндөгдөөгүй лавлах газарт энэ нь {p['ref_new_pct']}%: {verdict}")
 
 
 def numbers(text: str) -> set[float]:
     text = re.sub(r"(?<=\d),(?=\d)", ".", text.replace("−", "-"))
     return {abs(float(n)) for n in re.findall(r"\d+(?:\.\d+)?", text)}
+
+
+def foreign(text: str) -> str | None:
+    """A word with letters that Mongolian and plain English do not use. Gemini once put a Vietnamese word in an answer."""
+    strange = lambda w: any(c.isalpha() and not re.match("[A-Za-zА-Яа-яЁёӨөҮү]", c) for c in w)  # "²" in км² is not a letter
+    return next((w for w in re.findall(r"\w+", text) if strange(w) and not w.startswith("Ömnögovi")), None)
 
 
 def check(reply: str, f: dict) -> set[float]:
@@ -176,6 +184,9 @@ def explain(area: dict) -> dict:
         text = " ".join(parts[k] for k in PARTS)
         if "шинжээч" in text.lower() and "шинжээчийн урьдчилсан тэмдэглэл" not in f:
             why, reason = "credits an expert, but this area has no expert note", "sources"
+            continue
+        if word := foreign(text):
+            why, reason = f"a foreign word: {word}", "empty"
             continue
         if bad := check(text, f):
             why, reason = f"numbers that are not in the data: {sorted(bad)}", "numbers"

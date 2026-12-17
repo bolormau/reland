@@ -128,7 +128,9 @@ for (size, i), (pid, p) in zip(sample, polys["polygons"].items()):
 borders, mines = Counter(p["border"] for p in polys["polygons"].values()), Counter(p["is_mine"] for p in polys["polygons"].values())
 L += ["", "Border: " + ", ".join(f"{k} {borders[k]}" for k in ("good", "fair", "poor")) + f", not rated {borders[None]}. "
       "Mine?: " + ", ".join(f"{k} {v}" for k, v in mines.most_common()) + ".", "",
-      "## 3. Model check on 5 areas", "", f"Status: {model['status']}. Red = model says mine, blue = not mine, white = Maus 2019 border.", "",
+      "## 3. Model check on 5 areas", "",
+      "**This section judged the Random Forest that was in the app on 12/08. The app now uses the average of two forests and measures to 2025, "
+      "so its numbers differ (see `docs/MODEL_CARD.md`).**", "", f"Status: {model['status']}. Red = model says mine, blue = not mine, white = Maus 2019 border.", "",
       "Share of points the model marks as mine, 2019 → 2026, from `web/public/data/points` and `data/mines.json`.", "",
       "| Area | Status | Growth, km² (90% range) | Inside border | Within 1 km outside | Reference 2–5 km |", "|---|---|---|---|---|---|"]
 

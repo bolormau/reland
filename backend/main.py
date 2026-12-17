@@ -3,7 +3,9 @@
 Based on the first API version by Шүрэнцэцэг (feat/backend-api).
 """
 import json
+import math
 from pathlib import Path
+from typing import Annotated
 
 import joblib
 import pandas as pd
@@ -26,15 +28,17 @@ def load_mines() -> list[dict]:
 
 
 def load_model():
-    if not (MODELS / "model.joblib").exists():
+    """Two Random Forests. Their average is the answer (ml/build_average.py)."""
+    files = [MODELS / "model.joblib", MODELS / "model_emb.joblib"]
+    if not all(f.exists() for f in files):
         return None, None
-    return joblib.load(MODELS / "model.joblib"), json.loads((MODELS / "model_info.json").read_text(encoding="utf-8"))
+    return [joblib.load(f) for f in files], json.loads((MODELS / "model_info.json").read_text(encoding="utf-8"))
 
 
 MINES = load_mines()
 MODEL, INFO = load_model()
 
-app = FastAPI(title="ReLand API", version="1.1.0")
+app = FastAPI(title="ReLand API", version="1.2.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
@@ -52,6 +56,8 @@ class Pixel(BaseModel):
     NDVI_tex: float | None = Field(None, ge=0, le=2)
     elev: float | None = Field(None, ge=-500, le=9000)
     slope: float | None = Field(None, ge=0, le=90)
+    # Google's satellite embedding of the same place and year: 64 signed bytes, as Google stores them.
+    emb: list[Annotated[int, Field(ge=-127, le=127)]] | None = Field(None, min_length=64, max_length=64)
 
 
 class Question(BaseModel):
@@ -93,10 +99,12 @@ def predict(pixel: Pixel):
     v["NDVI"] = ratio(pixel.B8 - pixel.B4, pixel.B8 + pixel.B4)
     v["NDWI"] = ratio(pixel.B3 - pixel.B8, pixel.B3 + pixel.B8)
     v["BSI"] = ratio((pixel.B11 + pixel.B4) - (pixel.B8 + pixel.B2), (pixel.B11 + pixel.B4) + (pixel.B8 + pixel.B2))
-    missing = [f for f in INFO["features"] if v.get(f) is None]
+    missing = [f for f in INFO["features"] if v.get(f) is None] + (["emb"] if pixel.emb is None else [])
     if missing:
         raise HTTPException(422, f"Missing values: {', '.join(missing)}")
-    p = float(MODEL.predict_proba(pd.DataFrame([[v[f] for f in INFO["features"]]], columns=INFO["features"]))[0, 1])
+    v |= {name: math.copysign((q / 127.5) ** 2, q) for name, q in zip(INFO["emb_features"], pixel.emb)}
+    columns = [INFO["features"], INFO["features"] + INFO["emb_features"]]
+    p = sum(float(m.predict_proba(pd.DataFrame([[v[f] for f in c]], columns=c))[0, 1]) for m, c in zip(MODEL, columns)) / 2
     return {"probability": round(p, 4), "is_mine": p >= INFO["cutoff"], "cutoff": INFO["cutoff"], "model": INFO["model"]}
 
 

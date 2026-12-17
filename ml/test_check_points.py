@@ -39,9 +39,9 @@ def test_split_never_takes_more_than_there_is():
 
 def test_a_better_model_passes_and_a_worse_one_fails():
     k = key()
-    r, _, info, rules = score.judge(k, *people(k, np.where(k.average >= .5, "mine", "not")))
+    r, _, info, rules, _s = score.judge(k, *people(k, np.where(k.average >= .5, "mine", "not")))
     assert all(rules.values()) and r.loc["right", "average"] == 1 and info["range"][0] > 0
-    _, _, info, rules = score.judge(k, *people(k, np.where(k.current >= .5, "mine", "not")))
+    _, _, info, rules, _s = score.judge(k, *people(k, np.where(k.current >= .5, "mine", "not")))
     assert not rules["3 right more often, range above zero"] and info["range"][1] < 0
 
 

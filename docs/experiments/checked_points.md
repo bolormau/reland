@@ -74,8 +74,18 @@ python ml/score_check_points.py check_points labels_first.csv labels_second.csv 
 - The gain in right answers is 3.4 points (90% range 1.8 to 4.9).
 - Where the two models disagree (136 sure points), the new model is right 99 times and the current one 37 times.
 
+**By size** (this split was made after scoring, so it explains the result and is not part of the test).
+
+| New model | Finds mine points | Of the points it calls mine, really mine |
+|---|---|---|
+| 3 largest mines | 92% (86 to 97) | 80% (71 to 89) |
+| Other 20 areas | 51% (23 to 85) | 22% (8 to 38) |
+
+**Decision (12/18):** the new model goes into the app.
+
 **What this does not mean.**
-- **Both models call too much land mine.** By eye about 14% of the points are mine (90% range 10 to 18); the models say 25% and 26%. Most false alarms lie inside the
+- **Both models call too many points mine.** By eye about 14% of the points are mine (90% range 10 to 18); the models say 25% and 26%. These are shares of sample points, not of land:
+  every area has up to 450 points, so small areas count as much as large ones. At Tavan Tolgoi the mine area by eye (92.5 km²) and by the app (85.5 km²) are close. Most false alarms lie inside the
   2019 borders, where natural ground between pits was drawn as mine. So the models can say where to look first, but their areas are not exact.
 - "Right answers" alone must not be a headline: calling every point "not mine" would be right 86% of the time, and would find no mine at all.
 - This checks one summer, 2025. It does not check the size of the change between years.

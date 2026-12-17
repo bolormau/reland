@@ -4,7 +4,7 @@ import Logo from "@/components/Logo";
 import SiteImage from "@/components/SiteImage";
 import Compare from "@/components/Compare";
 import { Both, T } from "@/components/T";
-import { getAreas, newLand, readData, type ModelData } from "@/components/data";
+import { getAreas, newLand, readData, type Checked } from "@/components/data";
 import { byRank, km2, title } from "@/components/types";
 import { CONFIRMED, POLYGONS } from "@/lib/expert";
 import { t, type Key } from "@/lib/i18n";
@@ -19,8 +19,7 @@ export default function Landing() {
   const areas = getAreas();
   const growing = byRank(areas.filter((a) => a.change_status === "growth"));
   const top = [...growing].sort((a, b) => b.change_km2! - a.change_km2!)[0];
-  const unreliable = areas.filter((a) => a.change_status === "unreliable").length;
-  const model = readData<ModelData>("model.json");
+  const checked = readData<Checked>("checked_points.json");
   const box = top && readData<Record<string, [number, number, number, number]>>("year_boxes.json")?.[top.id];
   const rings = top ? (readData<Geo>("mines.geojson")?.features ?? []).filter((f) => f.properties.id === top.id)
     .flatMap((f) => (f.geometry.type === "Polygon" ? (f.geometry.coordinates as number[][][]) : (f.geometry.coordinates as number[][][][]).flat())) : [];
@@ -71,12 +70,12 @@ export default function Landing() {
             {top && top.change_range_km2 && <p><Both f={(l) => t(l, "resultGrowthTop", title(top, l), km2(top.change_km2!), km2(top.change_range_km2![0]), km2(top.change_range_km2![1]))} /></p>}
             <p className="caveat"><T k="resultGrowthCaveat" /></p>
           </article>
-          {model && (
+          {checked && (
             <article className="panel result">
-              <p className="result-big"><CountUp value={model.info.scores.site_f1} digits={2} /></p>
+              <p className="result-big"><CountUp value={checked.largest3.found_pct} digits={0} /><small>%</small></p>
               <h3><T k="resultModel" /></h3>
-              <p><T k="resultModelText" a={[model.info.test_sites]} /></p>
-              <p className="caveat"><T k="resultModelCaveat" a={[model.info.scores.worst_site_f1.toFixed(2), unreliable]} /></p>
+              <p><T k="resultModelText" a={[checked.year, checked.points, checked.largest3.right_when_mine_pct]} /></p>
+              <p className="caveat"><T k="resultModelCaveat" a={[checked.others.found_pct, checked.others.right_when_mine_pct]} /></p>
             </article>
           )}
           <article className="panel result">

@@ -12,7 +12,7 @@ import re
 import os
 
 import laws
-from explain import EXPERT, MODELS, ROOT, STATUS, CheckFailed, NotReady, outside_text, trend_text, network_errors, numbers, ready, save
+from explain import EXPERT, FIRST, LAST, MID, MODELS, ROOT, STATUS, CheckFailed, NotReady, foreign, outside_text, trend_text, network_errors, numbers, ready, save
 
 KB = json.loads((ROOT / "genai/knowledge.json").read_text(encoding="utf-8"))
 PREPARED = json.loads((ROOT / "data/questions.json").read_text(encoding="utf-8"))
@@ -55,7 +55,7 @@ def area_line(a: dict) -> str:
     s = f"{label(a)}. Шалгах дарааллын {a['priority_rank']}-р байр. 2019 онд зурагласан талбай {a['area_km2']['2019']} км². "
     if a["change_status"] in ("growth", "decline"):
         lo, hi = a["change_range_km2"]
-        s += f"2019–2026 онд {abs(a['change_km2'])} км² {'тэлсэн' if a['change_status'] == 'growth' else 'багассан'} (урьдчилсан, 90%-ийн хязгаар {lo}–{hi} км²). "
+        s += f"{FIRST}–{LAST} онд {abs(a['change_km2'])} км² {'тэлсэн' if a['change_status'] == 'growth' else 'багассан'} (урьдчилсан, 90%-ийн хязгаар {lo}–{hi} км²). "
     else:
         s += f"Дүгнэлт: {STATUS[a['change_status']]}. "
     if t := trend_text(a):
@@ -63,7 +63,9 @@ def area_line(a: dict) -> str:
     if a["change_status"] == "unreliable":
         s += f"Загвар 2019 оны уурхайн {round(100 * a['found_2019'])}%-ийг л таньсан. "
     if p := a.get("point_change"):
-        s += (f"2019 оны хил доторх цэгийн {p['in_stay_pct']}% нь 2019, 2023, 2026 онд бүгдэд нь уурхай (хөндөгдсөн хэвээр). Цэгийн {p['in_back_pct']}% нь 2019 онд уурхай байсан, 2023 ба 2026 онд уурхай биш гэж гарсан (сэргэсэн байж болзошгүй, нотолгоо биш). "
+        s += (f"2019 оны хил доторх цэгийн {p['in_stay_pct']}% нь {FIRST}, {MID}, {LAST} онд бүгдэд нь уурхай (хөндөгдсөн хэвээр). "
+              + (f"Цэгийн {p['in_back_pct']}% нь {FIRST} онд уурхай байсан, {MID} ба {LAST} онд уурхай биш гэж гарсан (сэргэсэн байж болзошгүй, нотолгоо биш). "
+                 if p["in_back_pct"] else "Сэргэсэн байж болзошгүй цэг илрээгүй. ") +
               f"Хилээс гадна 1 км доторх шинэ хөндөлт: {outside_text(p) or str(p['out_new_pct']) + '%'}. ")
     if note := EXPERT.get(a["id"]):
         s += f"Шинжээчийн урьдчилсан тэмдэглэл: {note['mn']}"
@@ -91,6 +93,8 @@ def problem(reply: dict, src: dict, question: str) -> str | None:
     used = reply["sources"]
     if not reply["answer"].strip():
         return "empty answer"
+    if word := foreign(reply["answer"]):
+        return f"a foreign word, write in Mongolian: {word}"
     if unknown := [u for u in used if u not in src]:
         return f"unknown sources: {unknown}"
     if reply["answered"] and not used:

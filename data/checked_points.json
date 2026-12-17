@@ -1,0 +1,48 @@
+{
+ "year": 2025,
+ "points": 300,
+ "sure": 283,
+ "agree_pct": 90,
+ "agree_of": 29,
+ "found_pct": 67,
+ "found_range": [
+  48,
+  86
+ ],
+ "right_when_mine_pct": 36,
+ "right_when_mine_range": [
+  24,
+  50
+ ],
+ "largest3": {
+  "found_pct": 92,
+  "found_range": [
+   86,
+   97
+  ],
+  "right_when_mine_pct": 80,
+  "right_when_mine_range": [
+   71,
+   89
+  ]
+ },
+ "others": {
+  "found_pct": 51,
+  "found_range": [
+   23,
+   85
+  ],
+  "right_when_mine_pct": 22,
+  "right_when_mine_range": [
+   8,
+   38
+  ]
+ },
+ "false_alarm_pct": 19,
+ "tavan_found_pct": 76,
+ "before": {
+  "found_pct": 51,
+  "false_alarm_pct": 20,
+  "tavan_found_pct": 34
+ }
+}

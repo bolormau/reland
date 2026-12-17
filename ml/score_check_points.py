@@ -1,5 +1,6 @@
 """Scores both models on the points checked by eye. The six rules are in docs/experiments/checked_points.md and were fixed before the checking.
 Usage: python ml/score_check_points.py <check_points folder> <labels.csv> <second person's labels.csv> [last_look.csv]"""
+import json
 import sys
 from pathlib import Path
 
@@ -72,20 +73,42 @@ def judge(key, first, second):
         "5 no more false alarms": r.loc["false alarms", "average"] <= r.loc["false alarms", "current"],
         "6 finds half of Tavan Tolgoi": tt.loc["found", "average"] >= FOUND_TT,
     }
-    return r, tt, {"sure": float(ok.mean()), "agree": same, "both sure": len(sure2), "gain": float(r.loc["right", "average"] - r.loc["right", "current"]), "range": (lo, hi)}, rules
+    return r, tt, {"sure": float(ok.mean()), "agree": same, "both sure": len(sure2), "gain": float(r.loc["right", "average"] - r.loc["right", "current"]), "range": (lo, hi)}, rules, s
+
+
+def for_app(r, tt, info, d, sure):
+    """The numbers the app shows. Only totals: no point and no answer leaves the check_points folder."""
+    rng = np.random.default_rng(1)
+    def share(s, m):
+        said, true = s[m] >= 0.5, s.answer == "mine"
+        return [s.weight[said & true].sum() / s.weight[true].sum(), s.weight[said & true].sum() / s.weight[said].sum()]
+    pc = lambda v: round(100 * float(v))
+    def both(s):
+        strata = list(s.groupby("stratum").indices.values())
+        boot = np.array([share(s.iloc[np.concatenate([rng.choice(k, len(k)) for k in strata])], "average") for _ in range(SAMPLES)])
+        now, (lo, hi) = share(s, "average"), np.percentile(boot, [5, 95], axis=0)
+        return {"found_pct": pc(now[0]), "found_range": [pc(lo[0]), pc(hi[0])], "right_when_mine_pct": pc(now[1]), "right_when_mine_range": [pc(lo[1]), pc(hi[1])]}
+    largest = sure.aid.isin(["omn-01", "omn-02", "omn-03"])  # split made after scoring, so it describes and does not decide
+    return {"year": 2025, "points": len(d), "sure": len(sure), "agree_pct": pc(info["agree"]), "agree_of": info["both sure"],
+            **both(sure), "largest3": both(sure[largest]), "others": both(sure[~largest]),
+            "false_alarm_pct": pc(r.loc["false alarms", "average"]), "tavan_found_pct": pc(tt.loc["found", "average"]),
+            "before": {"found_pct": pc(r.loc["found", "current"]), "false_alarm_pct": pc(r.loc["false alarms", "current"]), "tavan_found_pct": pc(tt.loc["found", "current"])}}
 
 
 def main(folder, first, second, last=None):
     answers = load(first)
     if last:
         answers = settle((load(Path(folder) / "labels_first_raw.csv"), answers), load(last))
-    r, tt, info, rules = judge(pd.read_csv(Path(folder) / "key.csv"), answers, load(second))
+    r, tt, info, rules, s = judge(pd.read_csv(Path(folder) / "key.csv"), answers, load(second))
     print("All areas (weighted)\n", r.round(3).to_string(), "\n\nTavan Tolgoi\n", tt.round(3).to_string())
     print(f"\nSure answers {info['sure']:.0%}; the two people agree on {info['agree']:.0%} of {info['both sure']} points")
     print(f"New model minus current, right answers: {info['gain']:+.3f} (90% range {info['range'][0]:+.3f} to {info['range'][1]:+.3f})\n")
     for k, v in rules.items():
         print("yes" if v else "NO ", k)
     print("\nRESULT:", "PASS, the new model may go live" if all(rules.values()) else "FAIL, the current model stays")
+    root = Path(__file__).resolve().parents[1]
+    for out in ("data/checked_points.json", "web/public/data/checked_points.json"):
+        (root / out).write_text(json.dumps(for_app(r, tt, info, answers, s), indent=1) + "\n")
 
 
 if __name__ == "__main__":

@@ -67,6 +67,8 @@ Border: good 7, fair 5, poor 3, not rated 5. Mine?: yes 8, doubtful 4, unclear 4
 
 ## 3. Model check on 5 areas
 
+**This section judged the Random Forest that was in the app on 12/08. The app now uses the average of two forests and measures to 2025, so its numbers differ (see `docs/MODEL_CARD.md`).**
+
 Status: preliminary: checked with model points and 10 m satellite images, not confirmed on site. Red = model says mine, blue = not mine, white = Maus 2019 border.
 
 Share of points the model marks as mine, 2019 → 2026, from `web/public/data/points` and `data/mines.json`.

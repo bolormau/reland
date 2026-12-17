@@ -49,7 +49,8 @@ All 7 years (2019–2025) were available. The 24 check points match the training
 | Reference points that change answer, 2019 to 2025 | 12.2% | 7.3% | **7.4%** |
 | Rules passed | – | 4 of 5 (area 12 falls from 0.89 to 0.39) | **5 of 5** |
 
-**Decision: "average" passes and becomes the candidate.** It is not live yet: points checked by eye on recent images come first.
+**Decision: "average" passes and becomes the candidate.** It then passed the test on 300 points checked by eye (`checked_points.md`, 12/17), and the app uses it.
+The app's ranges differ slightly from the table below, because the resampling is random.
 
 Growth 2019–2025 measured the same way as `build_changes.py`, km² (90% range). Provisional, for comparison only:
 
