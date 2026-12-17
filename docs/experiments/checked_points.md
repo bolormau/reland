@@ -32,7 +32,7 @@ are our first check of 2025, and they decide if the new model (the average of th
 - But 28 of the 81 "mine" answers were "not mine" in the first try. So the same person looks once more at **every** point where the two tries differ
   (74 points), without seeing the earlier answers. That last answer counts. The choice depends only on the two tries, not on the models.
 
-**Second person. Another team member checks the first 30 points alone. The order is random, so they are a fair sample.
+**Second person.** Another team member checks the first 30 points alone. The order is random, so they are a fair sample.
 
 **Rule.** "Not sure" points are left out. All numbers are weighted. The new model goes live only if all six are true:
 1. At least 80% of the points got a sure answer, and no area group lost more than half of its points.
