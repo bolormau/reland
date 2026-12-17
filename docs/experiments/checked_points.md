@@ -29,6 +29,7 @@ are our first check of 2025, and they decide if the new model (the average of th
 
 **Added on 12/17, after the second try and before any scoring.**
 - The second try looks much better: 81 mine, 185 not mine, 34 not sure (first try: 37, 226, 37). Where both tries were sure, they agree on 88% of 242 points.
+- For the last look below, the wait before the buttons open is 1 second instead of 3, as the checker asked. The second person's 30 points were done with 3 seconds.
 - But 28 of the 81 "mine" answers were "not mine" in the first try. So the same person looks once more at **every** point where the two tries differ
   (74 points), without seeing the earlier answers. That last answer counts. The choice depends only on the two tries, not on the models.
 

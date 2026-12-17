@@ -127,8 +127,8 @@ function examples() {
   const f = [...document.querySelectorAll("#ex figure")]; [...EX.filter((e) => e[0] === "mine"), ...EX.filter((e) => e[0] === "not")].forEach((e, k) => tiles(f[k], { lat: e[1], lon: e[2] }, 16));
 }
 
-/** The answer buttons open after 3 seconds on a new point, so nobody answers before the sharp image is there. */
-const WAIT = 3; let timer, shown = null, openAt = 0;
+/** The answer buttons open after 1 second on a new point, so a key pressed twice does not answer two points. */
+const WAIT = 1; let timer, shown = null, openAt = 0;
 const ready = () => !!ans[pts()[i].n] || Date.now() >= openAt;
 function hold(p) {
   if (shown !== p.n) { shown = p.n; openAt = Date.now() + WAIT * 1000; }
