@@ -1,5 +1,5 @@
 """Scores both models on the points checked by eye. The six rules are in docs/experiments/checked_points.md and were fixed before the checking.
-Usage: python ml/score_check_points.py <check_points folder> <labels.csv> <second person's labels.csv>"""
+Usage: python ml/score_check_points.py <check_points folder> <labels.csv> <second person's labels.csv> [last_look.csv]"""
 import sys
 from pathlib import Path
 
@@ -15,6 +15,15 @@ def load(path):
     if not {"n", "answer"} <= set(d) or not d.answer.isin(["mine", "not", "unsure"]).all() or d.n.duplicated().any():
         raise SystemExit(f"{path}: needs one row per point, with n and answer (mine, not, unsure)")
     return d[["n", "answer"]]
+
+
+def settle(passes, last):
+    """The last look replaces the answers where the first person's two passes differed, and nothing else."""
+    raw, second = passes
+    differ = set(raw.merge(second, on="n", suffixes=("", "_2")).query("answer != answer_2").n)
+    if set(last.n) != differ:
+        raise SystemExit(f"The last look must hold exactly the {len(differ)} points where the two passes differ.")
+    return pd.concat([second[~second.n.isin(differ)], last]).sort_values("n", ignore_index=True)
 
 
 def rates(d):
@@ -66,8 +75,11 @@ def judge(key, first, second):
     return r, tt, {"sure": float(ok.mean()), "agree": same, "both sure": len(sure2), "gain": float(r.loc["right", "average"] - r.loc["right", "current"]), "range": (lo, hi)}, rules
 
 
-def main(folder, first, second):
-    r, tt, info, rules = judge(pd.read_csv(Path(folder) / "key.csv"), load(first), load(second))
+def main(folder, first, second, last=None):
+    answers = load(first)
+    if last:
+        answers = settle((load(Path(folder) / "labels_first_raw.csv"), answers), load(last))
+    r, tt, info, rules = judge(pd.read_csv(Path(folder) / "key.csv"), answers, load(second))
     print("All areas (weighted)\n", r.round(3).to_string(), "\n\nTavan Tolgoi\n", tt.round(3).to_string())
     print(f"\nSure answers {info['sure']:.0%}; the two people agree on {info['agree']:.0%} of {info['both sure']} points")
     print(f"New model minus current, right answers: {info['gain']:+.3f} (90% range {info['range'][0]:+.3f} to {info['range'][1]:+.3f})\n")

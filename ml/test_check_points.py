@@ -68,3 +68,12 @@ def test_unfinished_work_gives_no_result():
         score.judge(k, f.iloc[:299], s)
     with pytest.raises(SystemExit, match="first 30"):
         score.judge(k, f, s.iloc[:20])
+
+
+def test_last_look_changes_only_the_differing_points():
+    raw = pd.DataFrame({"n": [1, 2, 3], "answer": ["mine", "not", "not"]})
+    second = pd.DataFrame({"n": [1, 2, 3], "answer": ["mine", "mine", "not"]})
+    got = score.settle((raw, second), pd.DataFrame({"n": [2], "answer": ["unsure"]}))
+    assert got.answer.tolist() == ["mine", "unsure", "not"]
+    with pytest.raises(SystemExit, match="exactly the 1 points"):
+        score.settle((raw, second), pd.DataFrame({"n": [3], "answer": ["mine"]}))

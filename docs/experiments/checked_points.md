@@ -27,7 +27,12 @@ are our first check of 2025, and they decide if the new model (the average of th
   The first try is kept, and we report how often the two tries agree.
 - A faint grid of small drill spots on natural ground is **not mine**, because natural ground covers most of the square.
 
-**Second person.** Another team member checks the first 30 points alone. The order is random, so they are a fair sample.
+**Added on 12/17, after the second try and before any scoring.**
+- The second try looks much better: 81 mine, 185 not mine, 34 not sure (first try: 37, 226, 37). Where both tries were sure, they agree on 88% of 242 points.
+- But 28 of the 81 "mine" answers were "not mine" in the first try. So the same person looks once more at **every** point where the two tries differ
+  (74 points), without seeing the earlier answers. That last answer counts. The choice depends only on the two tries, not on the models.
+
+**Second person. Another team member checks the first 30 points alone. The order is random, so they are a fair sample.
 
 **Rule.** "Not sure" points are left out. All numbers are weighted. The new model goes live only if all six are true:
 1. At least 80% of the points got a sure answer, and no area group lost more than half of its points.
@@ -50,7 +55,7 @@ Steps:
 python ml/pick_check_points.py emb_pred.csv area_points_yearly.csv check_points
 python ml/check_point_images.py check_points
 python ml/build_check_page.py check_points          # writes check_points.html
-python ml/score_check_points.py check_points labels_first.csv labels_second.csv
+python ml/score_check_points.py check_points labels_first.csv labels_second.csv labels_last_look.csv
 ```
 
 ## Results

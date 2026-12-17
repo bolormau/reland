@@ -189,8 +189,8 @@ addEventListener("keydown", (e) => {
   if (v) answer(v); else if (e.key === "4") { $("#diff").checked = !$("#diff").checked; $("#diff").onchange(); }
   else if (e.key === "ArrowLeft") go(i - 1); else if (e.key === "ArrowRight") go(i + 1); else if (e.key === "+" || e.key === "=") $("#inn").click(); else if (e.key === "-") $("#out").click();
 });
-if (DATA.length === 30) { // the small file for the second person has one mode only
-  document.querySelector('[name="set"][value="300"]').remove(); const b = $('[name="set"]'); b.className = "main"; b.innerHTML = '<span data-l="mn">30 цэгийг эхлэх</span><span data-l="en">Start the 30 points</span>';
+if (DATA.length < 300) { // a small file (second person, or the last look) has one mode only
+  document.querySelector('[name="set"][value="300"]').remove(); const b = $('[name="set"]'); b.value = DATA.length; b.className = "main"; b.innerHTML = '<span data-l="mn">' + DATA.length + ' цэгийг эхлэх</span><span data-l="en">Start the ' + DATA.length + ' points</span>';
 }
 addEventListener("resize", () => who && sharp(pts()[i])); lang("mn");
 </script>
