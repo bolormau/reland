@@ -33,8 +33,8 @@ On `/map`, the round hand button (top right) lets the presenter drive the map wi
 
 | Gesture | What it does |
 |---|---|
-| Open hand | Moves the map. It glides on a little |
-| Fist | Grabs the map. Closer to the camera zooms in, farther away zooms out, left and right turns. About 10 cm is twice as close. It follows the hand directly and stops when the hand stops |
+| Open hand | Moves the map. Closer to the camera zooms in, farther away zooms out; about 10 cm is twice as close. One at a time, so a sideways swing does not zoom. The map glides on a little |
+| Fist, left or right | Turns the map. It follows the hand directly and stops when the hand stops |
 | Both fists | Pull apart to zoom in, push together to zoom out, turn like a wheel |
 | Point and hold still (0.85 s) | Selects a mine or presses a button. The light follows the palm, not the fingertip, so it is steady. Links are never pressed |
 | Two fingers, left or right | Moves the 2019/2025 line from anywhere. Opens the comparison first if it is closed |

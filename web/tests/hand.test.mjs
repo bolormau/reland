@@ -59,6 +59,7 @@ test("a shaking hand does not move the map", () => {
   const r = p.play(6000, () => hand("open", 0.5, 0.5, { noise: 0.004, random }));
   assert.equal(r.last.pose, "open");
   assert.equal(r.of("pan").length, 0);
+  assert.equal(r.of("grab").length, 0, "and it does not zoom");
 });
 test("closing the hand stops the drag, and opening it elsewhere does not make the map jump", () => {
   const p = player();
@@ -79,51 +80,61 @@ test("an arm that drops out of the picture does not throw the map", () => {
 const at = (metres) => (TUNING.lens * 0.092) / metres;
 /** A hand `x`, `y` metres from the middle of the picture. A hand that comes closer also slides outwards in the picture. */
 const inRoom = (pose, x, y, metres, more) => hand(pose, 0.5 + (x * TUNING.lens) / metres / ASPECT, 0.5 + (y * TUNING.lens) / metres, { size: at(metres), ...more });
-test("a fist or a pinch holds the map: closer zooms in, farther zooms out, left and right turns, never both", () => {
-  for (const pose of ["fist", "pinch"])
-    for (const [dx, dz, key, sign] of [[0, -0.12, "zoom", 1], [0, 0.12, "zoom", -1], [0.12, 0, "turn", 1], [-0.12, 0, "turn", -1]]) {
+test("an open hand zooms in when it comes closer and out when it goes away, and the map does not slide", () => {
+  for (const [x, y] of [[0, 0], [0.18, 0.08]]) // at the side it also slides outwards in the picture
+    for (const dz of [-0.14, 0.14]) {
       const p = player();
-      p.play(600, inRoom(pose, 0, 0, 0.65));
-      const grabs = p.play(800, (k) => inRoom(pose, dx * Math.min(1, k * 1.5), 0, 0.65 + dz * Math.min(1, k * 1.5))).of("grab");
-      const other = key === "zoom" ? "turn" : "zoom", least = key === "zoom" ? 0.55 : 25;
-      assert.ok(sum(grabs, key) * sign > least, `${pose} ${key} ${sum(grabs, key)}`);
-      assert.ok(grabs.every((g) => g[other] === 0));
+      p.play(600, inRoom("open", x, y, 0.7));
+      const r = p.play(900, (k) => inRoom("open", x, y, 0.7 + dz * Math.min(1, k * 1.4)));
+      assert.ok(-sum(r.of("grab"), "zoom") * Math.sign(dz) > 0.45, `${sum(r.of("grab"), "zoom")}`);
+      assert.ok(Math.abs(sum(r.of("pan"), "dx")) + Math.abs(sum(r.of("pan"), "dy")) < 0.03);
     }
 });
-test("a fist at the side that comes closer zooms and does not turn, although it slides outwards in the picture", () => {
+test("an arm that swings sideways moves the map and does not zoom, although the hand comes a little closer", () => {
   const p = player();
-  p.play(600, inRoom("fist", 0.18, 0.08, 0.75));
-  const grabs = p.play(900, (k) => inRoom("fist", 0.18, 0.08, 0.75 - 0.2 * k)).of("grab");
-  assert.ok(sum(grabs, "zoom") > 0.9, `${sum(grabs, "zoom")}`);
-  assert.equal(sum(grabs, "turn"), 0);
+  p.play(600, inRoom("open", -0.15, 0, 0.7));
+  const r = p.play(900, (k) => inRoom("open", -0.15 + 0.3 * k, 0, 0.7 - 0.07 * Math.sin(k * Math.PI)));
+  assert.ok(sum(r.of("pan"), "dx") > 0.8, `${sum(r.of("pan"), "dx")}`);
+  assert.ok(Math.abs(sum(r.of("grab"), "zoom")) < 0.02);
 });
-test("a fist that only moves up and down, or leans, does not zoom", () => {
+test("a push that is not quite straight still zooms, because a laptop camera looks up a little", () => {
   const p = player();
-  p.play(600, inRoom("fist", 0, 0, 0.65));
-  assert.ok(Math.abs(sum(p.play(800, (k) => inRoom("fist", 0, -0.15 * k, 0.65)).of("grab"), "zoom")) < 0.05);
-  assert.ok(Math.abs(sum(p.play(800, (k) => inRoom("fist", 0, -0.15, 0.65, { tilt: 0.5 * k })).of("grab"), "zoom")) < 0.25);
+  p.play(600, inRoom("open", 0, 0, 0.7));
+  assert.ok(sum(p.play(900, (k) => inRoom("open", 0, -0.06 * k, 0.7 - 0.16 * k)).of("grab"), "zoom") > 0.6);
 });
 test("the same push zooms about the same near and far", () => {
-  const pushed = (m) => { const p = player(); p.play(700, inRoom("fist", 0, 0, m)); return sum(p.play(900, (k) => inRoom("fist", 0, 0, m - 0.15 * Math.min(1, k * 1.5))).of("grab"), "zoom"); };
+  const pushed = (m) => { const p = player(); p.play(700, inRoom("open", 0, 0, m)); return sum(p.play(900, (k) => inRoom("open", 0, 0, m - 0.15 * Math.min(1, k * 1.5))).of("grab"), "zoom"); };
   const near = pushed(0.6), far = pushed(1.3);
   assert.ok(Math.abs(near - far) / near < 0.3, `${near} ${far}`);
 });
-test("the map stays with the hand: it stops when the hand stops, and goes back when the hand goes back", () => {
+test("the zoom stays with the open hand: it stops when the hand stops, and goes back when the hand goes back", () => {
   const p = player();
-  p.play(600, inRoom("fist", 0, 0, 0.7));
-  const there = p.play(600, (k) => inRoom("fist", 0, 0, 0.7 - 0.15 * k));
-  const rest = p.play(1500, inRoom("fist", 0, 0, 0.55));
+  p.play(600, inRoom("open", 0, 0, 0.7));
+  const there = p.play(600, (k) => inRoom("open", 0, 0, 0.7 - 0.15 * k));
+  const rest = p.play(1500, inRoom("open", 0, 0, 0.55));
   assert.ok(Math.abs(sum(rest.actions.slice(15), "zoom")) < 0.03, "still");
-  const back = p.play(1200, (k) => inRoom("fist", 0, 0, 0.55 + 0.15 * Math.min(1, k * 2)));
-  const total = sum([...there.actions, ...rest.actions, ...back.actions], "zoom");
-  assert.ok(Math.abs(total) < 0.3, `${total}`);
+  const back = p.play(1200, (k) => inRoom("open", 0, 0, 0.55 + 0.15 * Math.min(1, k * 2)));
+  const total = sum([...there.of("grab"), ...rest.of("grab"), ...back.of("grab")], "zoom");
+  assert.ok(Math.abs(total) < 0.35, `${total}`);
 });
-test("one grip can zoom first and turn after that", () => {
+test("one open hand can zoom first and move the map after that", () => {
   const p = player();
-  p.play(600, inRoom("fist", 0, 0, 0.7));
-  p.play(600, (k) => inRoom("fist", 0, 0, 0.7 - 0.12 * k));
-  p.play(500, inRoom("fist", 0, 0, 0.58));
-  assert.ok(sum(p.play(700, (k) => inRoom("fist", 0.15 * k, 0, 0.58)).of("grab"), "turn") > 20);
+  p.play(600, inRoom("open", 0, 0, 0.7));
+  p.play(600, (k) => inRoom("open", 0, 0, 0.7 - 0.12 * k));
+  p.play(400, inRoom("open", 0, 0, 0.58));
+  assert.ok(sum(p.play(700, (k) => inRoom("open", 0.15 * k, 0, 0.58)).of("pan"), "dx") > 0.3);
+});
+test("a fist or a pinch turns the map left and right, and never zooms or moves it", () => {
+  for (const pose of ["fist", "pinch"])
+    for (const [dx, dy, dz] of [[0.12, 0, 0], [-0.12, 0, 0], [0, 0.12, 0], [0, 0, -0.15]]) {
+      const p = player();
+      p.play(600, inRoom(pose, 0.05, 0, 0.7));
+      const r = p.play(800, (k) => inRoom(pose, 0.05 + dx * k, dy * k, 0.7 + dz * k));
+      const turn = sum(r.of("grab"), "turn");
+      assert.ok(dx ? turn * Math.sign(dx) > 22 : Math.abs(turn) < 4, `${pose} ${dx} ${dy} ${dz}: ${turn}`);
+      assert.ok(r.of("grab").every((g) => g.zoom === 0));
+      assert.equal(r.of("pan").length, 0);
+    }
 });
 test("a shaking grip that stays in place does nothing", () => {
   for (const pose of ["fist", "pinch"]) {

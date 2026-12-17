@@ -33,7 +33,7 @@ function PoseIcon({ pose }: { pose: Drawing }) {
   if (pose === "open") return svg(<g transform="translate(6 6) scale(1.33)" strokeWidth="1.35"><path d={HAND} /></g>);
   if (pose === "like") return svg(<g transform="translate(7 5) scale(1.28)" strokeWidth="1.4"><path d={LIKE} /></g>);
   const fist = <path d="M4 12V8.500a2.500 2.500 0 015 0 2.500 2.500 0 015 0 2.500 2.500 0 015 0 2.500 2.500 0 015 0V17a8 8 0 01-8 8h-3a9 9 0 01-9-9v-1.500A2.500 2.500 0 016.500 12H13a2.500 2.500 0 010 5H9.500M9 8.500V12M14 8.500v3.700M19 8.500V14" />;
-  if (pose === "fist") return svg(<><g transform="translate(8 8)">{fist}</g><path d="M6 8V3h5M38 8V3h-5M6 36v5h5M38 36v5h-5" /></>);
+  if (pose === "fist") return svg(<><g transform="translate(8 8)">{fist}</g><path d="M8 39c8 3.500 20 3.500 28 0M11 35.500L7.500 39l4.500 2M33 35.500l3.500 3.500-4.500 2" /></>);
   if (pose === "both") return svg(<><g transform="translate(1 13) scale(.66)" strokeWidth="2.6">{fist}</g><g transform="translate(43 13) scale(-.66 .66)" strokeWidth="2.6">{fist}</g><path d="M17 8H5M8 5L5 8l3 3M27 8h12M36 5l3 3-3 3" /></>);
   if (pose === "pinch") return svg(<><path d="M19 20V8.500a2.500 2.500 0 015 0V20M24 19V10a2.500 2.500 0 015 0v11M29 20v-6a2.500 2.500 0 015 0v13a12 12 0 01-12 12c-5 0-8-2-10-6l-3.500-8C6 19 6 15 9.500 12.500" /><path d="M19 22c-3-1-5-3.500-6-7" /><circle cx="11.500" cy="11" r="4" /></>);
   const up = { point: 1, two: 2, three: 3 }[pose];

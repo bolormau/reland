@@ -17,6 +17,7 @@ export type Action =
   | { type: "drag"; at: Spot } // moves what the pinch took hold of
   | { type: "drop" }
   | { type: "year"; by: 1 | -1 };
+type Room = { x: number; y: number; z: number };
 export type Status = "searching" | "ready" | "paused";
 export type State = {
   status: Status;
@@ -47,11 +48,10 @@ export const TUNING = {
   // Below, distances are in palms (wrist to middle knuckle, about 9 cm), so the same arm movement does the same thing
   // whether the presenter stands 0.5 or 2 m from the camera.
   box: { w: 5, h: 3.2 }, // the hand moves in this box; it covers the whole screen and follows the hand at its edges
-  panDead: 0.15, panGain: 1.3, panRest: 350,
-  // A fist holds the map: closer to the camera = closer on the map, left and right turns. It follows the hand at once, and stops when the hand stops.
-  // Zoom in e-folds per palm (0.7 = twice as close), turn in degrees per palm.
-  grabDead: 0.18, depthDead: 0.3, grabZoom: 0.75, grabTurn: 32,
+  // An open hand: sideways and up or down moves the map, closer and farther zooms. Zoom in e-folds per palm (0.75 = twice as close).
+  panDead: 0.15, depthDead: 0.35, panGain: 1.3, depthGain: 0.75, panRest: 350,
   lens: 1.35, farthest: 1.4, // a laptop camera sees about 40 degrees up and down; beyond 1.4 m the distance is too shaky to use in full
+  grabDead: 0.18, grabTurn: 32, // a fist turns the map, in degrees per palm
   // Both fists: like a wheel in the air. Pulled apart to twice the distance = a bit more than twice as close. The map turns as far as the hands.
   duoDead: 0.2, duoZoom: 1.3, duoLook: 5, duoLost: 350, // look for the second hand in every 5th picture; ms it may be missing
   splitDead: 0.12, splitReach: 3, // palms for the whole width of the screen
@@ -63,6 +63,7 @@ export const TUNING = {
 const K = TUNING;
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const PALM = 0.092; // metres, wrist to middle knuckle
 /** Distance to the camera in metres. It compares the palm in the picture with the same palm in metres, so a tilted hand does not look farther away. */
 function distance(h: Hand, aspect: number) {
   const at = [0, 1, 5, 9, 13, 17];
@@ -139,6 +140,7 @@ export function createControl() {
     smooth: [smoother(), smoother()],
     pose: "none" as Pose, next: "none" as Pose, nextAt: t,
     palm: null as Spot | null, palmT: 0,
+    depth: smoother(0.8, 0.5), room: { x: 0, y: 0, z: 0 },
     unit: 0, // palm length in the picture, smoothed: x / unit * aspect and y / unit are palms
     box: null as { x: number; y: number } | null, // the middle of the box, in the picture
   });
@@ -149,10 +151,12 @@ export function createControl() {
   let paused = false, likeAt: number | null = null, liked = false;
   let cursor: Spot | null = null, pointedAt = -Infinity;
   let dwell: { key: string; at: Spot; t: number } | null = null, pressed: string | null = null, pressedT = -Infinity, away = 0;
-  let pan = { from: null as Spot | null, moving: false, movedAt: 0 };
+  // The open hand. `lean` remembers which way it went in the last moment, to tell moving from zooming.
+  const idle = () => ({ last: null as Room | null, lean: { x: 0, y: 0, z: 0 }, does: null as "pan" | "zoom" | null, movedAt: 0 });
+  let pan = idle();
   let pinch: { from: Spot; cursor: Spot; grabbed: boolean } | null = null; // a pinch on a slider or a list
-  // The map in one hand. `lean` remembers which way the hand went in the last moment, to tell zooming from turning.
-  let grab: { last: { x: number; z: number }; lean: { x: number; z: number }; depth: ReturnType<typeof smoother>; axis: "zoom" | "turn" | null } | null = null;
+  // The map in a fist.
+  let grab: { last: number; lean: number; turning: boolean } | null = null;
   let duo: { at: Spot; seen: number; since: number; smooth: ReturnType<typeof smoother>[]; gap: number; angle: number; from: { gap: number; angle: number }; started: boolean } | null = null;
   let looks = 0; // pictures since the grip began
   let year: { from: Spot; far: Spot; by: 1 | -1 | 0 } | null = null; // far: the furthest point in this direction
@@ -172,7 +176,7 @@ export function createControl() {
   /** Forget the running gesture. Returns the drop, when something was held. */
   function letGo(): Action[] {
     const held = pinch?.grabbed;
-    pan = { from: null, moving: false, movedAt: 0 }; pinch = null; grab = null; duo = null; looks = 0; year = null; line = null; dwell = null;
+    pan = idle(); pinch = null; grab = null; duo = null; looks = 0; year = null; line = null; dwell = null;
     return held ? [{ type: "drop" }] : [];
   }
 
@@ -243,6 +247,10 @@ export function createControl() {
     const palm = { x: px(raw.x, at, me.unit / aspect), y: py(raw.y, at, me.unit) }; // smoothing and speed need the real time between pictures
     const was = me.palm, dt = Math.max(0.001, (at - me.palmT) / 1000);
     me.palm = palm; me.palmT = at;
+    // Where the hand is in the room, in palms. A hand that comes closer also slides outwards in the picture; in the room it does not.
+    const metres = distance(hand, aspect), reach = Math.min(metres, K.farthest) / PALM;
+    const near = me.depth(Math.log(metres), at, 1 / reach), perPicture = Math.exp(near) / K.lens / PALM;
+    const room = { x: (palm.x - 0.5) * aspect * perPicture, y: (palm.y - 0.5) * perPicture, z: near };
     const speed = was ? far(was, palm) / dt : 0;
     const leaving = raw.x < K.edge || raw.x > 1 - K.edge || raw.y < K.edge || raw.y > 1 - K.edge;
     spot = toScreen(palm);
@@ -256,7 +264,7 @@ export function createControl() {
       me.pose = me.next;
       if (me.pose !== "point" && me.pose !== "pinch") cursor = null;
     } else if (changing) {
-      pan.from = null; dwell = null; wide = !!duo;
+      pan.last = null; dwell = null; wide = !!duo;
       return say(paused ? "paused" : "ready", hand);
     }
     if (me.pose !== "point") away++;
@@ -300,35 +308,32 @@ export function createControl() {
         duo.gap = gap; duo.angle = angle;
         return say("ready", hand);
       }
-      // Where the fist is in the room, in palms. A hand that comes closer also slides outwards in the picture; in the room it does not.
-      const metres = distance(hand, aspect);
-      grab ??= { last: { x: NaN, z: 0 }, lean: { x: 0, z: 0 }, depth: smoother(0.8, 0.5), axis: null };
-      const near = grab.depth(Math.log(metres), at, 0.092 / Math.min(metres, K.farthest));
-      const here = { x: ((palm.x - 0.5) * aspect * Math.exp(near)) / K.lens / 0.092, z: near };
-      if (Number.isNaN(grab.last.x)) { grab.last = here; actions.push({ type: "grab", zoom: 0, turn: 0 }); return say("ready", hand); }
-      const d = { x: here.x - grab.last.x, z: ((here.z - grab.last.z) * Math.min(metres, K.farthest)) / 0.092 }, fade = Math.exp(-dt / 0.35);
-      grab.last = here;
-      grab.lean = { x: grab.lean.x * fade + d.x, z: grab.lean.z * fade + d.z };
-      // One thing at a time: closer and farther zooms, left and right turns. A clear move the other way switches, without letting go.
-      const lx = Math.abs(grab.lean.x) / K.grabDead, lz = Math.abs(grab.lean.z) / K.depthDead;
-      if (Math.max(lx, lz) > 1 && (!grab.axis || (grab.axis === "zoom" ? lx > 2 * lz : lz > 2 * lx))) grab.axis = lz > lx ? "zoom" : "turn";
-      actions.push({ type: "grab", zoom: grab.axis === "zoom" ? -d.z * K.grabZoom : 0, turn: grab.axis === "turn" ? d.x * K.grabTurn : 0 });
+      if (!grab) { grab = { last: room.x, lean: 0, turning: false }; actions.push({ type: "grab", zoom: 0, turn: 0 }); return say("ready", hand); }
+      const dx = room.x - grab.last;
+      grab.last = room.x;
+      grab.lean = grab.lean * Math.exp(-dt / 0.35) + dx;
+      if (Math.abs(grab.lean) > K.grabDead) grab.turning = true;
+      actions.push({ type: "grab", zoom: 0, turn: grab.turning ? dx * K.grabTurn : 0 });
       return say("ready", hand);
     }
 
     if (me.pose === "open") {
       if (t - pressedT < K.afterPress) return say("ready", hand);
-      pan.from ??= palm;
-      const d = palms(pan.from, palm), moved = Math.hypot(d.x, d.y);
-      if (!pan.moving) {
-        if (moved < K.panDead) return say("ready", hand);
-        pan.moving = true; pan.movedAt = t; pan.from = palm; // start from here, without a jump
-        return say("ready", hand);
-      }
+      if (!pan.last) { pan.last = room; return say("ready", hand); }
+      const d = { x: room.x - pan.last.x, y: room.y - pan.last.y, z: (room.z - pan.last.z) * reach }, fade = Math.exp(-dt / 0.35);
+      pan.last = room;
+      pan.lean = { x: pan.lean.x * fade + d.x, y: pan.lean.y * fade + d.y, z: pan.lean.z * fade + d.z };
+      // One thing at a time, whichever is clearly larger: an arm that swings sideways also comes a little closer, and that must not zoom.
+      const across = Math.hypot(pan.lean.x, pan.lean.y), deep = Math.abs(pan.lean.z);
+      if (Math.max(across, deep / 2) > 0.1) pan.movedAt = t;
+      else if (t - pan.movedAt > K.panRest) pan.does = null; // resting again: back behind the dead zone
+      const was = pan.does;
+      if (deep > K.depthDead && deep > across * (was === "pan" ? 1.6 : 1)) pan.does = "zoom";
+      else if (across > K.panDead && across > deep * (was === "zoom" ? 1.6 : 1)) pan.does = "pan";
+      if (pan.does !== was) return say("ready", hand); // start from here, without a jump
       // Across the whole box is one screen width.
-      if (moved > 0.01) { actions.push({ type: "pan", dx: (d.x / K.box.w) * K.panGain * aspect, dy: (d.y / K.box.h) * K.panGain }); pan.from = palm; }
-      if (speed > 0.4) pan.movedAt = t;
-      else if (t - pan.movedAt > K.panRest) pan.moving = false; // resting again: back behind the dead zone
+      if (pan.does === "pan" && Math.hypot(d.x, d.y) > 0.003) actions.push({ type: "pan", dx: (d.x / K.box.w) * K.panGain * aspect, dy: (d.y / K.box.h) * K.panGain });
+      if (pan.does === "zoom") actions.push({ type: "grab", zoom: -d.z * K.depthGain, turn: 0 });
       return say("ready", hand);
     }
 
