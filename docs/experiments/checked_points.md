@@ -20,6 +20,13 @@ are our first check of 2025, and they decide if the new model (the average of th
 - The larger part of the square decides. If the parts are about equal, or the 2025 picture does not show it, the answer is **not sure**.
 - Points 107, 114 and 115 were discussed with the AI assistant, which had not looked up the models' answers for them. The checker made the final choice.
 
+**Added on 12/17, after a first try and before any scoring.** The first try is not used for the decision.
+- 219 of its 300 answers took less than 3 seconds, and clear pits, dumps and tailings were marked "not mine". We saw this from the pictures and the answer times.
+  Nobody had compared the answers with the models.
+- All 300 points are checked again from the start. The page now shows 11 examples from other places and opens the answer buttons after 3 seconds.
+  The first try is kept, and we report how often the two tries agree.
+- A faint grid of small drill spots on natural ground is **not mine**, because natural ground covers most of the square.
+
 **Second person.** Another team member checks the first 30 points alone. The order is random, so they are a fair sample.
 
 **Rule.** "Not sure" points are left out. All numbers are weighted. The new model goes live only if all six are true:
