@@ -15,6 +15,11 @@ are our first check of 2025, and they decide if the new model (the average of th
 - **Not mine:** natural desert, rock, dry river bed, village, public road, narrow vehicle tracks, also when they lie between two pits.
 - **Not sure:** the square is half and half, or the images do not show it clearly.
 
+**Added on 12/17, after about 114 points were answered and before any scoring.** The question from the checker showed a gap:
+- Ground that machines have scraped bare or levelled for the mine (clear edges, scrape lines) is **mine**. Ground with only a few tracks is **not mine**.
+- The larger part of the square decides. If the parts are about equal, or the 2025 picture does not show it, the answer is **not sure**.
+- Points 107, 114 and 115 were discussed with the AI assistant, which had not looked up the models' answers for them. The checker made the final choice.
+
 **Second person.** Another team member checks the first 30 points alone. The order is random, so they are a fair sample.
 
 **Rule.** "Not sure" points are left out. All numbers are weighted. The new model goes live only if all six are true:
