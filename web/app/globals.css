@@ -442,6 +442,7 @@ p.ai-note { display: block; margin: 0; }
 /* The years ride beside the grip as plain type: 2019 on the left of the line, 2025 on the right. */
 .compare-tag { position: absolute; top: 50%; transform: translateY(-50%); padding: 4px 10px; border-radius: 999px; color: #fff; background: #2a2826; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.2; font-variant-numeric: tabular-nums; pointer-events: none; transition: opacity 0.2s; }
 .compare-tag.left { right: calc(100% - var(--at) + 13px); } .compare-tag.right { left: calc(var(--at) + 13px); }
+[data-theme="light"] .compare-tag { color: #1c1b19; background: rgba(255, 255, 255, 0.72); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2), inset 0 0 0 0.5px rgba(0, 0, 0, 0.06); }
 .img-badge { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border: 0; border-radius: 999px; background: #ff3b30; color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 .pair figure { position: relative; }
 .new-mark { animation: mark-in 0.5s ease-out both; }
