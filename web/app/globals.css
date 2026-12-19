@@ -435,7 +435,7 @@ p.ai-note { display: block; margin: 0; }
 .compare-layer svg { display: block; width: 100%; background: #77716a; }
 .compare-after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--at)); }
 .compare-line { position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: linear-gradient(rgba(255, 255, 255, 0.2), #fff 12%, #fff 88%, rgba(255, 255, 255, 0.2)); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 0 10px rgba(0, 0, 0, 0.35); pointer-events: none; }
-.compare-line i { position: absolute; top: 50%; left: 50%; box-sizing: border-box; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.22), 0 1px 6px rgba(0, 0, 0, 0.45); transform: rotate(45deg); transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.compare-line i { position: absolute; top: 50%; left: 50%; box-sizing: border-box; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25), 1.5px 1.5px 4px rgba(0, 0, 0, 0.55), 1px 1px 14px 3px rgba(0, 0, 0, 0.42); transform: rotate(45deg); transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .compare:hover .compare-line i, .compare:active .compare-line i { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
 .compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .compare:has(input:focus-visible) .compare-line i { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45), 0 1px 6px rgba(0, 0, 0, 0.45); }
@@ -517,7 +517,7 @@ p.ai-note { display: block; margin: 0; }
 .map-split .compare-tag { font-size: 12.5px; animation: tag-in 0.5s 0.9s ease-out both; }
 .map-split .compare-tag.left { right: 16px; } .map-split .compare-tag.right { left: 16px; }
 .map-split-handle { position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; pointer-events: auto; cursor: ew-resize; touch-action: none; }
-.map-split-handle i { box-sizing: border-box; width: 12px; height: 12px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.22), 0 1px 6px rgba(0, 0, 0, 0.45); transform: rotate(45deg); animation: grip-in 0.6s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.map-split-handle i { box-sizing: border-box; width: 12px; height: 12px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25), 1.5px 1.5px 4px rgba(0, 0, 0, 0.55), 1px 1px 14px 3px rgba(0, 0, 0, 0.42); transform: rotate(45deg); animation: grip-in 0.6s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .map-split-handle:hover i, .map-split-handle:active i { width: 14px; height: 14px; }
 .map-split-handle:focus-visible { outline: none; }
 .map-split-handle:focus-visible i { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45), 0 1px 6px rgba(0, 0, 0, 0.45); }
