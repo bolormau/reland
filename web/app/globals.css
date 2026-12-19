@@ -9,6 +9,7 @@
   --panel: rgba(255, 255, 255, 0.05); --panel-line: rgba(255, 255, 255, 0.12); --raised: rgba(255, 255, 255, 0.16); --elev: none;
   /* Legend keys stand for marks drawn on the map. */
   --mark: #ffffff; --mark-dim: #a5a5aa; --mark-edge: rgba(255, 255, 255, 0.8); --rail: rgba(255, 255, 255, 0.28); --ring: rgba(255, 255, 255, 0.16); --dot-fill: #3a3936;
+  --warn: #fbbf24; /* only for "size to check" */
 }
 /* Light theme: a warm off-white page (closer to the desert images, less glare than cool grey), white cards lifted by a
    soft warm shadow, and near-black text instead of pure black. Muted text keeps WCAG AA contrast (about 6:1). */
@@ -20,6 +21,7 @@
   --hover: rgba(70, 52, 25, 0.05); --active: rgba(70, 52, 25, 0.09); --accent: #23201b; --raised: #fffaf0;
   --panel: #fffaf0; --panel-line: rgba(70, 52, 25, 0.1); --elev: 0 1px 2px rgba(70, 52, 25, 0.06), 0 6px 20px rgba(70, 52, 25, 0.06);
   --mark: #23201b; --mark-dim: #8f8a80; --mark-edge: rgba(35, 32, 27, 0.7); --rail: rgba(70, 52, 25, 0.2); --ring: rgba(70, 52, 25, 0.12); --dot-fill: #fffaf0;
+  --warn: #92400e;
 }
 /* Every text is rendered in both languages; this shows the one that matches <html lang>. */
 html[lang="mn"] .l-en, html[lang="en"] .l-mn, [data-theme="light"] .t-dark, [data-theme="dark"] .t-light { display: none !important; }
@@ -654,3 +656,9 @@ p.ai-note { display: block; margin: 0; }
 @media (min-width: 2200px) { .hand-toggle, .hand-panel, .hand-guide { zoom: 1.35; } }
 @media (min-width: 3200px) { .hand-toggle, .hand-panel, .hand-guide { zoom: 1.8; } }
 /* ===== Hand control: end ===== */
+
+/* A growth whose km² the checked points do not support */
+.size-flag { margin-left: 2px; color: var(--warn); font-weight: 600; font-size: 0.75em; }
+td .size-flag { display: block; font-size: 11px; font-weight: 500; }
+.warn-tag { border-color: currentColor; color: var(--warn); }
+.size-note { font-size: 13px; line-height: 1.45; color: var(--muted); }

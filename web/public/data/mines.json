@@ -329,7 +329,15 @@
     2025
    ]
   },
-  "cloudy_years": []
+  "cloudy_years": [],
+  "size_check": {
+   "by_eye_km2": 2.9,
+   "by_eye_range_km2": [
+    0.4,
+    5.9
+   ],
+   "points": 14
+  }
  },
  {
   "id": "omn-05",

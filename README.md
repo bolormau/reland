@@ -55,7 +55,7 @@ ReLand gives inspectors an independent starting point. It uses free satellite im
 <sub>Each dot is our estimate, and each line is its 90% range.</sub>
 
 > [!IMPORTANT]
-> All changes are provisional: nothing has been confirmed on site yet. The areas are estimates and can be too large, because the AI also counts ground between pits (most clearly in Area 04). The model cannot measure 5 areas reliably. The app says so and asks a person to look instead.
+> All changes are provisional: nothing has been confirmed on site yet. The areas are estimates and can be too large, because the AI also counts ground between pits (most clearly in Area 04, which the app marks "size to check"). The model cannot measure 5 areas reliably. The app says so and asks a person to look instead.
 
 ## Explore the map
 
@@ -66,7 +66,7 @@ Drag and zoom to separate the groups, then click a pin to see the result for tha
   {"type": "Feature", "properties": {"Area": "Tavan Tolgoi", "Result": "Expanded", "Growth 2019–2025": "+22.63 km² (90% range 14.62–31.26)"}, "geometry": {"type": "Point", "coordinates": [105.4733, 43.6288]}},
   {"type": "Feature", "properties": {"Area": "Oyu Tolgoi", "Result": "Expanded", "Growth 2019–2025": "+10.47 km² (90% range 5.94–15.38)"}, "geometry": {"type": "Point", "coordinates": [106.8886, 43.0168]}},
   {"type": "Feature", "properties": {"Area": "Nariin Sukhait", "Result": "Expanded", "Growth 2019–2025": "+9.45 km² (90% range 5.79–13.13)"}, "geometry": {"type": "Point", "coordinates": [101.2609, 43.0044]}},
-  {"type": "Feature", "properties": {"Area": "Area 04", "Result": "Expanded", "Growth 2019–2025": "+8.08 km² (90% range 6.84–9.33)"}, "geometry": {"type": "Point", "coordinates": [105.2151, 43.5928]}},
+  {"type": "Feature", "properties": {"Area": "Area 04", "Result": "Expanded, size to check", "Growth 2019–2025": "+8.08 km² (90% range 6.84–9.33), may be much too large"}, "geometry": {"type": "Point", "coordinates": [105.2151, 43.5928]}},
   {"type": "Feature", "properties": {"Area": "Area 05", "Result": "No clear change"}, "geometry": {"type": "Point", "coordinates": [104.162, 44.3733]}},
   {"type": "Feature", "properties": {"Area": "Area 06", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [106.8975, 43.1403]}},
   {"type": "Feature", "properties": {"Area": "Area 07", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [106.1553, 44.0433]}},

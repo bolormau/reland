@@ -9,7 +9,7 @@ import { Icon } from "./Globe";
 import LandChange from "./LandChange";
 import { Both, T } from "./T";
 import Trend from "./Trend";
-import { groupOf, km2, LAST, mainValue, rank, title, trendText, YEAR, type Area } from "./types";
+import { groupOf, km2, LAST, mainValue, rank, sizeNote, title, trendText, YEAR, type Area } from "./types";
 
 type Props = {
   area: Area; onClose: () => void; comparing: boolean; onCompare: () => void; playing: boolean; onPlay: () => void;
@@ -37,7 +37,8 @@ export default function AreaCard({ area, onClose, comparing, onCompare, playing,
         {measured ? (
           <>
             <p className="hero">{area.change_km2! > 0 ? "+" : "−"}<CountUp value={Math.abs(area.change_km2!)} digits={2} /><small> <T k="km2" /></small></p>
-            <p className="muted"><Both f={(l) => t(l, "inYears", YEAR, LAST, t(l, area.change_km2! > 0 ? "grew" : "shrank"))} /> <span className="tag" title={t(lang, "unconfirmedTip")}><T k="unconfirmed" /></span></p>
+            <p className="muted"><Both f={(l) => t(l, "inYears", YEAR, LAST, t(l, area.change_km2! > 0 ? "grew" : "shrank"))} /> <span className="tag" title={t(lang, "unconfirmedTip")}><T k="unconfirmed" /></span>{area.size_check && <span className="tag warn-tag"><T k="sizeTag" /></span>}</p>
+            {area.size_check && <p className="size-note"><Both f={(l) => sizeNote(area, l)!} /></p>}
           </>
         ) : (
           <>
@@ -45,7 +46,7 @@ export default function AreaCard({ area, onClose, comparing, onCompare, playing,
             <p className="muted"><T k="areaIn" a={[YEAR]} /> <span className="tag"><T k={group.name} /></span></p>
           </>
         )}
-        <p className="reason"><b><T k="rankNo" a={[rank(area)]} /></b> <T k={group.why} />{area.change_status === "unreliable" && <T k="foundOnly" a={[Math.round(100 * area.found_2019!)]} />}</p>
+        <p className="reason"><b><T k="rankNo" a={[rank(area)]} /></b> <T k={area.size_check ? "sizeWhy" : group.why} />{area.change_status === "unreliable" && <T k="foundOnly" a={[Math.round(100 * area.found_2019!)]} />}</p>
         <ExpertNote id={area.id} />
         {area.trend && <p className="trend-line"><Both f={(l) => trendText(area, l)!} /></p>}
 

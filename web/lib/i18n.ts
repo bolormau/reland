@@ -139,6 +139,19 @@ const D = {
   areaName: { mn: (n: string) => `Бүс ${n}`, en: (n: string) => `Area ${n}` },
   pending: { mn: "Тооцоолж байна", en: "Being calculated" },
   chGrowth: { mn: (v: string) => `${v} км² тэлсэн`, en: (v: string) => `grew by ${v} km²` },
+  sizeTag: { mn: "Хэмжээг шалгах", en: "Size to check" },
+  sizeNote: {
+    mn: (n: number, eye: string, lo: string, hi: string, ai: string) =>
+      `Тэлсэн нь зурагт тод харагдана, харин км²-ийн тоо найдвартай биш. Энэ бүсийн ${n} цэгийг хиймэл дагуулын зургаас нүдээр шалгахад 2025 онд уурхай ${eye} км² орчим (90%: ${lo}–${hi}) гарсан бол AI ${ai} км² гэж тооцсон. Цэг цөөн тул тоог газар дээр нь хэмжиж батална. 2019 оны хилээс 1 км-ээс цааш тэлсэн хэсгийг AI тооцдоггүй.`,
+    en: (n: number, eye: string, lo: string, hi: string, ai: string) =>
+      `The growth is clear in the images, but the km² is not reliable. By eye, ${n} checked points in this area give a 2025 mine of about ${eye} km² (90%: ${lo}–${hi}); the AI estimates ${ai} km². The points are few, so the size must be measured on site. Growth more than 1 km beyond the 2019 border is not counted.`,
+  },
+  sizeWhy: { mn: "Тэлсэн нь зурагт харагдаж байгаа тул эхэлж шалгана. Хэмжээг нь газар дээр нь нягтална.", en: "The growth is visible in the images, so check it early. Its size must be measured on site." },
+  rSize: { mn: "Хэмжээний эргэлзээ", en: "Doubt about the size" },
+  chkSize: {
+    mn: (ai: string, eye: string) => `Уурхайн 2025 оны бодит талбайг газар дээр нь хэмжих (AI: ${ai} км², нүдээр: ${eye} км² орчим)`,
+    en: (ai: string, eye: string) => `Measure the real 2025 mine area on site (AI: ${ai} km², by eye: about ${eye} km²)`,
+  },
   chDecline: { mn: (v: string) => `${v} км² багассан`, en: (v: string) => `shrank by ${v} km²` },
   chUnclear: { mn: "Тодорхой өөрчлөлтгүй", en: "No clear change" },
   chTooSmall: { mn: "Хэмжихэд хэт жижиг", en: "Too small to measure" },
@@ -207,6 +220,10 @@ const D = {
   exWhy: { mn: "Яагаад нягтлах", en: "Why check it" },
   exCheck: { mn: "Газар дээр юуг шалгах", en: "What to check on site" },
   exFacts: { mn: "AI-д өгсөн хэмжилт", en: "Measurements given to the AI" },
+  exSize: {
+    mn: (ai: string, eye: string, n: number) => `Хэмжээний эргэлзээ: 2025 онд AI ${ai} км², ${n} цэгийг нүдээр шалгахад ${eye} км² орчим`,
+    en: (ai: string, eye: string, n: number) => `Doubt about the size: in 2025 the AI says ${ai} km², ${n} points checked by eye say about ${eye} km²`,
+  },
   exRange: { mn: (a: string, b: string) => `90%-ийн хязгаар ${a}–${b} км²`, en: (a: string, b: string) => `90% range ${a}–${b} km²` },
   exNew: {
     mn: (p: number, r: number) => `Хилээс гадна шинэ хөндөлт ${p}% (жишиг газарт ${r}%)`,

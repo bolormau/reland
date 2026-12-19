@@ -101,6 +101,8 @@ def facts(a: dict) -> dict:
         f["2019 онд зурагласан талбай"] = f"{a['area_km2']['2019']} км²"
         if status:
             f["өөрчлөлтийн дүгнэлт"] = STATUS[status]
+    if s := size_text(a):
+        f["АНХААР, хэмжээний эргэлзээ"] = s
     if t := trend_text(a):
         f[f"{FIRST}-{LAST} оны жил бүрийн хэмжилтийн хандлага"] = t
     if p := a.get("point_change"):
@@ -111,6 +113,16 @@ def facts(a: dict) -> dict:
     if note := EXPERT.get(a["id"]):
         f["шинжээчийн урьдчилсан тэмдэглэл"] = note["mn"]
     return f
+
+
+def size_text(a: dict) -> str | None:
+    """The growth is visible, but the checked points do not support its km². Said in code, so the AI cannot drop or soften it."""
+    s = a.get("size_check")
+    if not s or not a.get("model_area_km2"):
+        return None
+    lo, hi = s["by_eye_range_km2"]
+    return (f"тэлсэн нь зурагт харагдаж байгаа ч тэлэлтийн км² хэт их гарсан байж болзошгүй: AI {LAST} онд уурхайг {a['model_area_km2'][str(LAST)]} км² гэж тооцсон, "
+            f"харин энэ бүсийн {s['points']} цэгийг нүдээр шалгахад {s['by_eye_km2']} км² орчим (90%: {lo}–{hi}) гарсан. Тэлэлтийн хэмжээг газар дээр нь хэмжиж батална")
 
 
 def outside_text(p: dict) -> str | None:
