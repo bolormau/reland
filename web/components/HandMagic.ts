@@ -9,10 +9,10 @@ export type Look = {
   palm: { x: number; y: number } | null; // page pixels, where the light is
   hold: number; dragging: boolean; target: boolean; // something under the light that can be pressed
 };
-type Spark = { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number; hue: number };
+type Spark = { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number };
 
 const TIPS = [4, 8, 12, 16, 20];
-const SKY = "125, 211, 252", LILAC = "196, 181, 253";
+const WHITE = "255, 255, 255";
 
 type P = { x: number; y: number };
 const HOLDS: Pose[] = ["fist"];
@@ -42,7 +42,7 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
   function spark(x: number, y: number, speed: number, life: number, sizeOf = 1.6) {
     if (calm || sparks.length > 320) return;
     const a = Math.random() * 2 * Math.PI, v = speed * (0.3 + Math.random());
-    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, born: performance.now(), life: life * (0.6 + Math.random() * 0.6), size: sizeOf * (0.6 + Math.random()), hue: Math.random() });
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, born: performance.now(), life: life * (0.6 + Math.random() * 0.6), size: sizeOf * (0.6 + Math.random()) });
   }
 
   function follow(was: P[] | null, h: Hand | null | undefined, dt: number): P[] | null {
@@ -62,7 +62,7 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     shown = follow(shown, look.chosen, dt);
     if (!shown) return;
     const p = px(shown), asleep = look.status === "paused";
-    drawBones(g, p, { tint: asleep ? "200, 200, 205" : SKY, alpha: asleep ? 0.6 : 1 });
+    drawBones(g, p, { tint: asleep ? "200, 200, 205" : WHITE, alpha: asleep ? 0.6 : 1 });
     // Fingertips that move leave a few sparks behind.
     TIPS.forEach((i, j) => {
       const b = tipsBefore[j];
@@ -76,7 +76,7 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     const g = preview.getContext("2d")!;
     g.save(); g.globalCompositeOperation = "lighter";
     previewSparks = previewSparks.filter((s) => now - s.born < 500).slice(-60);
-    for (const s of previewSparks) glow(g, s.x, s.y - (now - s.born) / 60, 3, SKY, 0.6 * (1 - (now - s.born) / 500));
+    for (const s of previewSparks) glow(g, s.x, s.y - (now - s.born) / 60, 3, WHITE, 0.6 * (1 - (now - s.born) / 500));
     g.restore();
   }
 
@@ -100,7 +100,7 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     for (const s of sparks) {
       const age = (now - s.born) / s.life;
       s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 1 - dt * 1.5; s.vy *= 1 - dt * 1.5;
-      glow(g, s.x, s.y, s.size * 3, s.hue < 0.5 ? SKY : LILAC, 0.75 * (1 - age));
+      glow(g, s.x, s.y, s.size * 3, WHITE, 0.75 * (1 - age));
       glow(g, s.x, s.y, s.size, "255, 255, 255", 0.9 * (1 - age));
     }
     waves = waves.filter((w) => now - w.born < 600);
@@ -116,17 +116,17 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     ring += (goal - ring) * (1 - Math.exp(-dt * 12));
     hold += (look.hold - hold) * (1 - Math.exp(-dt * 20));
     if (asleep) { glow(g, x, y, 22, "200, 200, 205", 0.35 * f); glow(g, x, y, 4, "255, 255, 255", 0.6 * f); return; }
-    glow(g, x, y, ring * 2.2, look.target ? LILAC : SKY, (look.target ? 0.5 : 0.32) * f); // halo
+    glow(g, x, y, ring * 2.2, WHITE, (look.target ? 0.5 : 0.32) * f); // halo
     g.beginPath(); g.arc(x, y, ring, 0, 2 * Math.PI);
     g.lineWidth = look.dragging ? 3 : 1.4; g.strokeStyle = `rgba(255,255,255,${(look.dragging ? 0.95 : 0.6) * f})`; g.stroke();
     if (!calm) for (let i = 0; i < 3; i++) { // three small lights circle the ring
       const a = spin + (i * 2 * Math.PI) / 3, d = HOLDS.includes(pose) ? ring * (0.55 + 0.25 * Math.sin(now / 160)) : ring;
-      glow(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 5, i === 1 ? LILAC : SKY, 0.9 * f);
+      glow(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 5, WHITE, 0.9 * f);
       glow(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 1.8, "255, 255, 255", f);
     }
     if (hold > 0.02) { // the press fills up as a ring of light
       g.beginPath(); g.arc(x, y, ring + 7, -Math.PI / 2, -Math.PI / 2 + hold * 2 * Math.PI);
-      g.lineWidth = 7; g.strokeStyle = `rgba(${LILAC}, ${0.35 * f})`; g.stroke();
+      g.lineWidth = 7; g.strokeStyle = `rgba(${WHITE}, ${0.35 * f})`; g.stroke();
       g.lineWidth = 3; g.strokeStyle = `rgba(255,255,255,${0.95 * f})`; g.stroke();
     }
     glow(g, x, y, 9, "255, 255, 255", 0.95 * f); // core

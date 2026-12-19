@@ -607,8 +607,8 @@ p.ai-note { display: block; margin: 0; }
 .hand-magic, .hand-frame { position: fixed; z-index: 7; pointer-events: none; }
 .hand-magic { inset: 0; width: 100%; height: 100%; }
 .hand-frame[hidden] { display: none; }
-.hand-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.6), 0 0 18px rgba(196, 181, 253, 0.75), inset 0 0 12px rgba(125, 211, 252, 0.35); animation: hand-frame 1.6s ease-in-out infinite alternate; }
-@keyframes hand-frame { to { box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.7), 0 0 26px rgba(125, 211, 252, 0.8), inset 0 0 16px rgba(196, 181, 253, 0.4); } }
+.hand-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 18px rgba(255, 255, 255, 0.75), inset 0 0 12px rgba(255, 255, 255, 0.35); animation: hand-frame 1.6s ease-in-out infinite alternate; }
+@keyframes hand-frame { to { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 26px rgba(255, 255, 255, 0.8), inset 0 0 16px rgba(255, 255, 255, 0.4); } }
 @media (max-width: 800px) {
   /* A phone is in the hand already, so there is no button. A running session keeps its panel and its button. */
   .hand-toggle:not(.on) { display: none; }
