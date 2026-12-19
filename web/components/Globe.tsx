@@ -370,7 +370,7 @@ export default function Globe({ handle, areas, selectedId, onSelect, onFocusArea
           <button className={`map-split-handle${hint ? " hinting" : ""}`} role="slider" aria-label={t(lang, "compareAria")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)}
             onPointerDown={drag}
             onKeyDown={(e) => { const d = e.key === "ArrowLeft" ? -0.05 : e.key === "ArrowRight" ? 0.05 : 0; if (d) { e.preventDefault(); setSplit((s) => Math.min(0.98, Math.max(0.02, s + d))); } }}>
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M8 6l-5 5 5 5M14 6l5 5-5 5" /></svg>
+            <i aria-hidden />
           </button>
         </div>
       )}
