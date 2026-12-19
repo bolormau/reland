@@ -4,7 +4,7 @@ import { failKey } from "@/lib/api";
 import { t, type Key, type Lang } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import { AiInMongolian, Both, T } from "./T";
-import { changeText, type Area } from "./types";
+import { changeText, LAST, type Area } from "./types";
 
 type Parts = { observed: string; why: string; check: string };
 type State = { s: "idle" | "loading" } | { s: "failed"; key: Key } | { s: "done"; text: string; parts?: Parts };
@@ -22,6 +22,7 @@ function facts(a: Area): ((l: Lang) => string)[] {
   return [
     (l) => changeText(a, l),
     ...(a.change_range_km2 ? [(l: Lang) => t(l, "exRange", a.change_range_km2![0].toFixed(2), a.change_range_km2![1].toFixed(2))] : []),
+    ...(a.size_check && a.model_area_km2 ? [(l: Lang) => t(l, "exSize", a.model_area_km2![LAST].toFixed(1), a.size_check!.by_eye_km2.toFixed(1), a.size_check!.points)] : []),
     ...(c ? [(l: Lang) => t(l, "exNew", c.out_new_pct, c.ref_new_pct), (l: Lang) => t(l, "exStay", c.in_stay_pct)] : []),
   ];
 }

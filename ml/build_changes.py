@@ -29,6 +29,10 @@ from embeddings import E, F, check_match, predict  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 MIN_KM2, MIN_FOUND, BOOT = 0.5, 0.5, 1000
 MIN_CLEAR, MIN_TREND_YEARS, BOOT_TREND = 0.5, 5, 300  # a year needs half the points clear; a trend needs 5 years
+# Areas whose measured size the checked points do not support (docs/experiments/checked_points.md, MODEL_CARD.md).
+# The growth itself is visible in the images, so the area stays in its group, but the app asks a person to check the km².
+# By eye: 2025 mine area estimated from the checked points that fall in this area, with a 90% range. Never used for training.
+SIZE_CHECK = {"omn-04": {"by_eye_km2": 2.9, "by_eye_range_km2": [0.4, 5.9], "points": 14}}
 info = json.loads((ROOT / "backend/models/model_info.json").read_text())
 a, v3, emb = (pd.read_csv(p) for p in sys.argv[1:4])
 check_match(v3, emb)
@@ -122,6 +126,9 @@ order = lambda m: (GROUPS.index(m["change_status"]), -m["change_km2"] if m["chan
 for r, m in enumerate(sorted(mines, key=order), 1):
     m["priority_rank"] = r
     m["flags"] = ["growth"] if m["change_status"] == "growth" else []
+    m["size_check"] = SIZE_CHECK.get(m["id"]) if m["change_status"] in ("growth", "decline") else None
+    if m["size_check"] is None:
+        m.pop("size_check")
     for old in ("priority_score", "priority_parts"):
         m.pop(old, None)
 

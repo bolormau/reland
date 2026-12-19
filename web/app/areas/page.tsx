@@ -35,7 +35,7 @@ export default function Areas() {
                     <td className="muted">{rank(a)}</td>
                     <td><Link href={`/areas/${a.id}`}><Both f={(l) => title(a, l)} /></Link></td>
                     <td className="num">{km2(a.area_km2[YEAR])}</td>
-                    {g.status === "growth" && <><td className="num"><b>{mainValue(a)}</b></td><td className="num muted">{km2(a.change_range_km2![0])} – {km2(a.change_range_km2![1])}</td></>}
+                    {g.status === "growth" && <><td className="num"><b>{mainValue(a)}</b>{a.size_check && <sup className="size-flag" title={t("mn", "sizeTag")}><Both f={(l) => t(l, "sizeTag")} /></sup>}</td><td className="num muted">{km2(a.change_range_km2![0])} – {km2(a.change_range_km2![1])}</td></>}
                     {a.point_change && <><td className="num">{Math.round(a.point_change.in_stay_pct)}%</td><td className="num">{a.point_change.in_back_pct}%</td></>}
                     {g.status === "unreliable" && <td className="num">{Math.round(100 * a.found_2019!)}%</td>}
                   </tr>

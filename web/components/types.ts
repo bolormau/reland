@@ -24,6 +24,8 @@ export type Area = {
   /** Share of points by what happened to them. A change counts only if 2023 and 2025 agree. */
   point_change?: { in_points: number; out_points: number; in_stay_pct: number; in_back_pct: number; out_new_pct: number; ref_new_pct: number } | null;
   priority_rank?: number;
+  /** The growth is visible, but the checked points do not support its size. The app shows the km² with a mark and asks a person to check it. */
+  size_check?: { by_eye_km2: number; by_eye_range_km2: [number, number]; points: number } | null;
 };
 
 export const YEAR = "2019";
@@ -65,6 +67,13 @@ export const inGroups = (areas: Area[]) => GROUPS.map((g) => ({ ...g, areas: byR
 export const groupOf = (a: Area) => GROUPS.find((g) => g.status === a.change_status)!;
 const changed = (a: Area) => a.change_status === "growth" || a.change_status === "decline";
 export const mainValue = (a: Area) => (changed(a) ? `${a.change_km2! > 0 ? "+" : "−"}${km2(Math.abs(a.change_km2!))}` : km2(a.area_km2[YEAR]));
+/** One sentence on why the km² needs a check, or null. */
+export const sizeNote = (a: Area, l: Lang) => {
+  const s = a.size_check;
+  if (!s || !a.model_area_km2) return null;
+  const f = (v: number) => v.toFixed(1);
+  return t(l, "sizeNote", s.points, f(s.by_eye_km2), f(s.by_eye_range_km2[0]), f(s.by_eye_range_km2[1]), f(a.model_area_km2[LAST]));
+};
 export type Photo = { date: string; res_m: number };
 export type AiPoints = {
   years: number[]; inputs: string[]; cutoff: number;

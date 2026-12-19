@@ -184,6 +184,32 @@ def test_area_facts():
     assert explain.trend_text({"trend": None}) is None
 
 
+def test_size_check():
+    """Area 04 grew, but the checked points do not support its km²: the AI and the Ask page must say so, other areas must not."""
+    m = {a["id"]: a for a in main.MINES}
+    flagged = [a["id"] for a in main.MINES if a.get("size_check")]
+    assert flagged == ["omn-04"] and m["omn-04"]["change_status"] == "growth"
+    s = explain.facts(m["omn-04"])["АНХААР, хэмжээний эргэлзээ"]
+    assert "2.9" in s and "14.9" in s and "газар дээр" in s
+    assert "хэмжээний эргэлзээ" in ask.area_line(m["omn-04"])
+    assert all("АНХААР, хэмжээний эргэлзээ" not in explain.facts(a) for a in main.MINES if a["id"] != "omn-04")
+    assert all("хэмжээний эргэлзээ" not in ask.area_line(a) for a in main.MINES if a["id"] != "omn-04")
+    assert explain.size_text({"size_check": None}) is None
+    assert explain.size_text({"size_check": m["omn-04"]["size_check"], "model_area_km2": None}) is None
+
+
+def test_saved_answers_are_current(monkeypatch):
+    """Every area note and every example question is answered from the saved files, with no live AI call.
+    If an area's facts change, the saved text no longer matches and must be made again."""
+    monkeypatch.setattr(explain, "ready", lambda: False)
+    monkeypatch.setattr(ask, "ready", lambda: False)
+    for a in main.MINES:
+        if a.get("change_status"):
+            assert explain.explain(a)["cached"], a["id"]
+    for q in ask.PREPARED:
+        assert ask.ask(q, main.MINES)["cached"], q
+
+
 class FakeModels:
     def __init__(self, replies):
         self.replies = list(replies)

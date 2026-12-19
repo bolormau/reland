@@ -66,7 +66,7 @@ or on high-resolution images.
 - No labels exist after about 2019, so change has not been checked against real borders. The 300 checked points test the 2025 state, not the change.
 - **The measured areas are estimates.** The AI also counts natural ground between pits. Mine area in 2025 from the checked points, against the app, km²: Tavan Tolgoi 92.5 (80–103) and 85.5,
   Oyu Tolgoi 39.7 (32–52) and 48.9, Nariin Sukhait 34.1 (24–48) and 50.2, area 04 2.9 (0.4–5.9, only 14 checked points) and 14.9. New pits and dumps are visible in area 04, but the app's
-  growth there (8.08 km²) may be much too large.
+  growth there (8.08 km²) may be much too large. The app, the inspection sheet and the AI answers mark it "size to check" and give both numbers (`size_check` in `data/mines.json`).
 - The model cannot measure areas 06, 07, 09, 10 and 11: it finds less than half of their mapped 2019 mine.
 - False alarms on reference land are higher in 2025 (8.7%) than in the other years (about 6–8%). The measurement subtracts them, and growth in the same four areas is already visible to 2024.
 - Some dark coal pit floors and grey dumps may still be missed; reddish soil and roads cause false alarms (Oyu Tolgoi).

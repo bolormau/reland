@@ -12,7 +12,7 @@ import SiteImage from "@/components/SiteImage";
 import { getAreas, newLand, newSpots, readData } from "@/components/data";
 import { X } from "@/lib/report-text";
 import { NOTE_CHECKS } from "@/lib/expert";
-import { aimagName, changeText, trendText, coords, groupOf, km2, LAST, rank, title, YEAR } from "@/components/types";
+import { aimagName, changeText, trendText, coords, groupOf, km2, LAST, rank, sizeNote, title, YEAR } from "@/components/types";
 
 type Props = { params: Promise<{ id: string }> };
 type Geo = { features: { properties: { id: string }; geometry: { type: string; coordinates: number[][][] | number[][][][] } }[] };
@@ -41,6 +41,7 @@ export default async function AreaPage({ params }: Props) {
     a.change_status === "growth" && a.change_range_km2
       ? (l) => t(l, "chkGrowth", km2(a.change_km2!), km2(a.change_range_km2![0]), km2(a.change_range_km2![1]))
       : (l) => t(l, "chkBorder"),
+    ...(a.size_check && a.model_area_km2 ? [(l: Lang) => t(l, "chkSize", a.model_area_km2![LAST].toFixed(1), a.size_check!.by_eye_km2.toFixed(1))] : []),
     ...spots.map((p, i) => (l: Lang) => t(l, "chkSpot", i + 1, ll(p))),
     ...(NOTE_CHECKS[a.id] ? [(l: Lang) => t(l, NOTE_CHECKS[a.id])] : []),
     c && c.in_back_pct > 0 ? (l) => t(l, "chkBack", c.in_back_pct) : (l) => t(l, "chkRestore"),
@@ -51,6 +52,7 @@ export default async function AreaPage({ params }: Props) {
     [(l) => t(l, "rArea2019", YEAR), (l) => `${km2(a.area_km2[YEAR])} ${t(l, "km2")}`],
     [(l) => t(l, "rChange", YEAR, LAST), (l) => changeText(a, l)],
     ...(a.change_range_km2 ? [[(l) => t(l, "rRange"), (l) => t(l, "rRangeV", a.change_range_km2![0].toFixed(2), a.change_range_km2![1].toFixed(2))] as Row] : []),
+    ...(sizeNote(a, "mn") ? [[(l) => t(l, "rSize"), (l) => sizeNote(a, l)!] as Row] : []),
     ...(c ? ([
       [(l) => t(l, "rStay"), () => `${c.in_stay_pct}%`], [(l) => t(l, "rBack"), () => `${c.in_back_pct}%`],
       [(l) => t(l, "rNew"), () => `${c.out_new_pct}%`], [(l) => t(l, "rRef"), () => `${c.ref_new_pct}%`],

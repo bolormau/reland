@@ -129,7 +129,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
                       <button data-id={a.id} className={`row ${g.status}`} title={t(lang, g.why)} aria-pressed={a.id === selectedId} onClick={() => select(a.id === selectedId ? null : a.id)}>
                         <span className="rank">{rank(a)}</span>
                         <span className="row-title">{title(a, lang)}</span>
-                        <span className="row-value">{mainValue(a)}</span>
+                        <span className="row-value">{mainValue(a)}{a.size_check && <sup className="size-flag" title={t(lang, "sizeTag")} aria-label={t(lang, "sizeTag")}>?</sup>}</span>
                         {g.status === "growth" && <span className="bar" aria-hidden><i style={{ width: `${(100 * a.change_km2!) / most}%` }} /></span>}
                       </button>
                     </li>
