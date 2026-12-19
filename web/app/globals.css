@@ -580,7 +580,8 @@ p.ai-note { display: block; margin: 0; }
 
 /* ===== Hand control (components/HandControl.tsx): start ===== */
 .hand-toggle { z-index: 2; top: 76px; right: var(--gap); width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; transition: right 0.25s ease-out, background 0.2s; }
-.hand-toggle:hover { background: var(--active); }
+.hand-toggle svg { transition: transform 0.2s ease-out; }
+.hand-toggle:hover svg { transform: scale(1.1); } /* the glass stays as it is; only the hand grows a little */
 .hand-toggle.on { background: var(--text); color: var(--on-text); }
 .hand-panel { z-index: 2; top: 134px; right: var(--gap); width: 260px; padding: 8px; border-radius: 18px; transition: right 0.25s ease-out; }
 .card-open .hand-toggle, .card-open .hand-panel { right: calc(320px + 2 * var(--gap)); }

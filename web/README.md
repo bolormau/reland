@@ -46,7 +46,7 @@ Why these: grabbing is the most natural way to move a map in the air, but tiring
 
 How it works:
 - `lib/hand/gesture.ts`: hand positions in, map actions out. No camera or browser code. Smoothing, dead zones and hold times are in `TUNING`. Distances are in palms, so the same arm movement does the same thing near and far from the camera: a box of about 45 × 30 cm in front of the presenter covers the whole screen, and it moves along when the hand pushes past its edge. It follows one hand, the largest, and ignores others until that hand is gone.
-- `components/HandMagic.ts`: the small pointer on the map (a dot in a thin ring), and the preview, where `HandBones.ts` draws the hand with its bones.
+- `components/HandMagic.ts`: a short ring on the map when something is pressed (nothing follows the hand there), and the preview, where `HandBones.ts` draws the hand with its bones.
 - `lib/hand/session.ts`: the camera and its error messages. If the hand finder crashes, does not load or is silent for 8 seconds, it starts a new one by itself, up to 3 times in a row. `public/hand/worker.mjs`: finds the hand in a Web Worker, so the map stays smooth. It accepts a known hand at 0.4 certainty, because a hand with its edge to the camera is hard to see.
 - `components/HandControl.tsx`: the button, preview, guide and cursor. It moves the map through `MapHandle` in `Globe.tsx`.
 - `npm test` plays made-up hands and 5 real recorded ones to the gesture code.

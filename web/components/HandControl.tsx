@@ -172,12 +172,12 @@ export default function HandControl({ map, onYear, onCompare }: Props) {
     }
 
     const magic = createMagic(sketch.current!, glow.current!);
-    /** The light on the map, and a frame around the control it would press. */
+    /** The hand in the preview, and a frame around the control the hand would press. */
     function point(s: State | null, hands: Hand[] = [], aspect = 16 / 9) {
       const f = frame.current;
       const at = s?.cursor ?? s?.palm ?? null, aiming = !!s?.cursor && !s.dragging;
       const target = aiming && at ? find(at) : null;
-      magic.show({ hands, chosen: s?.hand ?? null, aspect, pose: s?.pose ?? "none", status: s?.status ?? "searching", palm: at && px(at), hold: s?.hold ?? 0, dragging: !!s?.dragging, target: !!target || (s?.pose === "point" && !!at && hold(at) !== null) });
+      magic.show({ hands, chosen: s?.hand ?? null, aspect, pose: s?.pose ?? "none", status: s?.status ?? "searching" });
       if (glow.current) glow.current.dataset.at = at ? `${Math.round(px(at).x)},${Math.round(px(at).y)}` : ""; // read by the browser checks
       if (!f) return;
       f.hidden = !target?.el;
