@@ -103,8 +103,17 @@ def run(o):
         v, c = ctx[y]["ndvi"], ctx[y]["change"]
         fresh = None if c is None else (~ref & (c > 0.3))
         ratio = None if fresh is None or fresh.sum() < pr.MIN_PIXELS else float(np.nanmedian(v[ref]) / max(np.nanmedian(v[fresh]), 0.01))
-        summers[y] = {"untouched_ndvi": round(float(np.nanmedian(v[ref])), 3), "fresh_ndvi": None if ratio is None else round(float(np.nanmedian(v[fresh])), 3),
-                      "ratio": None if ratio is None else round(ratio, 2), "dry": ctx[y]["dry"], "false_worked": per_year.get(y), "scenes": len(dates[y])}
+        row = {"untouched_ndvi": round(float(np.nanmedian(v[ref])), 3), "fresh_ndvi": None if ratio is None else round(float(np.nanmedian(v[fresh])), 3),
+               "ratio": None if ratio is None else round(ratio, 2), "dry": ctx[y]["dry"], "false_worked": per_year.get(y), "scenes": len(dates[y])}
+        if ratio is not None:
+            # What the "fresh ground" of the dry test is made of: water and wet tailings (green brighter than near-infrared), and the
+            # ratio again without them. Only to explain the result; the rule itself is not changed.
+            x = images[y]
+            water = (x[1] - x[3]) / (x[1] + x[3]) > 0
+            land = fresh & ~water
+            row["fresh_water_share"] = round(float(water[fresh].mean()), 2)
+            row["ratio_without_water"] = round(float(np.nanmedian(v[ref]) / max(np.nanmedian(v[land]), 0.01)), 2) if land.sum() >= pr.MIN_PIXELS else None
+        summers[y] = row
     rows = []
     for p in spec["plots"]:
         r = pr.measure(images, plots[p["id"]], ref, ctx)
@@ -114,7 +123,8 @@ def run(o):
                      "plants": pr.plants_state(r), "verdict": got, "right": got == p["expect"],
                      "changed": {q["year"]: q["changed"] for q in r}, "plant_rank": {q["year"]: q["plants"] for q in r}})
     result = {"mine": o.mine, "box": box, "patches": quality["patches"], "false_worked": quality["false_worked"], "summers": summers,
-              "plots": rows, "right": sum(r["right"] for r in rows), "of": len(rows)}
+              "plots": rows,
+              "right": sum(r["right"] for r in rows if r["expect"] != "unsure"), "of": sum(r["expect"] != "unsure" for r in rows)}
     print(json.dumps(result, indent=1, default=str))
 
 
