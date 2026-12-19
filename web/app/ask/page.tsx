@@ -3,7 +3,7 @@ import Ask from "@/components/Ask";
 import { T } from "@/components/T";
 import { readData } from "@/components/data";
 
-export const metadata: Metadata = { title: "Асуух" };
+export const metadata: Metadata = { title: "AI-аас асуух" };
 
 export default function Page() {
   return (

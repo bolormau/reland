@@ -44,19 +44,41 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
   const last = new Float64Array(34);
 
   // Ground heights come from the terrain that is on screen, so lines and dots sit exactly on it.
-  function refreshHeights() {
-    const lift = (p: Place) => {
-      const h = v.scene.globe.getHeight(p.carto);
-      if (h !== undefined && Math.abs(h - p.carto.height) > 0.5) { p.carto.height = h; C.Cartographic.toCartesian(p.carto, undefined, p.pos); dirty = true; }
-    };
-    for (const s of shapes) {
-      lift(s.centre); s.corners.forEach(lift);
-      if (s.big || s.id === selected) s.rings.forEach((r) => r.forEach(lift));
-    }
-    dots.forEach(lift);
+  // One lookup takes about 3 ms and there can be over a thousand points. All at once they froze the page for seconds,
+  // so each frame does a few, and only while the map stands still. The nearest things to look at come first.
+  function* points() {
+    const W = v.canvas.clientWidth, H = v.canvas.clientHeight;
+    const near = (p: Place) => p.ok && p.x > -80 && p.y > -80 && p.x < W + 80 && p.y < H + 80;
+    const mine = shapes.filter((s) => s.id === selected);
+    for (const s of mine) for (const r of s.rings) yield* r.filter(near);
+    for (const s of mine) for (const r of s.rings) yield* r.filter((p) => !near(p)); // a point with a wrong height can be off the screen
+    for (const s of shapes) { yield s.centre; yield* s.corners; }
+    yield* dots.filter(near);
+    for (const s of shapes) if (s.big && s.id !== selected) for (const r of s.rings) yield* r.filter(near);
   }
   let heightTimer: ReturnType<typeof setTimeout> | undefined;
-  const later = () => { clearTimeout(heightTimer); heightTimer = setTimeout(() => { if (!dead && !v.isDestroyed()) refreshHeights(); }, 150); };
+  let work: Iterator<Place> | null = null, again = false, frame = 0, movedAt = 0;
+  function refreshSome() {
+    frame = 0;
+    if (dead || v.isDestroyed()) return;
+    const start = performance.now();
+    while (work && start - movedAt > 150 && performance.now() - start < 5) {
+      const { value: p, done } = work.next();
+      if (done) { work = again ? points() : null; again = false; break; }
+      const h = v.scene.globe.getHeight(p.carto);
+      // While only coarse terrain is loaded, a height can be far below the ground. The land here is above sea level.
+      if (h !== undefined && h > 0 && Math.abs(h - p.carto.height) > 0.5) { p.carto.height = h; C.Cartographic.toCartesian(p.carto, undefined, p.pos); dirty = true; }
+    }
+    if (work) frame = requestAnimationFrame(refreshSome);
+  }
+  const later = () => {
+    clearTimeout(heightTimer);
+    heightTimer = setTimeout(() => {
+      if (work) again = true; // finish this round first, so new tiles cannot keep the last points waiting for ever
+      else work = points();
+      if (!frame) frame = requestAnimationFrame(refreshSome);
+    }, 150);
+  };
   const stopTiles = v.scene.globe.tileLoadProgressEvent.addEventListener(later);
 
   const m = new C.Matrix4();
@@ -72,7 +94,7 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
     last[32] = W; last[33] = H;
     const moving = ai !== null && now - Math.max(changed, appeared) < 1700;
     if (!moved && !dirty && !moving) return;
-    if (moved) later();
+    if (moved) { movedAt = now; later(); }
     dirty = false;
     if (canvas.width !== Math.round(W * ratio) || canvas.height !== Math.round(H * ratio)) { canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio); }
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -159,7 +181,7 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
   }
   const stopDraw = v.scene.postRender.addEventListener(draw);
   const destroy = v.destroy.bind(v);
-  v.destroy = () => { dead = true; clearTimeout(heightTimer); stopTiles(); stopDraw(); return destroy(); };
+  v.destroy = () => { dead = true; clearTimeout(heightTimer); cancelAnimationFrame(frame); stopTiles(); stopDraw(); return destroy(); };
 
   return {
     select(id) { selected = id; dirty = true; later(); },

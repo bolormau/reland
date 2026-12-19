@@ -1,6 +1,6 @@
 "use client";
 import type * as CesiumNS from "cesium";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/prefs";
 import DotCard from "./DotCard";
@@ -47,7 +47,19 @@ export const Icon = ({ d }: { d: string }) => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 );
 
+/** What hand control can do with the map. Positions are in page pixels. */
+export type MapHandle = {
+  nudge: (by: { dx: number; dy: number; scale: number; turn: number }) => void; // drag in pixels, distance factor, degrees
+  at: (x: number, y: number) => string | null; // a name for the mine or AI dot that a press would hit
+  press: (x: number, y: number) => void;
+  splitX: () => number | null;
+  setSplit: (x: number) => void;
+};
+/** Hand control cannot carry the map further away than this: west, south, east, north. */
+const AROUND_REGION = [96, 40, 111, 47] as const;
+
 type Props = {
+  handle?: React.Ref<MapHandle>;
   areas: Area[]; selectedId: string | null; onSelect: (id: string | null) => void;
   onFocusArea: (id: string) => void; // the user moved the map onto another area
   year: number | null; // null = the sharpest photo available
@@ -62,7 +74,7 @@ type Props = {
 };
 const PAIR = [2019, 2025] as const;
 
-export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed, compare, onCompare }: Props) {
+export default function Globe({ handle, areas, selectedId, onSelect, onFocusArea, year, ai, aiYear, change, boxes, onYearLoaded, onYearFailed, compare, onCompare }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const viewer = useRef<CesiumNS.Viewer | null>(null);
   const overlay = useRef<Overlay | null>(null);
@@ -279,6 +291,45 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
     el.addEventListener("pointerup", stop);
     el.addEventListener("pointercancel", stop);
   }
+
+  // Hand control. The view is kept here while the hand moves, so small errors do not add up into a drift.
+  const rig = useRef<{ lon: number; lat: number; range: number; heading: number; pitch: number; height: number; heightAt: number; t: number } | null>(null);
+  useImperativeHandle(handle, () => {
+    const local = (x: number, y: number) => { const r = box.current!.getBoundingClientRect(); return [x - r.left, y - r.top] as const; };
+    return {
+      nudge({ dx, dy, scale, turn }) {
+        const v = viewer.current, C = window.Cesium;
+        if (!v || !C || v.isDestroyed() || flying.current || !placed.current) return;
+        const t = performance.now(), camera = v.camera;
+        if (!rig.current || t - rig.current.t > 200) {
+          camera.cancelFlight();
+          const ray = camera.getPickRay(new C.Cartesian2(v.canvas.clientWidth / 2, v.canvas.clientHeight / 2));
+          const ground = ray && v.scene.globe.pick(ray, v.scene);
+          if (!ground) return;
+          const c = C.Cartographic.fromCartesian(ground);
+          // Straight down has no heading to turn, so the hand works a hair's breadth away from it.
+          rig.current = { lon: c.longitude, lat: c.latitude, range: C.Cartesian3.distance(camera.positionWC, ground), heading: camera.heading, pitch: Math.max(camera.pitch, C.Math.toRadians(-89.9)), height: c.height, heightAt: t, t };
+        }
+        const g = rig.current, limit = v.scene.screenSpaceCameraController, rad = C.Math.toRadians;
+        g.t = t;
+        const metres = (2 * g.range * Math.tan((camera.frustum as CesiumNS.PerspectiveFrustum).fovy! / 2)) / v.canvas.clientHeight;
+        const right = -dx * metres, ahead = (dy * metres) / Math.max(0.35, Math.sin(-g.pitch)), sin = Math.sin(g.heading), cos = Math.cos(g.heading);
+        const R = C.Ellipsoid.WGS84.maximumRadius, [w, s, e, n] = AROUND_REGION;
+        g.lon = C.Math.clamp(g.lon + (right * cos + ahead * sin) / (R * Math.cos(g.lat)), rad(w), rad(e));
+        g.lat = C.Math.clamp(g.lat + (ahead * cos - right * sin) / R, rad(s), rad(n));
+        g.range = C.Math.clamp(g.range * scale, limit.minimumZoomDistance, limit.maximumZoomDistance);
+        g.heading += rad(turn);
+        // A height lookup is slow, so a few a second are enough. The view eases to the new height, without a step.
+        if (t - g.heightAt > 250) { g.heightAt = t; g.height += ((v.scene.globe.getHeight(new C.Cartographic(g.lon, g.lat)) ?? g.height) - g.height) * 0.5; }
+        camera.lookAt(C.Cartesian3.fromRadians(g.lon, g.lat, g.height), new C.HeadingPitchRange(g.heading, g.pitch, g.range));
+        camera.lookAtTransform(C.Matrix4.IDENTITY);
+      },
+      at(x, y) { const hit = overlay.current?.hit(...local(x, y)); return hit ? hit.area ?? `dot-${hit.dot}` : null; },
+      press(x, y) { const hit = overlay.current?.hit(...local(x, y)); if (!hit) return; setPicked(hit.dot ?? null); if (hit.area) onSelect(hit.area); },
+      splitX() { const r = box.current?.getBoundingClientRect(); return compare && pairReady && r ? r.left + split * r.width : null; },
+      setSplit(x) { const r = box.current?.getBoundingClientRect(); if (!r) return; cancelAnimationFrame(anim.current); setHint(false); setSplit(Math.min(0.98, Math.max(0.02, (x - r.left) / r.width))); },
+    };
+  }, [onSelect, compare, pairReady, split]);
 
   /** Turns or tilts the camera around the point in the middle of the screen. */
   function orbit(next: { heading?: number; pitch?: number; scale?: number }) {

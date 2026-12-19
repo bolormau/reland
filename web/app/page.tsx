@@ -62,7 +62,7 @@ export default function Landing() {
       </section>
 
       <section>
-        <h2><T k="resultsTitle" /></h2>
+        <div className="title-row"><h2><T k="resultsTitle" /></h2><Link className="secondary" href="/method"><T k="methodLink" /></Link></div>
         <div className="results">
           <article className="panel result">
             <p className="result-big"><CountUp value={growing.length} digits={0} /><small> / {areas.length}</small></p>
