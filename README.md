@@ -366,7 +366,7 @@ Team 20 · AI Changemakers 100×100 Capstone
 | **Шүрэнцэцэг** | Backend: first FastAPI service and first map prototype |
 | **Отгонбаяр** | GenAI: knowledge base of laws and reports, law search, review of law answers |
 | **Отгонжаргал** | Domain expert: area names, 2019 borders and model results |
-| **Хувьтөгөлдөр** | Scoring the AI answers by hand (planned) |
+| **Хувьтөгөлдөр** | Team member |
 
 <div align="center">
 <br>
