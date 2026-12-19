@@ -1,15 +1,14 @@
 import type { Hand, Pose, Status } from "@/lib/hand/gesture";
 import { drawBones } from "./HandBones";
 
-/** The look of hand control: a glowing hand in the preview, and on the map only a light where the hand is.
+/** The look of hand control: a glowing hand in the preview, and on the map only a small pointer where the hand is.
  *  Both are drawn at the screen's frame rate and glide between camera pictures, so they never jump.
- *  With reduced motion there are no sparks or trails. */
+ *  With reduced motion there are no sparks in the preview. */
 export type Look = {
   hands: Hand[]; chosen: Hand | null; aspect: number; pose: Pose; status: Status;
   palm: { x: number; y: number } | null; // page pixels, where the light is
   hold: number; dragging: boolean; target: boolean; // something under the light that can be pressed
 };
-type Spark = { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number };
 
 const TIPS = [4, 8, 12, 16, 20];
 const WHITE = "255, 255, 255";
@@ -27,8 +26,8 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
   let look: Look | null = null, raf = 0, last = performance.now(), dead = false;
   // The hand, gliding towards the newest picture. Units: picture heights.
   let shown: P[] | null = null;
-  let light: P | null = null, fade = 0, spin = 0, ring = 0, hold = 0;
-  let sparks: Spark[] = [], waves: { x: number; y: number; born: number }[] = [];
+  let light: P | null = null, fade = 0, ring = 0, hold = 0;
+  let waves: { x: number; y: number; born: number }[] = [];
   const tipsBefore: { x: number; y: number }[] = [];
 
   function size(c: HTMLCanvasElement) {
@@ -38,11 +37,6 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
     g.clearRect(0, 0, W, H);
     return { g, W, H };
-  }
-  function spark(x: number, y: number, speed: number, life: number, sizeOf = 1.6) {
-    if (calm || sparks.length > 320) return;
-    const a = Math.random() * 2 * Math.PI, v = speed * (0.3 + Math.random());
-    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, born: performance.now(), life: life * (0.6 + Math.random() * 0.6), size: sizeOf * (0.6 + Math.random()) });
   }
 
   function follow(was: P[] | null, h: Hand | null | undefined, dt: number): P[] | null {
@@ -80,6 +74,7 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     g.restore();
   }
 
+  /** On the map: one quiet pointer, a small dot in a thin ring, with a soft dark edge so it shows on bright ground too. */
   function drawScreen(dt: number, now: number) {
     const { g } = size(screen);
     const want = look?.palm ?? null;
@@ -88,48 +83,30 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     if (want) {
       const k = 1 - Math.exp(-dt * 16);
       if (!light || fade < 0.02) light = { ...want };
-      const before = { ...light };
       light.x += (want.x - light.x) * k; light.y += (want.y - light.y) * k;
-      // A trail of light, more when the hand moves faster.
-      const moved = Math.hypot(light.x - before.x, light.y - before.y);
-      for (let i = 0; i < Math.min(6, moved / 5); i++) spark(before.x + (light.x - before.x) * Math.random(), before.y + (light.y - before.y) * Math.random(), 18, 700, 1.8);
     }
-    g.globalCompositeOperation = "lighter";
-    // Sparks and waves live on after the hand is gone.
-    sparks = sparks.filter((s) => now - s.born < s.life);
-    for (const s of sparks) {
-      const age = (now - s.born) / s.life;
-      s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 1 - dt * 1.5; s.vy *= 1 - dt * 1.5;
-      glow(g, s.x, s.y, s.size * 3, WHITE, 0.75 * (1 - age));
-      glow(g, s.x, s.y, s.size, "255, 255, 255", 0.9 * (1 - age));
-    }
-    waves = waves.filter((w) => now - w.born < 600);
+    g.shadowColor = "rgba(0, 0, 0, 0.45)"; g.shadowBlur = 4;
+    waves = waves.filter((w) => now - w.born < 450); // a press: one thin ring that opens and fades
     for (const w of waves) {
-      const a = (now - w.born) / 600;
-      g.beginPath(); g.arc(w.x, w.y, 14 + 46 * (1 - (1 - a) ** 3), 0, 2 * Math.PI);
-      g.lineWidth = 2.5 * (1 - a); g.strokeStyle = `rgba(255,255,255,${0.9 * (1 - a)})`; g.stroke();
+      const a = (now - w.born) / 450;
+      g.beginPath(); g.arc(w.x, w.y, 12 + 18 * (1 - (1 - a) ** 3), 0, 2 * Math.PI);
+      g.lineWidth = 1.5; g.strokeStyle = `rgba(255, 255, 255, ${0.8 * (1 - a)})`; g.stroke();
     }
     if (!light || fade < 0.01 || !look) return;
     const { x, y } = light, pose = look.pose, asleep = look.status === "paused", f = fade;
-    spin += dt * (pose === "open" ? 1.6 : 0.8);
-    const goal = asleep ? 12 : pose === "open" ? 30 : HOLDS.includes(pose) ? 24 : 18;
+    // The ring says what the hand does: wider for an open hand, smaller for a fist, smallest when pointing.
+    const goal = asleep ? 8 : pose === "open" ? 16 : HOLDS.includes(pose) ? 12 : 10;
     ring += (goal - ring) * (1 - Math.exp(-dt * 12));
     hold += (look.hold - hold) * (1 - Math.exp(-dt * 20));
-    if (asleep) { glow(g, x, y, 22, "200, 200, 205", 0.35 * f); glow(g, x, y, 4, "255, 255, 255", 0.6 * f); return; }
-    glow(g, x, y, ring * 2.2, WHITE, (look.target ? 0.5 : 0.32) * f); // halo
+    const strong = look.target || look.dragging;
     g.beginPath(); g.arc(x, y, ring, 0, 2 * Math.PI);
-    g.lineWidth = look.dragging ? 3 : 1.4; g.strokeStyle = `rgba(255,255,255,${(look.dragging ? 0.95 : 0.6) * f})`; g.stroke();
-    if (!calm) for (let i = 0; i < 3; i++) { // three small lights circle the ring
-      const a = spin + (i * 2 * Math.PI) / 3, d = HOLDS.includes(pose) ? ring * (0.55 + 0.25 * Math.sin(now / 160)) : ring;
-      glow(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 5, WHITE, 0.9 * f);
-      glow(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 1.8, "255, 255, 255", f);
+    g.lineWidth = strong ? 2 : 1.25; g.strokeStyle = `rgba(255, 255, 255, ${(asleep ? 0.4 : strong ? 0.95 : 0.7) * f})`; g.stroke();
+    if (hold > 0.02 && !asleep) { // the press fills the ring
+      g.beginPath(); g.arc(x, y, ring, -Math.PI / 2, -Math.PI / 2 + hold * 2 * Math.PI);
+      g.lineWidth = 2.5; g.strokeStyle = `rgba(255, 255, 255, ${f})`; g.stroke();
     }
-    if (hold > 0.02) { // the press fills up as a ring of light
-      g.beginPath(); g.arc(x, y, ring + 7, -Math.PI / 2, -Math.PI / 2 + hold * 2 * Math.PI);
-      g.lineWidth = 7; g.strokeStyle = `rgba(${WHITE}, ${0.35 * f})`; g.stroke();
-      g.lineWidth = 3; g.strokeStyle = `rgba(255,255,255,${0.95 * f})`; g.stroke();
-    }
-    glow(g, x, y, 9, "255, 255, 255", 0.95 * f); // core
+    g.beginPath(); g.arc(x, y, asleep ? 2 : 3, 0, 2 * Math.PI);
+    g.fillStyle = `rgba(255, 255, 255, ${(asleep ? 0.5 : 1) * f})`; g.fill();
   }
 
   function frame(now: number) {
@@ -138,17 +115,16 @@ export function createMagic(preview: HTMLCanvasElement, screen: HTMLCanvasElemen
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     drawPreview(dt); drawPreviewSparks(now); drawScreen(dt, now);
-    const busy = !!look?.chosen || fade > 0.01 || sparks.length > 0 || waves.length > 0 || previewSparks.length > 0;
+    const busy = !!look?.chosen || fade > 0.01 || waves.length > 0 || previewSparks.length > 0;
     if (busy) raf = requestAnimationFrame(frame);
   }
   const wake = () => { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
   return {
     show(next: Look) { look = next; wake(); },
-    /** Something was pressed: a burst of sparks and a wave of light. */
+    /** Something was pressed: one thin ring opens where the hand is. */
     burst(x: number, y: number) {
       waves.push({ x, y, born: performance.now() });
-      for (let i = 0; i < 26; i++) spark(x, y, 160, 750, 2);
       wake();
     },
     stop() { dead = true; cancelAnimationFrame(raf); size(screen); },
