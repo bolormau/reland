@@ -309,7 +309,7 @@ export default function Globe({ areas, selectedId, onSelect, onFocusArea, year, 
       <div ref={box} className="globe-canvas" />
       <canvas ref={canvas} className="overlay" aria-hidden />
       <div ref={card} className="dot-anchor">
-        {ai && picked !== null && <DotCard key={`${picked}-${aiYear}`} ai={ai} index={picked} year={aiYear} onClose={() => setPicked(null)} />}
+        {ai && picked !== null && selectedId && <DotCard key={`${picked}-${aiYear}`} id={selectedId} ai={ai} index={picked} year={aiYear} onClose={() => setPicked(null)} />}
       </div>
       {compare && pairReady && (
         <div className="map-split" style={{ left: `${split * 100}%` }}>

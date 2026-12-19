@@ -8,7 +8,7 @@ import AreaCard from "./AreaCard";
 import { T } from "./T";
 import { Icon } from "./Globe";
 import Timeline, { stopsFor, type Mode } from "./Timeline";
-import { byRank, inGroups, mainValue, MEASURED, measuredYear, rank, title, type AiPoints, type Area, type Photo } from "./types";
+import { byRank, inGroups, LAST, mainValue, MEASURED, measuredYear, rank, title, type AiPoints, type Area, type Photo } from "./types";
 
 const Globe = dynamic(() => import("./Globe"), { ssr: false });
 
@@ -48,8 +48,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
     if (selectedId) listRef.current?.querySelector(`[data-id="${selectedId}"]`)?.scrollIntoView({ block: "nearest" });
   }, [selectedId]);
 
-  // In the AI view the 2026 result is shown on the sharpest photo, because no yearly image exists for 2026.
-  const year = mode !== "photo" && stop === 2026 ? null : stop;
+  const year = stop; // every measured year has its own yearly image
   useEffect(() => {
     if (mode === "photo" || !selectedId || ai?.id === selectedId) return;
     let off = false;
@@ -57,7 +56,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
     return () => { off = true; };
   }, [mode, selectedId, ai]);
 
-  // The years the model was run for: 3 today, one per summer once the yearly files arrive.
+  // The years the model was run for, one per summer.
   const aiYears = ai?.id === selectedId ? ai.data.years : MEASURED;
   const stops = stopsFor(mode, aiYears);
 
@@ -70,7 +69,7 @@ export default function Dashboard({ areas: input, photos, boxes }: { areas: Area
   }, [playing, mode, stop, year, loadedYear, stops, aiYears]);
 
   const pick = useCallback((s: number | null) => { setPlaying(false); setSplit(false); setStop(s); }, []);
-  const changeMode = useCallback((m: Mode) => { setPlaying(false); setSplit(false); setMode(m); setStop(m === "photo" ? null : 2026); }, []);
+  const changeMode = useCallback((m: Mode) => { setPlaying(false); setSplit(false); setMode(m); setStop(m === "photo" ? null : Number(LAST)); }, []);
   const compare = useCallback((on: boolean) => { setPlaying(false); if (on) { setMode("photo"); setStop(null); } setSplit(on); }, []);
   const yearFailed = useCallback(() => changeMode("photo"), [changeMode]);
   const play = () => {

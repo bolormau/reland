@@ -112,7 +112,7 @@ export function createOverlay(C: typeof CesiumNS, v: CesiumNS.Viewer, canvas: HT
         fill[i] = from[i] + (to[i] - from[i]) * turn;
         const k = ease(grow * 2 - (i % 60) / 60);
         if (kinds) {
-          // Shapes, not colours: filled = new, small grey = still mine, ring = maybe recovered, plus = seen only in 2026.
+          // Shapes, not colours: filled = new, small grey = still mine, ring = maybe recovered, plus = seen only in 2025.
           const kind = kinds[i];
           if (!kind || k <= 0) return;
           const fresh = was !== null && was[i] !== kind, t = fresh && !calm ? (now - changed - (i % 12) * 35) / 600 : 1;

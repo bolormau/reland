@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReLand: цэг шалгах</title>
+<style>
+:root{--bg:#f5eee2;--card:#fffaf0;--text:#23201b;--muted:#6a6459;--line:#ddd2bf;--on:#fffaf0}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--card:#2a2a2d;--text:#f5f5f7;--muted:#b4b4ba;--line:#45454a;--on:#1c1c1e}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+button:hover{border-color:var(--text)}button:focus-visible,input:focus-visible{outline:3px solid #4a90e2;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+.main{background:var(--text);color:var(--on);border-color:var(--text)}
+#start{max-width:680px;margin:5vh auto;padding:28px;background:var(--card);border-radius:16px;display:grid;gap:16px}
+#start h1{font-size:26px;line-height:1.25}#start ul{padding-left:20px;display:grid;gap:6px}#start label{display:grid;gap:4px;font-weight:600}
+#start input[type=text]{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted);font-size:14px}.warn{color:#b3261e;font-size:14px}@media(prefers-color-scheme:dark){.warn{color:#ffb4ab}}
+#work{display:none;max-width:1240px;margin:0 auto;padding:12px 16px;gap:10px}
+#work header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+progress{width:100%;height:8px;accent-color:var(--text)}
+.views{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:12px}
+figure{position:relative;border-radius:12px;overflow:hidden;background:#555}figcaption{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.72);color:#fff;padding:2px 9px;border-radius:7px;font-size:13px;z-index:2}
+#sharp{height:min(64vh,640px)}#sharp .tiles{position:absolute;inset:0}#sharp img{position:absolute;width:256px;height:256px;max-width:none}
+#sharp .zoom{position:absolute;right:8px;top:8px;z-index:2;display:flex;gap:6px}#sharp .zoom button{padding:4px 12px;font-size:18px}
+#sharp .credit{position:absolute;right:6px;bottom:4px;z-index:2;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 6px;border-radius:5px}
+.mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #fff;outline:2px solid #000;z-index:1;pointer-events:none}
+#small{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;height:min(64vh,640px)}#small figure{display:flex;justify-content:center}#small .in{position:relative;height:100%;aspect-ratio:1}#small img{width:100%;height:100%;display:block}
+#small .now{box-shadow:0 0 0 3px var(--text)}
+#ans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#ans button{padding:14px 8px;font-weight:600;font-size:17px}#ans button.on{background:var(--text);color:var(--on)}
+kbd{font:inherit;font-size:13px;opacity:.7;border:1px solid currentColor;border-radius:5px;padding:0 6px;margin-right:6px}
+.diff{display:flex;gap:8px;align-items:center}.diff input{width:20px;height:20px}
+#ex{display:grid;gap:10px}#ex h2{font-size:17px}.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.exs figure{height:190px}.exs .tiles{position:absolute;inset:0}.exs img{position:absolute;width:256px;height:256px;max-width:none}
+.exs figcaption{right:8px;font-size:13px;line-height:1.3}#start.wide{max-width:980px}dialog{width:min(980px,94vw);max-height:90vh;margin:auto;padding:20px;border:0;border-radius:16px;background:var(--card);color:var(--text)}dialog::backdrop{background:rgba(0,0,0,.6)}
+#ask{font-weight:600}a{color:inherit}html:not([lang=en]) [data-l=en],html[lang=en] [data-l=mn]{display:none!important}
+@media(max-width:760px){.views{grid-template-columns:1fr}#sharp{height:46vh}#small{grid-template-rows:none;grid-template-columns:repeat(3,1fr);height:auto}kbd{display:none}#ans button{font-size:15px}}
+</style>
+</head>
+<body>
+<form id="start" class="wide">
+  <div class="row" style="justify-content:space-between"><h1><span data-l="mn">Цэг шалгах</span><span data-l="en">Check the points</span></h1><button type="button" class="lang"></button></div>
+  <p data-l="mn">Дөрвөлжин дотор <b>2025 оны зун</b> юу голлож байсныг хар. Дөрвөлжин нь 30 × 30 м.</p>
+  <p data-l="en">Look at the square. What covered most of it in <b>summer 2025</b>? The square is 30 × 30 m.</p>
+  <ul data-l="mn">
+    <li><b>Уурхай:</b> ухаш, овоолго, нүүрс эсвэл хүдрийн бөөн, хаягдлын сан, уурхайн цөөрөм, үйлдвэр, талбай, том техникийн өргөн зам, техникээр хуулж тэгшилсэн газар.</li>
+    <li><b>Уурхай биш:</b> байгалийн газар, хад, сайр, суурин, нийтийн зам, нарийн жимийн зам. Хоёр ухашийн дундах хөндөгдөөгүй газар, өрөмдлөгийн жижиг толботой тал ч мөн.</li>
+    <li><b>Мэдэхгүй:</b> талтай талтай, эсвэл зураг тод биш. Таахын оронд үүнийг сонго.</li>
+  </ul>
+  <ul data-l="en">
+    <li><b>Mine:</b> pit, dump, coal or ore pile, tailings, mine pond, plant, yard, wide haul road, ground scraped or levelled by machines.</li>
+    <li><b>Not mine:</b> natural land, rock, dry river bed, village, public road, narrow tracks. Also untouched land between two pits, and a plain with small drill spots.</li>
+    <li><b>Not sure:</b> half and half, or the images are unclear. Choose this instead of guessing.</li>
+  </ul>
+  <div id="exhome"><div id="ex"></div></div>
+  <p class="muted"><span data-l="mn">Тод зураг интернэтээс ачаална, огноог нь заавал хар. Хариулт энэ хөтөчид хадгалагдана. Завсарлахдаа CSV татаж авбал найдвартай.</span><span data-l="en">The sharp image needs the internet. Always look at its date. Answers are saved in this browser. Download the CSV before a break to be safe.</span></p>
+  <label><span><span data-l="mn">Таны нэр</span><span data-l="en">Your name</span></span><input id="who" type="text" required maxlength="40" autocomplete="off"></label>
+  <div class="row"><button class="main" name="set" value="300"><span data-l="mn">300 цэгийг эхлэх</span><span data-l="en">Start the 300 points</span></button>
+  <button name="set" value="30"><span data-l="mn">Хоёр дахь хүн: 30 цэг</span><span data-l="en">Second person: 30 points</span></button></div>
+</form>
+
+<div id="work">
+  <header><div class="row"><b id="count"></b><span id="left" class="muted"></span></div>
+    <div class="row"><button type="button" id="help"><span data-l="mn">Жишээ</span><span data-l="en">Examples</span></button><button type="button" id="load"><span data-l="mn">CSV оруулах</span><span data-l="en">Load CSV</span></button><button type="button" id="save" class="main"><span data-l="mn">CSV татах</span><span data-l="en">Download CSV</span></button><button type="button" class="lang"></button></div></header>
+  <progress id="bar" aria-label="progress"></progress>
+  <div class="views">
+    <figure id="sharp"><figcaption id="cap"></figcaption><div class="tiles"></div><div class="mark"></div>
+      <div class="zoom"><button type="button" id="out" aria-label="−">−</button><button type="button" id="inn" aria-label="+">+</button></div><span class="credit">Esri, Vantor, Earthstar Geographics</span></figure>
+    <div id="small"></div>
+  </div>
+  <p id="note" class="warn" role="status"></p>
+  <p id="ask"><span data-l="mn">2025 оны зун дөрвөлжингийн ихэнхийг уурхайн үйл ажиллагаа эзэлж байсан уу?</span><span data-l="en">In summer 2025, did mining cover most of the square?</span></p>
+  <div id="ans">
+    <button type="button" data-a="mine"><kbd>1</kbd><span data-l="mn">Уурхай</span><span data-l="en">Mine</span></button>
+    <button type="button" data-a="not"><kbd>2</kbd><span data-l="mn">Уурхай биш</span><span data-l="en">Not mine</span></button>
+    <button type="button" data-a="unsure"><kbd>3</kbd><span data-l="mn">Мэдэхгүй</span><span data-l="en">Not sure</span></button>
+  </div>
+  <div class="row" style="justify-content:space-between">
+    <label class="diff"><input type="checkbox" id="diff"><span><kbd>4</kbd><span data-l="mn">2026 оны зун өөр болсон (хариулахаасаа өмнө)</span><span data-l="en">Different in summer 2026 (before you answer)</span></span></label>
+    <div class="row"><a id="maps" target="_blank" rel="noreferrer">Google Maps</a><button type="button" id="prev">← <span data-l="mn">Өмнөх</span><span data-l="en">Back</span></button><button type="button" id="next"><span data-l="mn">Дараах</span><span data-l="en">Next</span> →</button><button type="button" id="jump"><span data-l="mn">Хариулаагүй рүү</span><span data-l="en">First unanswered</span></button></div>
+  </div>
+  <input type="file" id="file" accept=".csv" hidden>
+</div>
+
+<dialog id="dlg"><div class="row" style="justify-content:flex-end"><button type="button" id="shut"><span data-l="mn">Хаах</span><span data-l="en">Close</span></button></div></dialog>
+
+<script>
+const DATA = /*DATA*/[];
+const $ = (s) => document.querySelector(s), en = () => document.documentElement.lang === "en", say = (mn, e) => (en() ? e : mn);
+let who = "", size = 300, i = 0, z = 17, ans = {}, canStore = true;
+const key = () => `reland-check-2-${size}-${who.toLowerCase()}`, pts = () => DATA.slice(0, size), done = () => pts().filter((p) => ans[p.n]).length;
+
+function lang(l) { if (!l) return; document.documentElement.lang = l; document.querySelectorAll(".lang").forEach((b) => (b.textContent = l === "mn" ? "EN" : "МН")); examples(); if (who) show(); }
+function store() { try { localStorage.setItem(key(), JSON.stringify(ans)); canStore = true; } catch { canStore = false; } }
+
+/** Web Mercator tiles around the point, so the point is exactly in the middle of the frame. */
+function tiles(box, p, z, failed) {
+  const n = 2 ** z, r = (p.lat * Math.PI) / 180;
+  const x = ((p.lon + 180) / 360) * n * 256, y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n * 256;
+  const w = box.clientWidth, h = box.clientHeight, t = box.querySelector(".tiles");
+  t.replaceChildren();
+  let bad = 0;
+  for (let a = Math.floor((x - w / 2) / 256); a * 256 < x + w / 2; a++) for (let b = Math.floor((y - h / 2) / 256); b * 256 < y + h / 2; b++) {
+    const im = new Image(); im.alt = ""; im.style.left = `${a * 256 - x + w / 2}px`; im.style.top = `${b * 256 - y + h / 2}px`;
+    im.onerror = () => { if (!bad++) failed?.(); };
+    im.src = `https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${b}/${a}`; t.append(im);
+  }
+  const side = 30 / ((Math.cos(r) * 2 * Math.PI * 6378137) / (256 * n)); // 30 m in screen pixels
+  Object.assign(box.querySelector(".mark").style, { width: `${side + 4}px`, height: `${side + 4}px` });
+}
+const sharp = (p) => tiles($("#sharp"), p, z, () => { if (pts()[i] === p) $("#note").textContent = say("Тод зураг ачаалсангүй. Интернэтээ шалга, эсвэл жижиг зургаар шийд.", "The sharp image did not load. Check the internet, or decide from the small pictures."); });
+
+/** Examples from places that are not near any of the points (at least 360 m away). */
+const EX = [
+  ["mine", 43.0165, 106.8545, "Ил уурхай: шат шиг ханатай", "Pit: walls like stairs"],
+  ["mine", 43.5745, 105.4995, "Овоолго: хавтгай оройтой, эгц ирмэгтэй", "Dump: flat top, steep edge"],
+  ["mine", 43.0215, 106.899, "Нойтон хаягдлын сан: цэнхэр саарал, гөлгөр", "Wet tailings: blue-grey, smooth"],
+  ["mine", 43.0035, 106.889, "Хуурай хаягдлын сан: цайвар, далантай", "Dry tailings: pale, with banks"],
+  ["mine", 43.0375, 106.846, "Үйлдвэр, ажлын талбай", "Plant and work yard"],
+  ["mine", 43.0235, 106.8715, "Хуулж овоолсон хөрс", "Soil stripped and piled up"],
+  ["not", 43.045, 106.88, "Байгалийн тал", "Natural plain"],
+  ["not", 43.045, 106.934, "Байгалийн толгод, хад", "Natural hills and rock"],
+  ["not", 43.5651, 105.412, "Хуурай сайр", "Dry river bed"],
+  ["not", 43.605, 105.55, "Хэдхэн машины мөртэй тал", "Plain with a few tracks"],
+  ["not", 43.0345, 106.8725, "Уурхайн дэргэдэх хөндөгдөөгүй газар", "Untouched land beside a mine"],
+];
+function examples() {
+  $("#ex").innerHTML = ["mine", "not"].map((k) => `<h2>${k === "mine" ? say("1 Уурхай", "1 Mine") : say("2 Уурхай биш", "2 Not mine")}</h2><div class="exs">${EX.filter((e) => e[0] === k).map((e) => `<figure><figcaption>${say(e[3], e[4])}</figcaption><div class="tiles"></div><div class="mark"></div></figure>`).join("")}</div>`).join("")
+    + `<p class="muted">${say("3 Мэдэхгүй: талтай талтай, эсвэл 2025 оны зураг тод биш.", "3 Not sure: half and half, or the 2025 picture is unclear.")} Esri, Vantor, Earthstar Geographics</p>`;
+  const f = [...document.querySelectorAll("#ex figure")]; [...EX.filter((e) => e[0] === "mine"), ...EX.filter((e) => e[0] === "not")].forEach((e, k) => tiles(f[k], { lat: e[1], lon: e[2] }, 16));
+}
+
+/** The answer buttons open after 1 second on a new point, so a key pressed twice does not answer two points. */
+const WAIT = 1; let timer, shown = null, openAt = 0;
+const ready = () => !!ans[pts()[i].n] || Date.now() >= openAt;
+function hold(p) {
+  if (shown !== p.n) { shown = p.n; openAt = Date.now() + WAIT * 1000; }
+  clearInterval(timer);
+  const set = () => { const ok = ready(); document.querySelectorAll("#ans button").forEach((b) => (b.disabled = !ok)); if (ok) clearInterval(timer); };
+  set(); if (!ready()) timer = setInterval(set, 200);
+}
+
+function show() {
+  const p = pts()[i], a = ans[p.n], y = p.date ? p.date.slice(0, 4) : null;
+  $("#count").textContent = `${i + 1} / ${size}`; $("#left").textContent = say(`Хариулсан: ${done()}`, `Answered: ${done()}`);
+  $("#bar").max = size; $("#bar").value = done();
+  $("#cap").textContent = p.date ? say(`Тод зураг: ${p.date}`, `Sharp image: ${p.date}`) : say("Тод зургийн огноо тодорхойгүй", "Sharp image: date unknown");
+  $("#note").textContent = !canStore ? say("Хөтөч хадгалж чадахгүй байна. CSV-г байнга тат.", "This browser cannot save. Download the CSV often.")
+    : y === "2025" ? "" : say(`Анхаар: тод зураг ${y ? y + " оных" : "огноогүй"}. 2025 оны жижиг зурагтай заавал тулга.`, `Careful: the sharp image is ${y ? "from " + y : "undated"}. Compare it with the small picture of 2025.`);
+  $("#small").innerHTML = [2019, 2025, 2026].map((k) => `<figure class="${k === 2025 ? "now" : ""}"><figcaption>${say(`${k} оны зун`, `Summer ${k}`)}</figcaption><div class="in"><img alt="Sentinel-2 ${k}" src="data:image/webp;base64,${p.pics[k]}"><div class="mark" style="width:calc(${(30 / 1280) * 100}% + 8px);height:calc(${(30 / 1280) * 100}% + 8px)"></div></div></figure>`).join("");
+  document.querySelectorAll("#ans button").forEach((b) => { const on = a?.answer === b.dataset.a; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  $("#diff").checked = !!a?.diff; $("#prev").disabled = i === 0; $("#next").disabled = i === size - 1; $("#inn").disabled = z >= 18; $("#out").disabled = z <= 13;
+  $("#maps").href = `https://www.google.com/maps/@?api=1&map_action=map&center=${p.lat},${p.lon}&zoom=17&basemap=satellite`;
+  sharp(p); hold(p);
+}
+function go(k) { i = Math.min(Math.max(k, 0), size - 1); show(); }
+function answer(v) {
+  if (!ready()) return;
+  const p = pts()[i], first = !ans[p.n];
+  ans[p.n] = { answer: v, diff: $("#diff").checked, at: new Date().toISOString() }; store();
+  if (done() === size && first) { show(); $("#note").textContent = say("Бүгд дууслаа. CSV татаж авна уу.", "All done. Please download the CSV."); $("#save").focus(); return; }
+  if (i < size - 1) go(i + 1); else show();
+}
+function csv() {
+  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  return ["n,answer,different_2026,who,at", ...pts().filter((p) => ans[p.n]).map((p) => [p.n, ans[p.n].answer, ans[p.n].diff ? 1 : 0, q(who), ans[p.n].at].join(","))].join("\n") + "\n";
+}
+$("#start").onsubmit = (e) => {
+  e.preventDefault(); who = $("#who").value.trim(); if (!who) return; size = +(e.submitter?.value || DATA.length);
+  try { ans = JSON.parse(localStorage.getItem(key()) || "{}"); } catch { ans = {}; }
+  $("#start").style.display = "none"; $("#work").style.display = "grid"; $("#jump").click();
+};
+$("#help").onclick = () => { $("#dlg").append($("#ex")); $("#dlg").showModal(); examples(); };
+$("#shut").onclick = () => $("#dlg").close();
+$("#ans").onclick = (e) => { const b = e.target.closest("button"); if (b) answer(b.dataset.a); };
+$("#diff").onchange = () => { const a = ans[pts()[i].n]; if (a) { a.diff = $("#diff").checked; store(); } };
+$("#prev").onclick = () => go(i - 1); $("#next").onclick = () => go(i + 1);
+$("#jump").onclick = () => { const k = pts().findIndex((p) => !ans[p.n]); go(k < 0 ? 0 : k); };
+$("#inn").onclick = () => { z = Math.min(18, z + 1); show(); }; $("#out").onclick = () => { z = Math.max(13, z - 1); show(); };
+$("#save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv()], { type: "text/csv" })); a.download = `labels2_${size}_${who.replace(/[^\p{L}\p{N}]+/gu, "_")}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$("#load").onclick = () => $("#file").click();
+$("#file").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const rows = (await f.text()).trim().split(/\r?\n/).slice(1).map((l) => l.match(/^(\d+),(mine|not|unsure),([01]),.*,([^,]+)$/)).filter((m) => m && pts().some((p) => p.n === +m[1]));
+  let k = 0; for (const m of rows) if (!ans[m[1]]) { ans[m[1]] = { answer: m[2], diff: m[3] === "1", at: m[4] }; k++; } // answers given here are never overwritten
+  store(); $("#jump").click(); $("#note").textContent = say(`Файлаас ${k} хариулт нэмлээ.`, `Added ${k} answers from the file.`);
+};
+document.querySelectorAll(".lang").forEach((b) => (b.onclick = () => lang(en() ? "mn" : "en")));
+addEventListener("keydown", (e) => {
+  if (!who || $("#dlg").open || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const v = { 1: "mine", 2: "not", 3: "unsure" }[e.key];
+  if (v) answer(v); else if (e.key === "4") { $("#diff").checked = !$("#diff").checked; $("#diff").onchange(); }
+  else if (e.key === "ArrowLeft") go(i - 1); else if (e.key === "ArrowRight") go(i + 1); else if (e.key === "+" || e.key === "=") $("#inn").click(); else if (e.key === "-") $("#out").click();
+});
+if (DATA.length < 300) { // a small file (second person, or the last look) has one mode only
+  document.querySelector('[name="set"][value="300"]').remove(); const b = $('[name="set"]'); b.value = DATA.length; b.className = "main"; b.innerHTML = '<span data-l="mn">' + DATA.length + ' цэгийг эхлэх</span><span data-l="en">Start the ' + DATA.length + ' points</span>';
+}
+addEventListener("resize", () => who && sharp(pts()[i])); lang("mn");
+</script>
+</body>
+</html>

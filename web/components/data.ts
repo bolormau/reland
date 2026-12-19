@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { kindOf, type AiPoints, type Area } from "./types";
+import { kindOf, LAST, type AiPoints, type Area } from "./types";
 
 /** Reads a file from public/data on the server. Returns null if it has not been made yet. */
 export function readData<T>(file: string): T | null {
@@ -18,10 +18,10 @@ export function newSpots(marks: [number, number][], n = 3): [number, number][] {
   return out;
 }
 
-/** Sample points outside the 2019 border that the model calls new mine land in both 2023 and 2026, as [lon, lat]. */
+/** Sample points outside the 2019 border that the model calls new mine land in both 2023 and 2025, as [lon, lat]. */
 export function newLand(id: string): [number, number][] {
   const ai = readData<AiPoints>(`points/${id}.json`);
-  return ai ? ai.points.flatMap((p, i) => (kindOf(ai, i, 2026) === "new" ? [[p.lon, p.lat] as [number, number]] : [])) : [];
+  return ai ? ai.points.flatMap((p, i) => (kindOf(ai, i, Number(LAST)) === "new" ? [[p.lon, p.lat] as [number, number]] : [])) : [];
 }
 
 export type ModelRow = {
@@ -31,5 +31,11 @@ export type ModelRow = {
 export type ModelData = {
   info: { model: string; setup: string; features: string[]; cutoff: number; train_rows: number; train_sites: number; test_sites: number; scores: Record<string, number> };
   results: ModelRow[];
+};
+/** The result of the 300 points of 2025 that people checked by eye. Written by ml/score_check_points.py. */
+type Share = { found_pct: number; found_range: [number, number]; right_when_mine_pct: number; right_when_mine_range: [number, number] };
+export type Checked = Share & {
+  year: number; points: number; sure: number; agree_pct: number; agree_of: number; false_alarm_pct: number; tavan_found_pct: number;
+  largest3: Share; others: Share; before: { found_pct: number; false_alarm_pct: number; tavan_found_pct: number };
 };
 export type Example = { label: number; source: "near" | "far"; lat: number; lon: number; values: Record<string, number> };

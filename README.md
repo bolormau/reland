@@ -36,26 +36,26 @@ ReLand gives inspectors an independent starting point. It uses free satellite im
 
 <table>
 <tr>
-<td align="center" valign="top" width="50%"><h3>4 of 23</h3>mining areas show clear growth from 2019 to 2026</td>
-<td align="center" valign="top" width="50%"><h3>13.2%</h3>of ordinary desert is mistaken for a mine (simple rule: 25.3%)</td>
+<td align="center" valign="top" width="50%"><h3>4 of 23</h3>mining areas show clear growth from 2019 to 2025</td>
+<td align="center" valign="top" width="50%"><h3>92%</h3>of the mine points at the 3 largest mines were found, checked by eye. In the other 20 areas: 51%</td>
 </tr>
 <tr>
-<td align="center" valign="top" width="50%"><h3>0.675</h3>mean F1 score on areas the model had never seen (simple rule: 0.630)</td>
+<td align="center" valign="top" width="50%"><h3>0.687</h3>mean F1 score on areas the model had never seen (simple rule: 0.630)</td>
 <td align="center" valign="top" width="50%"><h3>28 of 29</h3>AI test questions were right in all three final runs</td>
 </tr>
 </table>
 
-**Where to inspect first: growth from 2019 to 2026**
+**Where to inspect first: growth from 2019 to 2025**
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/growth-dark.svg">
-<img src="docs/images/growth-light.svg" width="100%" alt="Growth in km² with 90% ranges: Nariin Sukhait 8.83 (4.21–13.38), Oyu Tolgoi 7.55 (2.39–12.84), Area 04 4.77 (3.20–6.31), Area 08 1.54 (0.57–2.43)">
+<img src="docs/images/growth-light.svg" width="100%" alt="Growth in km² with 90% ranges: Tavan Tolgoi 22.63 (14.62–31.26), Oyu Tolgoi 10.47 (5.94–15.38), Nariin Sukhait 9.45 (5.79–13.13), Area 04 8.08 (6.84–9.33)">
 </picture>
 
 <sub>Each dot is our estimate, and each line is its 90% range.</sub>
 
 > [!IMPORTANT]
-> All changes are provisional: nothing has been confirmed on site yet. The model cannot measure 5 areas reliably, including Tavan Tolgoi, the largest. The app says so and asks a person to look instead.
+> All changes are provisional: nothing has been confirmed on site yet. The areas are estimates and can be too large, because the AI also counts ground between pits (most clearly in Area 04). The model cannot measure 5 areas reliably. The app says so and asks a person to look instead.
 
 ## Explore the map
 
@@ -63,16 +63,16 @@ Drag and zoom to separate the groups, then click a pin to see the result for tha
 
 ```geojson
 {"type":"FeatureCollection","features":[
-  {"type": "Feature", "properties": {"Area": "Tavan Tolgoi", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [105.4733, 43.6288]}},
-  {"type": "Feature", "properties": {"Area": "Oyu Tolgoi", "Result": "Expanded", "Growth 2019–2026": "+7.55 km² (90% range 2.39–12.84)"}, "geometry": {"type": "Point", "coordinates": [106.8886, 43.0168]}},
-  {"type": "Feature", "properties": {"Area": "Nariin Sukhait", "Result": "Expanded", "Growth 2019–2026": "+8.83 km² (90% range 4.21–13.38)"}, "geometry": {"type": "Point", "coordinates": [101.2609, 43.0044]}},
-  {"type": "Feature", "properties": {"Area": "Area 04", "Result": "Expanded", "Growth 2019–2026": "+4.77 km² (90% range 3.2–6.31)"}, "geometry": {"type": "Point", "coordinates": [105.2151, 43.5928]}},
+  {"type": "Feature", "properties": {"Area": "Tavan Tolgoi", "Result": "Expanded", "Growth 2019–2025": "+22.63 km² (90% range 14.62–31.26)"}, "geometry": {"type": "Point", "coordinates": [105.4733, 43.6288]}},
+  {"type": "Feature", "properties": {"Area": "Oyu Tolgoi", "Result": "Expanded", "Growth 2019–2025": "+10.47 km² (90% range 5.94–15.38)"}, "geometry": {"type": "Point", "coordinates": [106.8886, 43.0168]}},
+  {"type": "Feature", "properties": {"Area": "Nariin Sukhait", "Result": "Expanded", "Growth 2019–2025": "+9.45 km² (90% range 5.79–13.13)"}, "geometry": {"type": "Point", "coordinates": [101.2609, 43.0044]}},
+  {"type": "Feature", "properties": {"Area": "Area 04", "Result": "Expanded", "Growth 2019–2025": "+8.08 km² (90% range 6.84–9.33)"}, "geometry": {"type": "Point", "coordinates": [105.2151, 43.5928]}},
   {"type": "Feature", "properties": {"Area": "Area 05", "Result": "No clear change"}, "geometry": {"type": "Point", "coordinates": [104.162, 44.3733]}},
   {"type": "Feature", "properties": {"Area": "Area 06", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [106.8975, 43.1403]}},
   {"type": "Feature", "properties": {"Area": "Area 07", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [106.1553, 44.0433]}},
-  {"type": "Feature", "properties": {"Area": "Area 08", "Result": "Expanded", "Growth 2019–2026": "+1.54 km² (90% range 0.57–2.43)"}, "geometry": {"type": "Point", "coordinates": [105.7235, 43.1419]}},
+  {"type": "Feature", "properties": {"Area": "Area 08", "Result": "No clear change"}, "geometry": {"type": "Point", "coordinates": [105.7235, 43.1419]}},
   {"type": "Feature", "properties": {"Area": "Area 09", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [104.3365, 44.363]}},
-  {"type": "Feature", "properties": {"Area": "Area 10", "Result": "No clear change"}, "geometry": {"type": "Point", "coordinates": [101.7176, 42.9827]}},
+  {"type": "Feature", "properties": {"Area": "Area 10", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [101.7176, 42.9827]}},
   {"type": "Feature", "properties": {"Area": "Area 11", "Result": "Needs a visual check"}, "geometry": {"type": "Point", "coordinates": [107.0157, 42.9343]}},
   {"type": "Feature", "properties": {"Area": "Area 12", "Result": "No clear change"}, "geometry": {"type": "Point", "coordinates": [107.1282, 42.885]}},
   {"type": "Feature", "properties": {"Area": "Area 13", "Result": "Too small to measure"}, "geometry": {"type": "Point", "coordinates": [101.5154, 42.9847]}},
@@ -99,7 +99,7 @@ Click any picture to open that page in the live app.
 
 Pick an area and move through the years. White dots mark newly disturbed land, and the panel shows the measured area with its range.
 
-<a href="https://reland-smoky.vercel.app/map#omn-02"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/change.jpg"><img src="docs/images/timeline.webp" width="100%" alt="The map of Oyu Tolgoi moves from 2019 to 2026 while newly disturbed points appear"></picture></a>
+<a href="https://reland-smoky.vercel.app/map#omn-02"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/change.jpg"><img src="docs/images/timeline.webp" width="100%" alt="The map of Oyu Tolgoi moves from 2019 to 2025 while newly disturbed points appear"></picture></a>
 
 ### 2. Check it with your own eyes
 
@@ -138,8 +138,8 @@ The app works in Mongolian and English, in light and dark mode, and on phones, t
 
 | Try this | Open |
 |---|---|
-| Compare 2019 and 2025 at the area with the most growth | [Nariin Sukhait](https://reland-smoky.vercel.app/map#omn-03) |
-| See how the app handles an area that it cannot measure | [Tavan Tolgoi](https://reland-smoky.vercel.app/map#omn-01) |
+| Compare 2019 and 2025 at the area with the most growth | [Tavan Tolgoi](https://reland-smoky.vercel.app/map#omn-01) |
+| See how the app handles an area that it cannot measure | [Area 06](https://reland-smoky.vercel.app/map#omn-06) |
 | Ask *Хаанаас эхэлж шалгах вэ?* (Where should I start?) | [Ask ReLand](https://reland-smoky.vercel.app/ask) |
 
 ## How it works
@@ -147,9 +147,9 @@ The app works in Mongolian and English, in light and dark mode, and on phones, t
 ```mermaid
 flowchart LR
   L["7 laws and<br>4 orders"] --> G
-  A["Sentinel-2 images<br>2019–2026"] --> B["Up to 450 points<br>per area, every summer"]
+  A["Sentinel-2 images and<br>Google embeddings<br>2019–2025"] --> B["Up to 450 points<br>per area, every year"]
   M["2019 mine map<br>Maus et al."] --> B
-  B --> C["Random Forest<br>mine or not a mine"]
+  B --> C["Average of two<br>Random Forests<br>mine or not a mine"]
   C --> D["Change in km²<br>with a 90% range"]
   D --> F["Code draws<br>the conclusions"]
   D --> E["Inspection list,<br>map and sheet"]
@@ -175,18 +175,32 @@ We trained on 13,099 points from 54 Gobi sites and scored the models on 23 Ömn�
 | Simple rule (one feature) | 0.630 | 0.523 | 0.623 | 25.3% |
 | Logistic Regression | 0.668 | 0.654 | 0.649 | 15.2% |
 | XGBoost | 0.673 | 0.681 | 0.623 | 14.2% |
-| **Random Forest (in the app)** | **0.675** | **0.695** | **0.614** | **13.2%** |
+| Random Forest (in the app until this version) | 0.675 | 0.695 | 0.614 | 13.2% |
+| **Average of two Random Forests (in the app)** | **0.687** | **0.778** | **0.625** | **8.4%** |
 
 *False alarms: the share of ordinary desert, more than 5 km from any mine, that a model calls a mine.*
 
-The three models score almost the same, and results differ a lot between sites: the worst scored only 0.09.
+The second forest also reads Google's AlphaEarth satellite embeddings, 64 numbers that summarise one year of satellite data. Results differ a lot between sites: at the worst one the model found no mine at all (0.00).
+
+### 300 points checked by eye
+
+Cross-validation uses the 2019 borders, which are not exact. So a person looked at 300 points on sharp 2025 images without seeing the AI's answer. We fixed six rules before scoring, and the new model passed all six.
+
+| Where | Mine points found | Right when it says "mine" |
+|---|:---:|:---:|
+| 3 largest mines | 92% (86–97) | 80% (71–89) |
+| Other 20 areas | 51% (23–85) | 22% (8–38) |
+| All areas | 67% (48–86) | 36% (24–50) |
+
+*In brackets: the 90% range. The previous model found 51% of all mine points, and 34% at Tavan Tolgoi; the new one finds 76% there. The split by size was made after scoring.* [Full method and results](docs/experiments/checked_points.md).
 
 <details>
 <summary><b>Experiments we tried</b></summary>
 
 | Idea | Result | Decision |
 |---|---|---|
-| Add Google satellite embeddings | Logistic Regression reached a site F1 of 0.688 with 7.4% false alarms | Not used: the embeddings did not cover 2026 |
+| [Add Google satellite embeddings](docs/experiments/embeddings.md) and average two forests | The share of the 2019 mine found at Tavan Tolgoi rose from 41% to 65%, and false alarms on reference land fell from 11.8% to 7.0% | **Used in the app.** The cost: change is measured to 2025, because there are no 2026 embeddings yet |
+| [Add Sentinel-1 radar](docs/experiments/radar.md) | The test was stopped: too few radar images in 2019 | Not used |
 | [Add undisturbed land near mines](docs/experiments/hard_negatives.md) as "not a mine" | False alarms on that land fell from 12.6% to 10.4%, but site F1 fell from 0.675 to 0.666 | Kept the current model |
 | [Teach the model grey waste dumps](docs/experiments/grey_dumps.md) | It found 46% of Tavan Tolgoi instead of 41%, but site F1 fell to 0.644 | Kept the current model |
 
@@ -211,9 +225,10 @@ The first run is the fairest score, because we used the same questions to fix th
 | First run, one pass (12/08) | 17 / 20 | – |
 | One pass after fixes and law search (12/08–12/14) | 18–19 / 20 | 5–6 / 8 |
 | 3 runs, before the law fixes (12/14) | 18.7 / 20 on average | 6.3 / 8 on average |
-| **3 runs, final version (12/14)** | **19 / 20** in every run | **9 / 9** in every run |
+| 3 runs, after the law fixes (12/14) | 19 / 20 in every run | 9 / 9 in every run |
+| **3 runs, with the new model (12/18)** | **19 / 20** in every run | **9 / 9** in every run |
 
-The last row has one more law question and stricter checks. The one miss is question 20: the answer is right, but it does not name Tavan Tolgoi, which the check now expects.
+The last two rows have one more law question and stricter checks. The one miss is question 20: the answer is right, but it does not name Area 06, which the check expects.
 
 To run the tests: `python genai/run_test.py <run name> [questions file] --repeat=3`. The questions are in `genai/questions.json` and `genai/questions_law.json`.
 
@@ -253,11 +268,12 @@ Open http://localhost:3000. The map and sheets work without a key. New AI answer
 <details>
 <summary><b>Train the model again</b></summary>
 
-First run `ml/notebooks/01_data_extraction.ipynb` and `ml/colab_area_points.py` in Colab. Then:
+First run `ml/notebooks/01_data_extraction.ipynb` `ml/colab_area_points.py` and `ml/colab_area_embeddings.py` in Colab. Then:
 
 ```bash
-python ml/train.py v3_train.csv                           # compares the models and saves the best one
-python ml/build_changes.py area_points.csv v3_train.csv   # measures change and updates mines.json
+python ml/train.py v3_train.csv                           # compares the models and saves the first forest
+python ml/build_average.py v3_train.csv                   # trains the second forest and scores the average
+python ml/build_changes.py area_points_yearly.csv v3_train.csv area_embeddings.csv   # measures change, updates mines.json
 python genai/run_test.py my_run                           # runs the 20 questions (needs GEMINI_API_KEY)
 cd backend && python make_notes.py                        # writes the AI notes again (needs GEMINI_API_KEY)
 ```
@@ -273,7 +289,7 @@ The scripts in `web/scripts/` download the yearly images and photo dates.
 |---|---|---|
 | `GET /health` | Status, and whether the model and AI are ready | – |
 | `GET /mines`, `GET /mines/{id}` | All areas, or one area | 404 unknown area |
-| `POST /predict` | `probability`, `is_mine` and `cutoff` for one pixel | 422 bad input, 503 no model |
+| `POST /predict` | `probability`, `is_mine` and `cutoff` for one pixel. Needs its satellite values and `emb`, the 64 embedding numbers as signed bytes | 422 bad input, 503 no model |
 | `POST /explain/{id}` | `text` and `parts`: `observed`, `why`, `check` | 429, 502, 503 |
 | `POST /ask` | `answer`, `answered`, `sources`, and a legal `notice` for law questions | 429, 502, 503 |
 
@@ -315,6 +331,7 @@ frontend/   first Leaflet prototype
 | Source | Used for | Licence or terms |
 |---|---|---|
 | [Sentinel-2](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED) (Copernicus) | Model input | Free and open, with credit |
+| [AlphaEarth Foundations Satellite Embedding](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL), produced by Google and Google DeepMind | Model input | CC BY 4.0 |
 | [Maus et al. (2022)](https://doi.org/10.1594/PANGAEA.942325) | 2019 mine borders | CC BY-SA 4.0 |
 | [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2019–2025 | Yearly images in the app | CC BY-NC-SA 4.0, **non-commercial only** |
 | Esri World Imagery and World Elevation | Sharpest photo, terrain | Esri terms, credit shown on the map |

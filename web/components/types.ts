@@ -21,13 +21,13 @@ export type Area = {
   /** From the yearly measurement (one AI run per summer). Absent until that data is merged. */
   trend?: { km2_per_year: number; range: [number, number]; years: number[] } | null;
   cloudy_years?: number[];
-  /** Share of points by what happened to them. A change counts only if 2023 and 2026 agree. */
+  /** Share of points by what happened to them. A change counts only if 2023 and 2025 agree. */
   point_change?: { in_points: number; out_points: number; in_stay_pct: number; in_back_pct: number; out_new_pct: number; ref_new_pct: number } | null;
   priority_rank?: number;
 };
 
 export const YEAR = "2019";
-export const LAST = "2026";
+export const LAST = "2025";
 export const km2 = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: v < 10 ? 2 : 1, maximumFractionDigits: v < 10 ? 2 : 1 });
 /** Unnamed areas get a neutral label. We never guess a name. English names come from the expert review. */
 export const title = (a: Area, lang: Lang = "mn") =>
@@ -71,8 +71,8 @@ export type AiPoints = {
   points: { lon: number; lat: number; part: "in" | "out" | "ref"; p: number[]; v: number[][] }[];
 };
 /** What happened to one point since 2019, as known in the given year.
- *  Works with 3 measured years (2019, 2023, 2026) or one per summer; only those three are compared.
- *  "new" and "back" need the same answer in 2023 and 2026. "once" was seen for the first time in 2026, so nothing confirms it yet.
+ *  Works with 3 measured years (2019, 2023, 2025) or one per summer; only those three are compared.
+ *  "new" and "back" need the same answer in 2023 and 2025. "once" was seen for the first time in 2025, so nothing confirms it yet.
  *  Points that jump back and forth are left out, because they are probably model mistakes. */
 export type Kind = "new" | "stay" | "back" | "once" | null;
 export function kindOf(ai: AiPoints, i: number, year: number): Kind {
@@ -84,7 +84,7 @@ export function kindOf(ai: AiPoints, i: number, year: number): Kind {
   if (a || part !== "out" || !c) return null;
   return b ? (year >= MID ? "new" : null) : year >= LATEST ? "once" : null;
 }
-const FIRST = 2019, MID = 2023, LATEST = 2026;
+const FIRST = 2019, MID = 2023, LATEST = 2025;
 /** The years the model was run for, until a points file says otherwise. */
 export const MEASURED = [FIRST, MID, LATEST];
 /** The given year if the model was run for it, else the latest measured year before it. That result stays on the map. */

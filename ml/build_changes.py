@@ -1,47 +1,46 @@
-"""Estimate each area's disturbed land and relative vegetation for every measured year (2019-2026), and update mines.json.
+"""Estimate each area's disturbed land and relative vegetation for every measured year (2019-2025), and update mines.json.
 
-Usage: python ml/build_changes.py <area_points_yearly.csv or area_points.csv> <v3_train.csv>
+Usage: python ml/build_changes.py <area_points_yearly.csv> <v3_train.csv> <area_embeddings.csv>
 
 Method: the same points and the same model are used in every year.
-Each area is measured with a model trained WITHOUT that area. Otherwise the model remembers the 2019 pixels it was
+The model is the average of two Random Forests, one with Google's satellite embeddings (ml/build_average.py). The embeddings end in 2025, so the app does too.
+Each area is measured with models trained WITHOUT that area and without any point within about 20 km, exactly as in ml/experiments/embeddings.py. Otherwise the model remembers the 2019 pixels it was
 trained on, finds more mine in 2019 than in other years, and shows false decreases.
   disturbed area = km2 inside the 2019 border x share of points called "mine"
                  + km2 within 1 km outside it x (share called "mine" - share in the undisturbed reference ring)
 The reference ring (2-5 km away) shows how often the model is wrong on ordinary desert in that year.
 A change is shown only if its 90% bootstrap interval excludes zero. Areas under 0.5 km2 are too small to measure.
 If the model finds less than half of the mapped 2019 mine, it is not reliable there and no change is shown.
-Yearly data (2019-2026): a cloudy summer leaves a gap for that point, not a lost point. A year is used only if at least
+Yearly data (2019-2025): a cloudy summer leaves a gap for that point, not a lost point. A year is used only if at least
 half of the points in each part were clear; skipped years are listed in cloudy_years. With 5 or more usable years the
 trend is the least-squares slope in km2 per year, with a 90% range from resampling points.
-No labels exist after ~2019, so every result is provisional.
+No borders exist after ~2019, so every result is provisional. 300 points of 2025 were checked by eye (docs/experiments/checked_points.md).
 """
 import json
 import sys
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
-from sklearn.base import clone
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "experiments"))
+from embeddings import E, F, check_match, predict  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 MIN_KM2, MIN_FOUND, BOOT = 0.5, 0.5, 1000
 MIN_CLEAR, MIN_TREND_YEARS, BOOT_TREND = 0.5, 5, 300  # a year needs half the points clear; a trend needs 5 years
 info = json.loads((ROOT / "backend/models/model_info.json").read_text())
-model = joblib.load(ROOT / "backend/models/model.joblib")
-a = pd.read_csv(sys.argv[1])
-v3 = pd.read_csv(sys.argv[2])
-a["prob"] = np.nan
-for aid, pts in a.groupby("aid"):
-    # Leave out every training site that has a point near this area.
-    near = v3["lon"].between(pts["lon"].min() - 0.02, pts["lon"].max() + 0.02) & v3["lat"].between(pts["lat"].min() - 0.02, pts["lat"].max() + 0.02)
-    tr = v3[~v3["group"].isin(v3.loc[near, "group"].unique())]
-    m_ = clone(model).fit(tr[info["features"]], tr["label"])
-    a.loc[pts.index, "prob"] = m_.predict_proba(pts[info["features"]])[:, 1]
+a, v3, emb = (pd.read_csv(p) for p in sys.argv[1:4])
+check_match(v3, emb)
+# Only the years that have embeddings stay.
+a = a.merge(emb.loc[emb.aid != "check", ["pid", "year"] + E], on=["pid", "year"], validate="one_to_one")
+clear = a.dropna(subset=F + E)
+a["prob"] = predict(v3, clear).set_index(["pid", "year"])["average"].reindex(pd.MultiIndex.from_frame(a[["pid", "year"]])).values
+a = a[a["prob"].notna()].copy()
 a["mine"] = (a["prob"] >= info["cutoff"]).astype(float)
 years = sorted(a["year"].unique())
 first, last = years[0], years[-1]
-# The point history (new / still / possibly recovered) needs two later years that agree: 2023 and 2026, as before.
+# The point history (new / still / possibly recovered) needs two later years that agree: 2023 and the last one, 2025.
 MID = 2023 if 2023 in years else years[len(years) // 2]
 THREE = [first, MID, last]
 rng = np.random.default_rng(42)
@@ -57,7 +56,7 @@ mines = json.loads(path.read_text())
 for mine in mines:
     s = a[a["aid"] == mine["id"]]
     km2 = s.groupby("part")["part_km2"].first()
-    # t: points with a clear image in 2019, 2023 and 2026. The change and its range compare the same points (paired).
+    # t: points with a clear image in 2019, 2023 and 2025. The change and its range compare the same points (paired).
     # tall: every point and every year; a cloudy summer leaves a gap, not a lost point.
     tall = {part: s[s["part"] == part].pivot(index="pid", columns="year", values="mine").reindex(columns=years) for part in ["in", "out", "ref"]}
     t = {k: v[THREE].dropna() for k, v in tall.items()}
@@ -102,7 +101,7 @@ for mine in mines:
     mine["change_range_km2"] = [round(float(lo), 2), round(float(hi), 2)] if big else None
     mine["change_pct"] = round(100 * (est[last] - est[first]) / est[first], 1) if big and clear and est[first] > 0 else None
     mine["change_status"] = "too_small" if mine["area_km2"]["2019"] < MIN_KM2 else "unreliable" if found < MIN_FOUND else "unclear" if not clear else "growth" if lo > 0 else "decline"
-    # What happened to each point. A change counts only if 2023 and 2026 agree, which removes most one-year mistakes.
+    # What happened to each point. A change counts only if 2023 and 2025 agree, which removes most one-year mistakes.
     # The same numbers for the reference ring show how many changes the model "sees" on land that nobody touched.
     if big:
         pct = lambda v: round(100 * float(v.mean()), 1)
@@ -130,10 +129,10 @@ for r, m in enumerate(sorted(mines, key=order), 1):
 INPUTS = ["B2", "B3", "B4", "B8", "B11", "B12", "B4_tex", "B11_tex", "NDVI_tex"]
 out = ROOT / "web/public/data/points"
 out.mkdir(exist_ok=True)
-# A point is shown if 2019, 2023 and 2026 are clear. A cloudy year in between repeats the year before it,
+# A point is shown if 2019, 2023 and 2025 are clear. A cloudy year in between repeats the year before it,
 # like the map, which keeps the last measured result until the next one.
 for aid, s in a.dropna(subset=INPUTS).groupby("aid"):
-    pts = []
+    pts, codes = [], []
     for (part, _), g in s.groupby(["part", "pid"]):
         g = g.set_index("year").reindex(years)
         if g.loc[THREE, "prob"].isna().any():
@@ -141,7 +140,11 @@ for aid, s in a.dropna(subset=INPUTS).groupby("aid"):
         g = g.ffill()
         pts.append({"lon": round(g["lon"].iloc[0], 5), "lat": round(g["lat"].iloc[0], 5), "part": part, "p": [round(v, 2) for v in g["prob"]],
                     "v": [[round(x, 4) for x in r] for r in g[INPUTS].values.tolist()]})
+        # Google stores each embedding number as one signed byte q, with value = sign(q) * (q / 127.5)^2. We store the same byte.
+        x = g[E].values
+        codes.append(np.round(np.sign(x) * np.sqrt(np.abs(x)) * 127.5).astype(np.int8))
     (out / f"{aid}.json").write_text(json.dumps({"years": [int(y) for y in years], "inputs": INPUTS, "cutoff": info["cutoff"], "points": pts}, separators=(",", ":")))
+    (out / f"{aid}.emb.bin").write_bytes(np.stack(codes).tobytes())  # points x years x 64, read only when a point is tapped
 
 text = json.dumps(mines, ensure_ascii=False, indent=1)
 path.write_text(text)

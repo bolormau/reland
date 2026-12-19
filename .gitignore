@@ -35,9 +35,10 @@ out/
 *.parquet
 *.zip
 
-# --- Models (to check: how the backend gets model.joblib at deploy) ---
+# --- Models (only the two that the API uses are in git) ---
 *.joblib
 !backend/models/model.joblib
+!backend/models/model_emb.joblib
 *.pkl
 
 # --- OS / editor ---
