@@ -1,0 +1,244 @@
+{
+ "type": "FeatureCollection",
+ "note": "Sample plots chosen by the ReLand team from satellite images, 2026-12-15. They are not a company's rehabilitation plots. The claim is a test question, not something a company said.",
+ "sample": true,
+ "box": [
+  105.37,
+  43.53,
+  105.64,
+  43.73
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "P1",
+    "name_mn": "Хуучин овоолго",
+    "name_en": "Old mound",
+    "why_mn": "Хэлбэр нь олон жил бараг өөрчлөгдөөгүй овоолго.",
+    "why_en": "A mound whose shape has hardly changed for years.",
+    "claim": {
+     "year": 2023,
+     "kind": "biological",
+     "test": true
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.46777,
+       43.606541
+      ],
+      [
+       105.473967,
+       43.606695
+      ],
+      [
+       105.477297,
+       43.604701
+      ],
+      [
+       105.47702,
+       43.6011
+      ],
+      [
+       105.473289,
+       43.599315
+      ],
+      [
+       105.468335,
+       43.599515
+      ],
+      [
+       105.465629,
+       43.602048
+      ],
+      [
+       105.46565,
+       43.604749
+      ],
+      [
+       105.46777,
+       43.606541
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "P2",
+    "name_mn": "Өмнөд овоолго",
+    "name_en": "South dump",
+    "why_mn": "2019 оноос өмнө байсан, одоо ч ашиглаж буй овоолго.",
+    "why_en": "A dump that existed before 2019 and is still in use.",
+    "claim": {
+     "year": 2023,
+     "kind": "technical",
+     "test": true
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.473722,
+       43.575452
+      ],
+      [
+       105.481152,
+       43.575421
+      ],
+      [
+       105.481063,
+       43.564166
+      ],
+      [
+       105.473633,
+       43.564197
+      ],
+      [
+       105.473722,
+       43.575452
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "P3",
+    "name_mn": "Шинэ овоолго",
+    "name_en": "New dump",
+    "why_mn": "2022 он хүртэл хөндөгдөөгүй, дараа нь овоолгоор дарагдсан газар.",
+    "why_en": "Land that was untouched until 2022 and was then covered by a dump.",
+    "claim": {
+     "year": 2023,
+     "kind": "technical",
+     "test": true
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.494211,
+       43.582119
+      ],
+      [
+       105.508455,
+       43.582056
+      ],
+      [
+       105.508311,
+       43.564949
+      ],
+      [
+       105.494071,
+       43.565011
+      ],
+      [
+       105.494211,
+       43.582119
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "P4",
+    "name_mn": "Баруун ухаш",
+    "name_en": "West pit",
+    "why_mn": "Ил уурхайн баруун үзүүр.",
+    "why_en": "The western end of the open pit.",
+    "claim": {
+     "year": 2023,
+     "kind": "technical",
+     "test": true
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.419073,
+       43.642296
+      ],
+      [
+       105.427766,
+       43.644335
+      ],
+      [
+       105.437065,
+       43.6443
+      ],
+      [
+       105.437044,
+       43.641328
+      ],
+      [
+       105.419063,
+       43.640945
+      ],
+      [
+       105.419073,
+       43.642296
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "P5",
+    "name_mn": "Хөндөгдөөгүй газар",
+    "name_en": "Untouched land",
+    "why_mn": "Аргыг шалгах зорилгоор сонгосон, уурхайн гаднах газар.",
+    "why_en": "Land outside the mine, chosen to test the method.",
+    "claim": {
+     "year": 2023,
+     "kind": "technical",
+     "test": true
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       105.560074,
+       43.604349
+      ],
+      [
+       105.574942,
+       43.604276
+      ],
+      [
+       105.574857,
+       43.595273
+      ],
+      [
+       105.559991,
+       43.595346
+      ],
+      [
+       105.560074,
+       43.604349
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "made": "2026-12-15"
+}

@@ -1,0 +1,726 @@
+{
+ "id": "omn-01",
+ "sample": true,
+ "made": "2026-12-15",
+ "shown": [
+  2019,
+  2022,
+  2026
+ ],
+ "dry_years": [
+  2022,
+  2026
+ ],
+ "dates": {
+  "2019": [
+   "2019-06-04",
+   "2019-06-07",
+   "2019-07-02",
+   "2019-08-26",
+   "2019-08-28",
+   "2019-09-10",
+   "2019-09-15",
+   "2019-09-17"
+  ],
+  "2020": [
+   "2020-06-08",
+   "2020-08-27",
+   "2020-09-04",
+   "2020-09-06",
+   "2020-09-09",
+   "2020-09-19",
+   "2020-09-21",
+   "2020-09-26"
+  ],
+  "2021": [
+   "2021-06-08",
+   "2021-06-26",
+   "2021-07-18",
+   "2021-08-05",
+   "2021-08-20",
+   "2021-08-22",
+   "2021-09-09",
+   "2021-09-21"
+  ],
+  "2022": [
+   "2022-06-01",
+   "2022-06-23",
+   "2022-08-12",
+   "2022-08-15",
+   "2022-08-25",
+   "2022-08-30",
+   "2022-09-06",
+   "2022-09-26"
+  ],
+  "2023": [
+   "2023-06-13",
+   "2023-06-26",
+   "2023-07-26",
+   "2023-07-28",
+   "2023-08-07",
+   "2023-08-17",
+   "2023-08-30",
+   "2023-09-29"
+  ],
+  "2024": [
+   "2024-06-10",
+   "2024-07-12",
+   "2024-07-22",
+   "2024-08-04",
+   "2024-08-06",
+   "2024-08-26",
+   "2024-08-29",
+   "2024-09-25"
+  ],
+  "2025": [
+   "2025-07-25",
+   "2025-08-08",
+   "2025-08-19",
+   "2025-09-03",
+   "2025-09-05",
+   "2025-09-08",
+   "2025-09-17",
+   "2025-09-18"
+  ],
+  "2026": [
+   "2026-07-12",
+   "2026-07-25",
+   "2026-08-06",
+   "2026-08-11",
+   "2026-08-29",
+   "2026-09-20",
+   "2026-09-22",
+   "2026-09-28"
+  ]
+ },
+ "false_worked": 0.02,
+ "patches": 2483,
+ "rules": {
+  "worked": 0.2,
+  "some": 0.1,
+  "plants": 10,
+  "quiet": 2
+ },
+ "plots": [
+  {
+   "id": "P1",
+   "name_mn": "Хуучин овоолго",
+   "name_en": "Old mound",
+   "why_mn": "Хэлбэр нь олон жил бараг өөрчлөгдөөгүй овоолго.",
+   "why_en": "A mound whose shape has hardly changed for years.",
+   "ha": 63.8,
+   "lat": 43.60308,
+   "lon": 105.47112,
+   "claim": {
+    "year": 2023,
+    "kind": "biological",
+    "test": true
+   },
+   "since_claim": 0.071,
+   "years": [
+    {
+     "year": 2019,
+     "changed": null,
+     "plants": null,
+     "dry": null
+    },
+    {
+     "year": 2020,
+     "changed": 0.092,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2021,
+     "changed": 0.002,
+     "plants": 1,
+     "dry": false
+    },
+    {
+     "year": 2022,
+     "changed": 0.01,
+     "plants": null,
+     "dry": true
+    },
+    {
+     "year": 2023,
+     "changed": 0.066,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2024,
+     "changed": 0.022,
+     "plants": 1,
+     "dry": false
+    },
+    {
+     "year": 2025,
+     "changed": 0.038,
+     "plants": 1,
+     "dry": false
+    },
+    {
+     "year": 2026,
+     "changed": 0.003,
+     "plants": null,
+     "dry": true
+    }
+   ],
+   "last_worked": null,
+   "last_change": null,
+   "quiet_summers": 7,
+   "state": "quiet",
+   "plants": "bare",
+   "answer": "unclear",
+   "outline": [
+    [
+     0.3623,
+     0.2581
+    ],
+    [
+     0.6039,
+     0.2452
+    ],
+    [
+     0.7343,
+     0.3871
+    ],
+    [
+     0.7246,
+     0.6452
+    ],
+    [
+     0.5797,
+     0.7742
+    ],
+    [
+     0.3865,
+     0.7613
+    ],
+    [
+     0.2802,
+     0.5806
+    ],
+    [
+     0.2802,
+     0.3871
+    ],
+    [
+     0.3623,
+     0.2581
+    ]
+   ],
+   "on_map": [
+    [
+     0.3502,
+     0.4791
+    ],
+    [
+     0.3822,
+     0.4774
+    ],
+    [
+     0.3995,
+     0.4962
+    ],
+    [
+     0.3982,
+     0.5303
+    ],
+    [
+     0.379,
+     0.5474
+    ],
+    [
+     0.3534,
+     0.5457
+    ],
+    [
+     0.3393,
+     0.5218
+    ],
+    [
+     0.3393,
+     0.4962
+    ],
+    [
+     0.3502,
+     0.4791
+    ]
+   ]
+  },
+  {
+   "id": "P2",
+   "name_mn": "Өмнөд овоолго",
+   "name_en": "South dump",
+   "why_mn": "2019 оноос өмнө байсан, одоо ч ашиглаж буй овоолго.",
+   "why_en": "A dump that existed before 2019 and is still in use.",
+   "ha": 75.0,
+   "lat": 43.56981,
+   "lon": 105.47739,
+   "claim": {
+    "year": 2023,
+    "kind": "technical",
+    "test": true
+   },
+   "since_claim": 0.595,
+   "years": [
+    {
+     "year": 2019,
+     "changed": null,
+     "plants": null,
+     "dry": null
+    },
+    {
+     "year": 2020,
+     "changed": 0.247,
+     "plants": 1,
+     "dry": false
+    },
+    {
+     "year": 2021,
+     "changed": 0.337,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2022,
+     "changed": 0.062,
+     "plants": null,
+     "dry": true
+    },
+    {
+     "year": 2023,
+     "changed": 0.05,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2024,
+     "changed": 0.3,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2025,
+     "changed": 0.1,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2026,
+     "changed": 0.251,
+     "plants": null,
+     "dry": true
+    }
+   ],
+   "last_worked": 2026,
+   "last_change": 2026,
+   "quiet_summers": 0,
+   "state": "worked",
+   "plants": "bare",
+   "answer": "no",
+   "outline": [
+    [
+     0.4082,
+     0.2405
+    ],
+    [
+     0.5981,
+     0.2405
+    ],
+    [
+     0.5981,
+     0.7679
+    ],
+    [
+     0.4082,
+     0.7679
+    ],
+    [
+     0.4082,
+     0.2405
+    ]
+   ],
+   "on_map": [
+    [
+     0.3822,
+     0.7737
+    ],
+    [
+     0.4206,
+     0.7737
+    ],
+    [
+     0.4206,
+     0.8804
+    ],
+    [
+     0.3822,
+     0.8804
+    ],
+    [
+     0.3822,
+     0.7737
+    ]
+   ]
+  },
+  {
+   "id": "P3",
+   "name_mn": "Шинэ овоолго",
+   "name_en": "New dump",
+   "why_mn": "2022 он хүртэл хөндөгдөөгүй, дараа нь овоолгоор дарагдсан газар.",
+   "why_en": "Land that was untouched until 2022 and was then covered by a dump.",
+   "ha": 218.5,
+   "lat": 43.57353,
+   "lon": 105.50126,
+   "claim": {
+    "year": 2023,
+    "kind": "technical",
+    "test": true
+   },
+   "since_claim": 0.411,
+   "years": [
+    {
+     "year": 2019,
+     "changed": null,
+     "plants": null,
+     "dry": null
+    },
+    {
+     "year": 2020,
+     "changed": 0.027,
+     "plants": 1,
+     "dry": false
+    },
+    {
+     "year": 2021,
+     "changed": 0.008,
+     "plants": 6,
+     "dry": false
+    },
+    {
+     "year": 2022,
+     "changed": 0.059,
+     "plants": null,
+     "dry": true
+    },
+    {
+     "year": 2023,
+     "changed": 0.231,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2024,
+     "changed": 0.451,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2025,
+     "changed": 0.299,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2026,
+     "changed": 0.221,
+     "plants": null,
+     "dry": true
+    }
+   ],
+   "last_worked": 2026,
+   "last_change": 2026,
+   "quiet_summers": 0,
+   "state": "worked",
+   "plants": "bare",
+   "answer": "no",
+   "outline": [
+    [
+     0.3825,
+     0.2382
+    ],
+    [
+     0.6216,
+     0.2382
+    ],
+    [
+     0.6216,
+     0.7645
+    ],
+    [
+     0.3825,
+     0.7645
+    ],
+    [
+     0.3825,
+     0.2382
+    ]
+   ],
+   "on_map": [
+    [
+     0.4878,
+     0.7096
+    ],
+    [
+     0.5615,
+     0.7097
+    ],
+    [
+     0.5615,
+     0.8719
+    ],
+    [
+     0.4878,
+     0.8719
+    ],
+    [
+     0.4878,
+     0.7096
+    ]
+   ]
+  },
+  {
+   "id": "P4",
+   "name_mn": "Баруун ухаш",
+   "name_en": "West pit",
+   "why_mn": "Ил уурхайн баруун үзүүр.",
+   "why_en": "The western end of the open pit.",
+   "ha": 43.5,
+   "lat": 43.64264,
+   "lon": 105.428,
+   "claim": {
+    "year": 2023,
+    "kind": "technical",
+    "test": true
+   },
+   "since_claim": 0.051,
+   "years": [
+    {
+     "year": 2019,
+     "changed": null,
+     "plants": null,
+     "dry": null
+    },
+    {
+     "year": 2020,
+     "changed": 0.243,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2021,
+     "changed": 0.001,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2022,
+     "changed": 0.069,
+     "plants": null,
+     "dry": true
+    },
+    {
+     "year": 2023,
+     "changed": 0.0,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2024,
+     "changed": 0.083,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2025,
+     "changed": 0.005,
+     "plants": 0,
+     "dry": false
+    },
+    {
+     "year": 2026,
+     "changed": 0.0,
+     "plants": null,
+     "dry": true
+    }
+   ],
+   "last_worked": 2020,
+   "last_change": 2020,
+   "quiet_summers": 6,
+   "state": "quiet",
+   "plants": "bare",
+   "answer": "yes",
+   "outline": [
+    [
+     0.24,
+     0.5243
+    ],
+    [
+     0.4945,
+     0.4126
+    ],
+    [
+     0.7673,
+     0.4126
+    ],
+    [
+     0.7673,
+     0.5728
+    ],
+    [
+     0.24,
+     0.5971
+    ],
+    [
+     0.24,
+     0.5243
+    ]
+   ],
+   "on_map": [
+    [
+     0.0973,
+     0.1418
+    ],
+    [
+     0.1421,
+     0.1221
+    ],
+    [
+     0.1901,
+     0.1221
+    ],
+    [
+     0.1901,
+     0.1503
+    ],
+    [
+     0.0973,
+     0.1546
+    ],
+    [
+     0.0973,
+     0.1418
+    ]
+   ]
+  },
+  {
+   "id": "P5",
+   "name_mn": "Хөндөгдөөгүй газар",
+   "name_en": "Untouched land",
+   "why_mn": "Аргыг шалгах зорилгоор сонгосон, уурхайн гаднах газар.",
+   "why_en": "Land outside the mine, chosen to test the method.",
+   "ha": 120.0,
+   "lat": 43.59981,
+   "lon": 105.56747,
+   "claim": {
+    "year": 2023,
+    "kind": "technical",
+    "test": true
+   },
+   "since_claim": 0.0,
+   "years": [
+    {
+     "year": 2019,
+     "changed": null,
+     "plants": null,
+     "dry": null
+    },
+    {
+     "year": 2020,
+     "changed": 0.0,
+     "plants": 13,
+     "dry": false
+    },
+    {
+     "year": 2021,
+     "changed": 0.0,
+     "plants": 13,
+     "dry": false
+    },
+    {
+     "year": 2022,
+     "changed": 0.0,
+     "plants": null,
+     "dry": true
+    },
+    {
+     "year": 2023,
+     "changed": 0.0,
+     "plants": 9,
+     "dry": false
+    },
+    {
+     "year": 2024,
+     "changed": 0.0,
+     "plants": 16,
+     "dry": false
+    },
+    {
+     "year": 2025,
+     "changed": 0.0,
+     "plants": 18,
+     "dry": false
+    },
+    {
+     "year": 2026,
+     "changed": 0.0,
+     "plants": null,
+     "dry": true
+    }
+   ],
+   "last_worked": null,
+   "last_change": null,
+   "quiet_summers": 7,
+   "state": "quiet",
+   "plants": "like",
+   "answer": "yes",
+   "outline": [
+    [
+     0.2691,
+     0.2407
+    ],
+    [
+     0.7434,
+     0.2407
+    ],
+    [
+     0.7434,
+     0.7669
+    ],
+    [
+     0.2691,
+     0.767
+    ],
+    [
+     0.2691,
+     0.2407
+    ]
+   ],
+   "on_map": [
+    [
+     0.8272,
+     0.4959
+    ],
+    [
+     0.904,
+     0.4959
+    ],
+    [
+     0.904,
+     0.5813
+    ],
+    [
+     0.8272,
+     0.5813
+    ],
+    [
+     0.8272,
+     0.4959
+    ]
+   ]
+  }
+ ]
+}
