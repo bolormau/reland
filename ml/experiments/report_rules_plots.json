@@ -1,0 +1,33 @@
+{
+ "_about": "Plots drawn by eye on the Sentinel-2 summer pictures (2020, 2023, 2024, 2026) BEFORE the rules were run. expect: worked = the land was worked in 2024 or later; quiet = no change since 2020; unsure = left out of the count. These are a person's reading of 10 m pictures, not ground truth. Rings are lon, lat (WGS84), not closed.",
+ "omn-02": {
+  "plots": [
+   {"id": "W1", "expect": "worked", "seen": "North tailings cell. Desert in 2020, dykes and bare floor in 2023, grey tailings over most of it in 2024, wet and changing in 2026.",
+    "ring": [[106.89334, 43.02895], [106.91223, 43.03101], [106.91526, 43.02464], [106.91178, 43.01641], [106.89161, 43.01616]]},
+   {"id": "W2", "expect": "worked", "seen": "West of the plant. Desert in 2020, 2023 and 2024; a large white pad with buildings in 2026.",
+    "ring": [[106.79464, 43.02896], [106.80594, 43.02879], [106.8057, 43.0209], [106.79442, 43.02108]]},
+   {"id": "Q1", "expect": "quiet", "seen": "Rocky desert about 6 km south-east of the pit. Looks the same in all four summers.",
+    "ring": [[106.95335, 42.97073], [106.97215, 42.9704], [106.97177, 42.95857], [106.95298, 42.95889]]},
+   {"id": "Q2", "expect": "quiet", "seen": "Desert north-west of the plant with a dry stream bed. No digging, but the stream bed is clearly darker in 2024 (wet or washed). A hard case for the rules.",
+    "ring": [[106.77895, 43.07222], [106.79778, 43.07193], [106.79744, 43.06009], [106.77861, 43.06039]]},
+   {"id": "Q3", "expect": "quiet", "seen": "Rocky desert north-east of the mine, with a faint old track. Looks the same in all four summers.",
+    "ring": [[106.92427, 43.07184], [106.9431, 43.07152], [106.94272, 43.05969], [106.9239, 43.06001]]}
+  ]
+ },
+ "omn-03": {
+  "plots": [
+   {"id": "W1", "expect": "worked", "seen": "North of the pits. Desert in 2020, 2023 and 2024; a new dump covers most of it in 2026.",
+    "ring": [[101.18809, 43.03586], [101.20033, 43.03622], [101.20799, 43.02252], [101.18759, 43.02192]]},
+   {"id": "W2", "expect": "worked", "seen": "North-east. Desert until 2024; a new dump and roads in 2026.",
+    "ring": [[101.24467, 43.0228], [101.25556, 43.02358], [101.26754, 43.01697], [101.24445, 43.01683]]},
+   {"id": "W3", "expect": "worked", "seen": "East edge of the east dump. Desert in 2020 and 2023, a road in 2024, covered by the dump in 2026.",
+    "ring": [[101.28489, 42.9941], [101.29388, 42.99492], [101.29414, 42.97997], [101.28437, 42.98016]]},
+   {"id": "Q1", "expect": "unsure", "seen": "Top of the old west dump, already dump in 2020. The surface pattern changes between 2020, 2023 and 2026, so it was probably reshaped; I cannot tell when. Not counted.",
+    "ring": [[101.13159, 43.02835], [101.13839, 43.02863], [101.13818, 43.02265], [101.13138, 43.02238]]},
+   {"id": "Q2", "expect": "quiet", "seen": "Desert south-west of the mine with stream beds. No digging; some white streaks in 2024 (washed sand).",
+    "ring": [[101.10191, 42.97868], [101.11819, 42.97838], [101.11778, 42.96643], [101.1015, 42.96673]]},
+   {"id": "Q3", "expect": "quiet", "seen": "Desert north-west of the mine. The same until 2024; in 2026 a small spot with tracks running out from it appears in the middle (a well or camp, well under 1 ha).",
+    "ring": [[101.10205, 43.06238], [101.11835, 43.06208], [101.11794, 43.05013], [101.10164, 43.05043]]}
+  ]
+ }
+}
