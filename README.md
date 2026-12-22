@@ -348,14 +348,6 @@ Files made from the Maus et al. borders (`web/public/data/mines.geojson` and the
 | Gemini API | Explanations and answers inside the app |
 | Claude Code | Help with code, tests and documentation, cleaning the law texts, and first drafts of the expert review |
 
-## Next steps
-
-- [ ] An inspector tries ReLand and gives feedback
-- [ ] The domain expert checks the AI answers
-- [ ] Compare 10–15 mines with high-resolution images
-- [ ] Test on sites that are known to be rehabilitated
-- [ ] Confirm the results on site
-
 ## Team
 
 Team 20 · AI Changemakers 100×100 Capstone
