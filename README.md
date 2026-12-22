@@ -6,7 +6,7 @@
 
 ### Find where mines are growing in the Gobi, and where to inspect first
 
-<a href="https://reland-smoky.vercel.app/map#omn-04"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/before-after.jpg"><img src="docs/images/before-after.webp" width="100%" alt="A slider moves across Area 04 in Ömnögovi and shows the mine in 2019 and in 2025"></picture></a>
+<a href="https://reland-smoky.vercel.app/map#omn-03"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/before-after.jpg"><img src="docs/images/before-after.webp" width="100%" alt="A slider moves across the Nariin Sukhait mine in Ömnögovi and shows it in 2019 and in 2025"></picture></a>
 
 <sub>The same place in 2019 and 2025. Images: EOxCloudless by EOX, contains modified Copernicus Sentinel data.</sub>
 
@@ -99,7 +99,7 @@ Click any picture to open that page in the live app.
 
 Pick an area and move through the years. White dots mark newly disturbed land, and the panel shows the measured area with its range.
 
-<a href="https://reland-smoky.vercel.app/map#omn-02"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/change.jpg"><img src="docs/images/timeline.webp" width="100%" alt="The map of Oyu Tolgoi moves from 2019 to 2025 while newly disturbed points appear"></picture></a>
+<a href="https://reland-smoky.vercel.app/map#omn-02"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/change.jpg"><img src="docs/images/timeline.webp" width="100%" alt="The Oyu Tolgoi map moves from 2019 to 2025 while newly disturbed points appear"></picture></a>
 
 ### 2. Check it with your own eyes
 
@@ -107,7 +107,13 @@ Drag the slider to compare the 2019 and 2025 satellite images of the same place.
 
 <a href="https://reland-smoky.vercel.app/map#omn-02"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/compare.jpg"><img src="docs/images/compare.webp" width="100%" alt="A slider moves between the 2019 and 2025 images of Oyu Tolgoi"></picture></a>
 
-### 3. Ask a question, then take the sheet to the site
+### 3. Ask the model about one point
+
+In AI detection mode, filled dots are points the AI calls a mine, and hollow dots are points it does not. Tap a dot, and the trained model answers live with its chance of being mine land.
+
+<a href="https://reland-smoky.vercel.app/map#omn-02"><img src="docs/images/ai-detection.webp" width="100%" alt="AI detection at Oyu Tolgoi in 2025. A card on one tapped point says: chance this is mine land, 93%"></a>
+
+### 4. Ask a question, then take the sheet to the site
 
 <table>
 <tr>
@@ -132,6 +138,22 @@ Both images, up to 3 GPS points and a checklist.
 </tr>
 </table>
 
+### 5. Test a statement about rehabilitation
+
+A company may say that it rehabilitated a plot in 2023. The plot report checks whether satellite images agree. For each plot it says **agrees**, **does not agree** or **can't tell**, and it never says that land "is rehabilitated". [How it works](docs/PLOT_REPORT.md).
+
+<a href="https://reland-smoky.vercel.app/areas/omn-01/report"><img src="docs/images/plot-report.webp" width="100%" alt="Sample report for five plots at Tavan Tolgoi, with a summary table and a satellite image"></a>
+
+<sub>This is a sample. Our team chose the plots and wrote the statements, so they are not a company's claims. The measurements are real. Contains modified Copernicus Sentinel data.</sub>
+
+### 6. Move the map with your hand
+
+Turn on hand control to move, zoom and compare without touching the screen, for example when presenting. The camera picture is processed on your device only. It is not saved or sent anywhere.
+
+<a href="https://reland-smoky.vercel.app/map#omn-02"><img src="docs/images/hand-control.webp" width="100%" alt="Hand control is on: a small window shows an open hand, which moves the map"></a>
+
+<sub>Recorded with a simulated hand. Map image in this picture: Esri World Imagery. Images in sections 1 to 3: EOxCloudless by EOX, contains modified Copernicus Sentinel data.</sub>
+
 The app works in Mongolian and English, in light and dark mode, and on phones, tablets and computers.
 
 ### Try it yourself
@@ -140,6 +162,8 @@ The app works in Mongolian and English, in light and dark mode, and on phones, t
 |---|---|
 | Compare 2019 and 2025 at the area with the most growth | [Tavan Tolgoi](https://reland-smoky.vercel.app/map#omn-01) |
 | See how the app handles an area that it cannot measure | [Area 06](https://reland-smoky.vercel.app/map#omn-06) |
+| Tap a dot and get a live answer from the model | [Oyu Tolgoi](https://reland-smoky.vercel.app/map#omn-02), then *AI detection* |
+| Read a sample rehabilitation report | [Tavan Tolgoi report](https://reland-smoky.vercel.app/areas/omn-01/report) |
 | Ask *Хаанаас эхэлж шалгах вэ?* (Where should I start?) | [Ask ReLand](https://reland-smoky.vercel.app/ask) |
 
 ## How it works
@@ -203,6 +227,7 @@ Cross-validation uses the 2019 borders, which are not exact. So a person looked 
 | [Add Sentinel-1 radar](docs/experiments/radar.md) | The test was stopped: too few radar images in 2019 | Not used |
 | [Add undisturbed land near mines](docs/experiments/hard_negatives.md) as "not a mine" | False alarms on that land fell from 12.6% to 10.4%, but site F1 fell from 0.675 to 0.666 | Kept the current model |
 | [Teach the model grey waste dumps](docs/experiments/grey_dumps.md) | It found 46% of Tavan Tolgoi instead of 41%, but site F1 fell to 0.644 | Kept the current model |
+| [Test the plot-report rules at two other mines](docs/experiments/report_rules_other_mines.md) | The "land was worked" rule matched all 10 plots judged by eye. The dry-summer rule failed at both mines | Kept the first rule. The dry-summer rule still needs to be replaced |
 
 </details>
 
@@ -237,7 +262,7 @@ To run the tests: `python genai/run_test.py <run name> [questions file] --repeat
 ## Limits and ethics
 
 - **ReLand does not accuse anyone.** Growth is a reason to visit, not proof that a rule was broken.
-- **It does not confirm rehabilitation.** Levelled bare ground can look the same as restored land. We do not use vegetation, because even untouched land here has almost none.
+- **It does not confirm rehabilitation.** Levelled bare ground can look the same as restored land. The map does not use plants, because even untouched land here has very few. Only the plot report does: it compares a plot with untouched land in the same summer, and gives no plant score in dry summers. Our rule for dry summers was set at Tavan Tolgoi and does not work at the two other mines we tested.
 - **The 2019 border is not ours.** It comes from Maus et al. (2022), and some mines are missing from it.
 - **No result does not mean no problem.** An area that we could not measure may still need a visit.
 - **The AI can be wrong.** The number check does not prove that a sentence is true. Law answers are not legal advice, so check the current text on [legalinfo.mn](https://legalinfo.mn).
@@ -348,22 +373,14 @@ Files made from the Maus et al. borders (`web/public/data/mines.geojson` and the
 | Gemini API | Explanations and answers inside the app |
 | Claude Code | Help with code, tests and documentation, cleaning the law texts, and first drafts of the expert review |
 
-## Next steps
-
-- [ ] An inspector tries ReLand and gives feedback
-- [ ] The domain expert checks the AI answers
-- [ ] Compare 10–15 mines with high-resolution images
-- [ ] Test on sites that are known to be rehabilitated
-- [ ] Confirm the results on site
-
 ## Team
 
 Team 20 · AI Changemakers 100×100 Capstone
 
 | Name | Work |
 |---|---|
-| **Болормаа** | Team lead: data, model, change measurement, web app, 3D map, deployment |
-| **Шүрэнцэцэг** | Backend: first FastAPI service and first map prototype |
+| **Болормаа** | Team lead: dataset, model, system architecture, UI/UX, backend, change measurement, web app, deployment |
+| **Шүрэнцэцэг** | Backend: first FastAPI service and a draft map prototype |
 | **Отгонбаяр** | GenAI: knowledge base of laws and reports, law search, review of law answers |
 | **Отгонжаргал** | Domain expert: area names, 2019 borders and model results |
 | **Хувьтөгөлдөр** | Team member |
