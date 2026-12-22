@@ -361,8 +361,8 @@ const D = {
     en: "We cannot confirm restoration directly. “Possibly restored” means a point was mine in 2019 and not mine in both 2023 and 2025. Levelled bare ground can look the same.",
   },
   lim6: {
-    mn: "Ургамлаар нөхөн сэргээлтийг дүгнэдэггүй. Говийн хөндөөгүй газарт ч ургамал маш сийрэг.",
-    en: "We do not judge restoration by vegetation. Plants are very sparse even on untouched Gobi land.",
+    mn: "Газрын зураг болон бүсийн хэмжилт ургамал ашигладаггүй, учир нь Говийн хөндөөгүй газарт ч ургамал маш сийрэг. Зөвхөн жишээ талбайн тайлан ургамлыг тухайн зуны хөндөөгүй газартай харьцуулдаг бөгөөд хуурай зун ургамлын оноо өгдөггүй. Хуурай зуны дүрмийг Таван толгойд тогтоосон ч туршсан өөр хоёр уурхайд тохирохгүй байсан.",
+    en: "The map and the area measurements do not use plants, because plants are very sparse even on untouched Gobi land. Only the sample plot report does: it compares a plot with untouched land in the same summer and gives no plant score in dry summers. The dry-summer rule was set at Tavan Tolgoi and did not hold at the two other mines we tested.",
   },
   lim7: { mn: "Нэг бүсэд хэд хэдэн компанийн уурхай багтаж болно.", en: "One area may hold mines of several companies." },
   lim8: {
